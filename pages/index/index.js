@@ -16,6 +16,7 @@ Page({
     isProcessing: false, // 是否正在处理
     progressWidth: 0, // 进度条宽度
     progressText: '准备中...', // 进度文本
+    elapsedTime: '0.0', // 已用时间
   },
 
   onLoad() {
@@ -27,7 +28,7 @@ Page({
     
     // 检查API配置
     if (!API_CONFIG.FAL_AI.API_KEY) {
-      console.warn('fal.ai API Key not configured, will use fallback mode')
+              console.warn('AI API Key not configured, will use fallback mode')
     }
     
     setTimeout(() => {
@@ -156,23 +157,35 @@ Page({
 
   // 开始变化动画和进度模拟
   startTransformationAnimation() {
+    // 更详细的进度步骤，总时长约7-8秒
     const progressSteps = [
-      { width: 15, text: '正在分析用户图片...', delay: 800 },
-      { width: 35, text: 'AI正在理解发型需求...', delay: 1200 },
-      { width: 55, text: '生成新发型方案...', delay: 1500 },
-      { width: 75, text: '精细调整发型细节...', delay: 1000 },
-      { width: 90, text: '最后优化处理...', delay: 800 },
-      { width: 100, text: '完成！', delay: 500 }
+      { width: 5, text: '🔍 正在分析用户图片特征...', delay: 600 },
+      { width: 12, text: '👤 识别面部轮廓和比例...', delay: 700 },
+      { width: 20, text: '🎨 解析选定的发型颜色...', delay: 600 },
+      { width: 28, text: '💇‍♀️ 加载发型模板数据...', delay: 500 },
+      { width: 35, text: '🤖 连接AI智能服务...', delay: 800 },
+      { width: 45, text: '⚡ AI正在理解发型需求...', delay: 900 },
+      { width: 55, text: '🎭 生成个性化发型方案...', delay: 1000 },
+      { width: 65, text: '✨ 调整发型与脸型匹配度...', delay: 800 },
+      { width: 75, text: '🔧 精细优化发型细节...', delay: 700 },
+      { width: 85, text: '🌈 应用颜色渐变效果...', delay: 600 },
+      { width: 92, text: '🎨 最终渲染处理中...', delay: 500 },
+      { width: 98, text: '✅ 即将完成...', delay: 400 },
+      { width: 100, text: '🎉 AI魔法完成！', delay: 300 }
     ]
 
     let currentStep = 0
+    let startTime = Date.now()
 
     const updateProgress = () => {
       if (currentStep < progressSteps.length) {
         const step = progressSteps[currentStep]
+        const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(1)
+        
         this.setData({
           progressWidth: step.width,
-          progressText: step.text
+          progressText: step.text,
+          elapsedTime: elapsedTime
         })
 
         setTimeout(() => {
@@ -196,7 +209,7 @@ Page({
     // 检查API配置
     if (!API_CONFIG.FAL_AI.API_KEY) {
       wx.showToast({
-        title: '请先配置API密钥',
+        title: 'AI服务暂不可用',
         icon: 'none',
         duration: 2000
       })
@@ -205,11 +218,25 @@ Page({
     }
 
     try {
+      // 更新进度：开始API调用
+      this.setData({
+        progressText: '📡 正在连接AI服务器...',
+        progressWidth: 100
+      })
+
       // 首先将图片转换为base64
       const imageBase64 = await this.convertImageToBase64(this.data.userAvatar)
       
       // 使用动态生成的提示词
       const dynamicPrompt = API_CONFIG.generatePrompt(this.data.selectedHairStyle, this.data.selectedHairColor)
+      
+      // 打印调试信息
+      console.log('=== AI 请求调试信息 ===')
+      console.log('选择的发型:', this.data.selectedHairStyle.name)
+      console.log('选择的颜色:', this.data.selectedHairColor.name)
+      console.log('动态生成的提示词:', dynamicPrompt)
+      console.log('图片Base64长度:', imageBase64.length)
+      console.log('========================')
       
       // 构建 fal.ai API 请求数据
       const requestData = {
@@ -220,7 +247,7 @@ Page({
 
       // 调用 fal.ai API
       this.setData({
-        progressText: '🤖 AI正在施展魔法...'
+        progressText: '🚀 正在发送请求到AI服务器...'
       })
       
       const response = await this.callFalAI(requestData)
@@ -246,9 +273,9 @@ Page({
         }
       } else {
         // API调用失败，显示错误信息并使用Canvas fallback
-        console.error('fal.ai API failed:', response.error)
+        console.error('AI API failed:', response.error)
         wx.showToast({
-          title: 'AI服务暂不可用，使用预览模式',
+          title: 'AI服务繁忙，使用预览模式',
           icon: 'none',
           duration: 2000
         })
@@ -257,7 +284,7 @@ Page({
     } catch (error) {
       console.error('AI generation error:', error)
       wx.showToast({
-        title: '网络连接异常，使用预览模式',
+        title: '网络不稳定，使用预览模式',
         icon: 'none',
         duration: 2000
       })
@@ -279,7 +306,7 @@ Page({
         data: requestData,
         timeout: API_CONFIG.FAL_AI.TIMEOUT,
         success: (res) => {
-          console.log('fal.ai API response:', res)
+          console.log('AI API response:', res)
           
           if (res.statusCode === 200) {
             resolve({
@@ -294,7 +321,7 @@ Page({
           }
         },
         fail: (err) => {
-          console.error('fal.ai API request failed:', err)
+          console.error('AI API request failed:', err)
           resolve({
             success: false,
             error: err.errMsg || 'Network error'
@@ -388,6 +415,51 @@ Page({
     })
   },
 
+  // 重新生成结果
+  regenerateResult() {
+    if (this.data.isProcessing) {
+      wx.showToast({
+        title: '请等待当前处理完成',
+        icon: 'none'
+      })
+      return
+    }
+
+    wx.showModal({
+      title: '重新生成',
+      content: '将使用相同的发型和颜色重新生成，确定继续吗？',
+      confirmText: '重新生成',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          // 重置进度状态
+          this.setData({
+            step: 1.5, // 回到动画阶段
+            isProcessing: true,
+            progressWidth: 0,
+            progressText: '正在重新生成...',
+            elapsedTime: '0.0',
+            resultImage: '' // 清空之前的结果
+          })
+
+          // 提供触觉反馈
+          wx.vibrateShort()
+          
+          wx.showToast({
+            title: '开始重新生成',
+            icon: 'success',
+            duration: 1500
+          })
+
+          // 延迟一下再开始动画
+          setTimeout(() => {
+            this.startTransformationAnimation()
+          }, 500)
+        }
+      }
+    })
+  },
+
   // 重新选择发型
   reSelect() {
     if (this.data.isProcessing) {
@@ -414,7 +486,8 @@ Page({
             resultImage: '',
             isProcessing: false,
             progressWidth: 0,
-            progressText: '准备中...'
+            progressText: '准备中...',
+            elapsedTime: '0.0'
           })
           wx.showToast({
             title: '已重置',

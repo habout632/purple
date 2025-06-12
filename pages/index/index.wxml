@@ -125,8 +125,13 @@
         <view class="progress-container">
           <view class="progress-bar">
             <view class="progress-fill" style="width: {{progressWidth}}%"></view>
+            <view class="progress-percentage">{{progressWidth}}%</view>
           </view>
           <text class="progress-text">{{progressText}}</text>
+          <view class="progress-details">
+            <text class="progress-time">⏱️ 已用时: {{elapsedTime}}s</text>
+            <text class="progress-estimate">预计总时长: ~7s</text>
+          </view>
         </view>
       </view>
     </view>
@@ -183,18 +188,24 @@
     </view>
     
     <view class="action-buttons">
-      <button class="secondary-btn" bindtap="reSelect">
-        <text class="btn-icon">🔄</text>
-        重新选择
+      <button class="regenerate-btn" bindtap="regenerateResult">
+        <text class="btn-icon">🎲</text>
+        不满意重新生成
       </button>
-      <button class="primary-btn" bindtap="saveResult">
-        <text class="btn-icon">💾</text>
-        保存照片
-      </button>
-      <button class="secondary-btn" bindtap="shareResult">
-        <text class="btn-icon">📤</text>
-        分享给朋友
-      </button>
+      <view class="other-buttons">
+        <button class="secondary-btn" bindtap="reSelect">
+          <text class="btn-icon">🔄</text>
+          重新选择
+        </button>
+        <button class="primary-btn" bindtap="saveResult">
+          <text class="btn-icon">💾</text>
+          保存照片
+        </button>
+        <button class="secondary-btn" bindtap="shareResult">
+          <text class="btn-icon">📤</text>
+          分享给朋友
+        </button>
+      </view>
     </view>
   </view>
 </view>

@@ -498,27 +498,65 @@
 }
 
 .progress-bar {
+  position: relative;
   width: 100%;
-  height: 12rpx;
+  height: 16rpx;
   background: rgba(102, 126, 234, 0.2);
-  border-radius: 6rpx;
+  border-radius: 8rpx;
   overflow: hidden;
-  margin-bottom: 20rpx;
+  margin-bottom: 25rpx;
+  box-shadow: inset 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
 }
 
 .progress-fill {
   height: 100%;
   background: linear-gradient(90deg, #667eea, #764ba2);
-  border-radius: 6rpx;
+  border-radius: 8rpx;
   transition: width 0.3s ease;
   animation: progressShimmer 2s ease-in-out infinite;
+  box-shadow: 0 2rpx 8rpx rgba(102, 126, 234, 0.4);
+}
+
+.progress-percentage {
+  position: absolute;
+  top: 50%;
+  right: 10rpx;
+  transform: translateY(-50%);
+  font-size: 20rpx;
+  color: white;
+  font-weight: 700;
+  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.5);
+  z-index: 2;
 }
 
 .progress-text {
-  font-size: 24rpx;
-  color: #999;
+  font-size: 26rpx;
+  color: #667eea;
   text-align: center;
   display: block;
+  font-weight: 600;
+  margin-bottom: 15rpx;
+  text-shadow: 0 1rpx 2rpx rgba(102, 126, 234, 0.2);
+}
+
+.progress-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10rpx;
+  padding: 0 10rpx;
+}
+
+.progress-time {
+  font-size: 22rpx;
+  color: #888;
+  font-weight: 500;
+}
+
+.progress-estimate {
+  font-size: 22rpx;
+  color: #667eea;
+  font-weight: 600;
 }
 
 /* ===== 结果展示样式 (全新对比设计) ===== */
@@ -729,15 +767,22 @@
 /* ===== 操作按钮样式 ===== */
 .action-buttons {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 20rpx;
   justify-content: center;
   margin-top: 50rpx;
 }
 
-.action-buttons button {
+.other-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15rpx;
+  justify-content: center;
+}
+
+.other-buttons button {
   flex: 1;
-  min-width: 200rpx;
+  min-width: 160rpx;
   margin: 0;
 }
 
@@ -887,6 +932,15 @@
   
   .action-buttons {
     flex-direction: column;
+  }
+
+  .other-buttons {
+    flex-direction: column;
+  }
+
+  .other-buttons button {
+    min-width: auto;
+    width: 100%;
   }
 
   /* 对比展示响应式 */

@@ -43,6 +43,25 @@ page {
   box-shadow: 0 4rpx 15rpx rgba(0, 0, 0, 0.1);
 }
 
+.regenerate-btn {
+  background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+  color: white;
+  border: none;
+  border-radius: 50rpx;
+  padding: 22rpx 44rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  box-shadow: 0 8rpx 25rpx rgba(255, 107, 107, 0.3);
+  transition: all 0.3s ease;
+  width: 100%;
+  margin-bottom: 15rpx;
+}
+
+.regenerate-btn:hover {
+  transform: translateY(-2rpx);
+  box-shadow: 0 12rpx 35rpx rgba(255, 107, 107, 0.4);
+}
+
 /* 卡片样式 */
 .card {
   background: rgba(255, 255, 255, 0.95);
