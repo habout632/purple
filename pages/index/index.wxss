@@ -523,7 +523,7 @@
 
 /* ===== 结果展示样式 (全新对比设计) ===== */
 .result-container {
-  margin: 40rpx 0 30rpx 0;
+  margin: 40rpx 0;
 }
 
 /* 对比展示区域 */
@@ -531,8 +531,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 30rpx;
-  padding: 25rpx;
+  margin-bottom: 40rpx;
+  padding: 30rpx;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.8));
   border-radius: 25rpx;
   box-shadow: 0 15rpx 40rpx rgba(0, 0, 0, 0.1);
@@ -595,7 +595,7 @@
 
 /* 大图预览区域 */
 .result-large-preview {
-  margin-bottom: 25rpx;
+  margin-bottom: 30rpx;
   cursor: pointer;
 }
 
@@ -603,8 +603,8 @@
   position: relative;
   width: calc(100vw - 80rpx);
   height: calc(100vw - 80rpx);
-  max-width: 550rpx;
-  max-height: 550rpx;
+  max-width: 600rpx;
+  max-height: 600rpx;
   margin: 0 auto;
   border-radius: 25rpx;
   overflow: hidden;
@@ -659,19 +659,38 @@
   text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
 }
 
+.result-badge-large {
+  position: absolute;
+  bottom: 30rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(45deg, #667eea, #764ba2);
+  color: white;
+  padding: 16rpx 32rpx;
+  border-radius: 25rpx;
+  box-shadow: 0 12rpx 30rpx rgba(102, 126, 234, 0.5);
+  backdrop-filter: blur(15rpx);
+  z-index: 5;
+}
+
+.badge-text-large {
+  font-size: 28rpx;
+  font-weight: 700;
+  text-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.4);
+}
+
 .result-description {
   text-align: center;
-  margin-top: 20rpx;
-  margin-bottom: 30rpx;
+  margin-top: 30rpx;
   padding: 0 30rpx;
 }
 
 .result-title {
   display: block;
-  font-size: 42rpx;
+  font-size: 44rpx;
   font-weight: 700;
   color: #667eea;
-  margin-bottom: 12rpx;
+  margin-bottom: 15rpx;
   text-shadow: 0 2rpx 4rpx rgba(102, 126, 234, 0.2);
 }
 
@@ -681,6 +700,23 @@
   color: #666;
   line-height: 1.5;
   font-weight: 400;
+  margin-bottom: 20rpx;
+}
+
+.result-details {
+  margin-top: 20rpx;
+}
+
+.detail-item {
+  display: block;
+  font-size: 26rpx;
+  color: #888;
+  margin-bottom: 8rpx;
+  padding: 8rpx 16rpx;
+  background: rgba(102, 126, 234, 0.1);
+  border-radius: 15rpx;
+  display: inline-block;
+  margin: 5rpx 8rpx;
 }
 
 .hidden-canvas {
@@ -696,13 +732,12 @@
   flex-wrap: wrap;
   gap: 20rpx;
   justify-content: center;
-  margin: 30rpx 0 40rpx 0;
-  padding: 0 30rpx;
+  margin-top: 50rpx;
 }
 
 .action-buttons button {
   flex: 1;
-  min-width: 180rpx;
+  min-width: 200rpx;
   margin: 0;
 }
 
@@ -857,48 +892,42 @@
   /* 对比展示响应式 */
   .result-comparison {
     flex-direction: column;
-    gap: 25rpx;
-    padding: 20rpx;
-    margin-bottom: 25rpx;
+    gap: 30rpx;
+    padding: 25rpx;
   }
   
   .comparison-arrow {
     transform: rotate(90deg);
-    margin: 8rpx 0;
+    margin: 10rpx 0;
   }
   
   .arrow-icon {
-    font-size: 36rpx;
+    font-size: 40rpx;
   }
   
   .comparison-image-container {
-    width: 160rpx;
-    height: 160rpx;
+    width: 180rpx;
+    height: 180rpx;
   }
   
   .large-preview-container {
     width: calc(100vw - 60rpx);
     height: calc(100vw - 60rpx);
-    max-width: 450rpx;
-    max-height: 450rpx;
+    max-width: 500rpx;
+    max-height: 500rpx;
   }
 
   .result-title {
-    font-size: 38rpx;
+    font-size: 40rpx;
   }
 
   .result-subtitle {
     font-size: 26rpx;
   }
   
-  .action-buttons {
-    flex-direction: column;
-    gap: 15rpx;
-    margin: 25rpx 0 30rpx 0;
-  }
-  
-  .action-buttons button {
-    min-width: auto;
-    width: 100%;
+  .detail-item {
+    font-size: 24rpx;
+    margin: 4rpx 6rpx;
+    padding: 6rpx 12rpx;
   }
 }

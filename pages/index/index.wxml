@@ -155,6 +155,8 @@
         
         <view class="comparison-item">
           <view class="comparison-image-container highlight">
+            <canvas canvas-id="resultCanvas" class="hidden-canvas"></canvas>
+            <canvas canvas-id="shareCanvas" class="hidden-canvas" style="width: 400px; height: 600px;"></canvas>
             <image src="{{resultImage}}" mode="aspectFit" class="comparison-image"></image>
             <view class="comparison-label highlight">AI新造型</view>
           </view>
@@ -164,11 +166,9 @@
       <!-- 大图预览区域 -->
       <view class="result-large-preview" bindtap="previewResult">
         <view class="large-preview-container">
-          <canvas canvas-id="resultCanvas" class="hidden-canvas"></canvas>
-          <canvas canvas-id="shareCanvas" class="hidden-canvas" style="width: 400px; height: 600px;"></canvas>
           <image src="{{resultImage}}" mode="aspectFit" class="result-image-large"></image>
-          <view class="result-badge">
-            <text class="badge-text">{{selectedHairStyle.name}}</text>
+          <view class="result-badge-large">
+            <text class="badge-text-large">{{selectedHairStyle.name}}</text>
           </view>
           <view class="preview-overlay">
             <text class="preview-text">点击查看大图</text>
