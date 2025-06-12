@@ -1,0 +1,200 @@
+<view class="container">
+  <!-- 欢迎界面 -->
+  <view class="welcome-section" wx:if="{{step === 0}}">
+    <view class="hero-content">
+      <view class="app-icon">✨</view>
+      <text class="hero-title">紫色 AI造型师</text>
+      <text class="hero-subtitle">让AI帮你找到最适合的发型</text>
+      <button class="start-btn primary-btn" bindtap="uploadAvatar">
+        <text class="btn-icon">📸</text>
+        开始魔法变身
+      </button>
+    </view>
+  </view>
+
+  <!-- 头像上传区域 -->
+  <view class="upload-section card" wx:if="{{step === 1}}">
+    <view class="section-header">
+      <text class="section-icon">👤</text>
+      <text class="section-title">上传用户图片</text>
+    </view>
+    <view class="upload-area">
+      <view class="avatar-container-large" wx:if="{{userAvatar}}">
+        <image src="{{userAvatar}}" mode="aspectFill" class="avatar-preview-large"></image>
+        <view class="avatar-mask">
+          <text class="change-text">点击更换</text>
+        </view>
+      </view>
+      <view class="upload-placeholder-large" wx:else>
+        <text class="upload-icon">📷</text>
+        <text class="upload-text">点击上传用户图片</text>
+      </view>
+      <button class="upload-btn {{userAvatar ? 'secondary-btn' : 'primary-btn'}}" bindtap="uploadAvatar">
+        {{userAvatar ? '重新上传' : '选择照片'}}
+      </button>
+    </view>
+    
+    <!-- 性别选择区域 -->
+    <view class="gender-selection" wx:if="{{userAvatar}}">
+      <view class="section-header">
+        <text class="section-icon">🚻</text>
+        <text class="section-title">选择发型类型</text>
+      </view>
+      <view class="gender-options">
+        <view class="gender-item {{selectedGender && selectedGender.id === item.id ? 'selected' : ''}}" 
+              wx:for="{{genderOptions}}" wx:key="id" bindtap="selectGender" data-id="{{item.id}}">
+          <view class="gender-icon">{{item.icon}}</view>
+          <text class="gender-name">{{item.name}}</text>
+          <text class="gender-description">{{item.description}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 颜色选择区域 -->
+    <view class="color-selection" wx:if="{{userAvatar && selectedGender}}">
+      <view class="section-header">
+        <text class="section-icon">🎨</text>
+        <text class="section-title">选择发型颜色</text>
+      </view>
+      <scroll-view class="color-scroll" scroll-x="true" show-scrollbar="false">
+        <view class="color-horizontal-list">
+          <view class="color-item-horizontal {{selectedHairColor && selectedHairColor.id === item.id ? 'selected' : ''}}" 
+                wx:for="{{hairColors}}" wx:key="id" bindtap="selectHairColor" data-id="{{item.id}}">
+            <view class="color-preview-horizontal" style="background: {{item.colorCode}}">
+              <view class="color-overlay-horizontal" wx:if="{{selectedHairColor && selectedHairColor.id === item.id}}">
+                <text class="check-icon-horizontal">✓</text>
+              </view>
+            </view>
+            <text class="color-name-horizontal">{{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 发型选择区域 -->
+    <view class="hair-selection" wx:if="{{userAvatar && selectedGender && selectedHairColor}}">
+      <view class="section-header">
+        <text class="section-icon">💇‍♀️</text>
+        <text class="section-title">选择你喜欢的发型</text>
+      </view>
+      <view class="hair-grid">
+        <view class="hair-item {{selectedHairStyle && selectedHairStyle.id === item.id ? 'selected' : ''}}" 
+              wx:for="{{hairStyles}}" wx:key="id" bindtap="selectHairStyle" data-id="{{item.id}}">
+          <view class="hair-image-container">
+            <image src="{{item.image}}" mode="aspectFill" class="hair-image"></image>
+            <view class="hair-overlay" wx:if="{{selectedHairStyle && selectedHairStyle.id === item.id}}">
+              <text class="check-icon">✓</text>
+            </view>
+          </view>
+          <text class="hair-name">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 发型变化动画区域 -->
+  <view class="transformation-section card" wx:if="{{step === 1.5}}">
+    <view class="section-header">
+      <text class="section-icon">🎭</text>
+      <text class="section-title">AI正在施展魔法...</text>
+    </view>
+    
+    <view class="transformation-container">
+      <view class="transformation-avatar">
+        <image src="{{userAvatar}}" mode="aspectFill" class="transform-image"></image>
+        <!-- 魔法粒子效果 -->
+        <view class="magic-particles">
+          <view class="particle particle-1">✨</view>
+          <view class="particle particle-2">⭐</view>
+          <view class="particle particle-3">💫</view>
+          <view class="particle particle-4">🌟</view>
+          <view class="particle particle-5">✨</view>
+          <view class="particle particle-6">⭐</view>
+        </view>
+        <!-- 变化波纹效果 -->
+        <view class="magic-ripple ripple-1"></view>
+        <view class="magic-ripple ripple-2"></view>
+        <view class="magic-ripple ripple-3"></view>
+      </view>
+      
+      <view class="transformation-text">
+        <text class="transform-title">{{selectedHairStyle.name}}</text>
+        <text class="transform-subtitle">正在为您定制专属发型...</text>
+        
+        <!-- 进度条 -->
+        <view class="progress-container">
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{progressWidth}}%"></view>
+          </view>
+          <text class="progress-text">{{progressText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 结果展示区域 -->
+  <view class="result-section card" wx:if="{{step === 2}}">
+    <view class="section-header">
+      <text class="section-icon">✨</text>
+      <text class="section-title">你的全新造型</text>
+    </view>
+    
+    <view class="result-container">
+      <!-- 对比展示区域 -->
+      <view class="result-comparison">
+        <view class="comparison-item">
+          <view class="comparison-image-container">
+            <image src="{{userAvatar}}" mode="aspectFit" class="comparison-image"></image>
+            <view class="comparison-label">原始照片</view>
+          </view>
+        </view>
+        
+        <view class="comparison-arrow">
+          <text class="arrow-icon">→</text>
+        </view>
+        
+        <view class="comparison-item">
+          <view class="comparison-image-container highlight">
+            <image src="{{resultImage}}" mode="aspectFit" class="comparison-image"></image>
+            <view class="comparison-label highlight">AI新造型</view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 大图预览区域 -->
+      <view class="result-large-preview" bindtap="previewResult">
+        <view class="large-preview-container">
+          <canvas canvas-id="resultCanvas" class="hidden-canvas"></canvas>
+          <canvas canvas-id="shareCanvas" class="hidden-canvas" style="width: 400px; height: 600px;"></canvas>
+          <image src="{{resultImage}}" mode="aspectFit" class="result-image-large"></image>
+          <view class="result-badge">
+            <text class="badge-text">{{selectedHairStyle.name}}</text>
+          </view>
+          <view class="preview-overlay">
+            <text class="preview-text">点击查看大图</text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="result-description">
+        <text class="result-title">完美变身成功！</text>
+        <text class="result-subtitle">{{selectedHairStyle.description}}</text>
+      </view>
+    </view>
+    
+    <view class="action-buttons">
+      <button class="secondary-btn" bindtap="reSelect">
+        <text class="btn-icon">🔄</text>
+        重新选择
+      </button>
+      <button class="primary-btn" bindtap="saveResult">
+        <text class="btn-icon">💾</text>
+        保存照片
+      </button>
+      <button class="secondary-btn" bindtap="shareResult">
+        <text class="btn-icon">📤</text>
+        分享给朋友
+      </button>
+    </view>
+  </view>
+</view>
