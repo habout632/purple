@@ -1,0 +1,12 @@
+{
+  "name": "purple-image-compressor",
+  "version": "1.0.0",
+  "description": "Image compression script for Purple WeChat Mini Program",
+  "scripts": {
+    "compress": "node scripts/compress-images.js",
+    "convert": "node scripts/convert-to-jpg.js"
+  },
+  "dependencies": {
+    "sharp": "^0.33.2"
+  }
+} 

@@ -150,63 +150,84 @@ const API_CONFIG = {
       name: '平头发型',
       description: 'Crew Cut - 经典简洁的平头造型',
       promptTemplate: 'only change the hair style :cool ;{COLOR}; crew cut; keep character consistent;',
-      image: '/images/male/crew_cut_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/crew_cut_hairstyle.jpg'
     },
     {
       id: 2,
       name: '飞机头发型',
       description: 'Quiff - 时尚立体的飞机头造型',
       promptTemplate: 'only change the hair style :cool ;{COLOR}; quiff hairstyle; keep character consistent;',
-      image: '/images/male/quiff_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/quiff_hairstyle.jpg'
     },
     {
       id: 3,
       name: '渐变寸头',
       description: 'Buzz Cut Fade - 现代渐变寸头造型',
       promptTemplate: 'only change the hair style :cool ;{COLOR}; buzz cut fade; keep character consistent;',
-      image: '/images/male/buzz_cut_fade_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/buzz_cut_fade_hairstyle.jpg'
     },
     {
       id: 4,
       name: '寸头发型',
       description: 'Buzz Cut - 简约干净的寸头造型',
       promptTemplate: 'only change the hair style :cool ;{COLOR}; buzz cut; keep character consistent;',
-      image: '/images/male/buzz_cut_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/buzz_cut_hairstyle.jpg'
     },
     {
       id: 5,
       name: '卷发渐变',
       description: 'Curly Hair Fade - 时尚卷发渐变造型',
       promptTemplate: 'only change the hair style :cool ;{COLOR}; curly hair fade; keep character consistent;',
-      image: '/images/male/curly_hair_fade_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/curly_hair_fade_hairstyle.jpg'
     },
     {
       id: 6,
       name: '偏分发型',
       description: 'Comb Over - 优雅商务偏分造型',
       promptTemplate: 'only change the hair style :cool ;{COLOR}; comb over hairstyle; keep character consistent;',
-      image: '/images/male/comb_over_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/comb_over_hairstyle.jpg'
     },
     {
       id: 7,
       name: '莫霍克发型',
       description: 'Mohawk - 朋克风莫霍克造型',
       promptTemplate: 'only change the hair style :cool ;{COLOR}; mohawk hairstyle; keep character consistent;',
-      image: '/images/male/mohawk_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/mohawk_hairstyle.jpg'
     },
     {
       id: 8,
       name: '蓬巴杜发型',
       description: 'Pompadour - 复古经典蓬巴杜造型',
       promptTemplate: 'only change the hair style :cool ;{COLOR}; pompadour hairstyle; keep character consistent;',
-      image: '/images/male/pompadour_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/pompadour_hairstyle.jpg'
     },
     {
       id: 9,
       name: '法式短发',
       description: 'French Crop - 简约法式短发造型',
       promptTemplate: 'only change the hair style :cool ;{COLOR}; french crop hairstyle; keep character consistent;',
-      image: '/images/male/french_crop_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/french_crop_hairstyle.jpg'
+    },
+    {
+      id: 10,
+      name: '锯齿分发',
+      description: 'Zig Zag Part - 个性锯齿分线造型',
+      promptTemplate: 'only change the hair style :cool ;{COLOR}; zig zag part hairstyle; keep character consistent;',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/zig_zag_part_hairstyle.jpg'
+    },
+    {
+      id: 11,
+      name: '脏辫发型',
+      description: 'Dreadlocks - 嘻哈风脏辫造型',
+      promptTemplate: 'only change the hair style :cool ;{COLOR}; dreadlocks hairstyle; keep character consistent;',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/dreadlocks_haristyle.jpg'
+    },
+    {
+      id: 12,
+      name: '背头发型',
+      description: 'Slicked Back - 经典商务背头造型',
+      promptTemplate: 'only change the hair style :cool ;{COLOR}; slicked back hairstyle; keep character consistent;',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/slicked_back_hairstyle.jpg'
     }
   ],
   
@@ -217,35 +238,70 @@ const API_CONFIG = {
       name: '波波头',
       description: 'Bob Cut - 经典优雅的波波头造型',
       promptTemplate: 'only change the hair style :elegant ;{COLOR}; bob cut hairstyle; keep character consistent;',
-      image: '/images/female/Bob_cut_female_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/Bob_cut_female_hairstyle.jpg'
     },
     {
       id: 2,
       name: '瀑布编发',
       description: 'Waterfall Braid - 浪漫瀑布编发造型',
       promptTemplate: 'only change the hair style :elegant ;{COLOR}; waterfall braid hairstyle; keep character consistent;',
-      image: '/images/female/Waterfall_braid_female_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/Waterfall_braid_female_hairstyle.jpg'
     },
     {
       id: 3,
       name: '挑染红发',
       description: 'Balayage Red - 时尚挑染红发造型',
       promptTemplate: 'only change the hair style :elegant ;{COLOR}; balayage red hairstyle; keep character consistent;',
-      image: '/images/female/Balayage_red_female_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/Balayage_red_female_hairstyle.jpg'
     },
     {
       id: 4,
       name: '马卡龙色',
       description: 'Pastel Colors - 甜美马卡龙色彩造型',
       promptTemplate: 'only change the hair style :elegant ;{COLOR}; pastel colored hairstyle; keep character consistent;',
-      image: '/images/female/Pastel_colored_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/Pastel_colored_hairstyle.jpg'
     },
     {
       id: 5,
       name: '中长发波浪',
       description: 'Shoulder Length Waves - 中长发波浪卷造型',
       promptTemplate: 'only change the hair style :elegant ;{COLOR}; shoulder length blonde bob with curtain bangs and soft waves; keep character consistent;',
-      image: '/images/female/shoulder_length_blonde_bob_with_curtain_bangs_and_soft_waves_female_hairstyle.jpg'
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/shoulder_length_blonde_bob_with_curtain_bangs_and_soft_waves_female_hairstyle.jpg'
+    },
+    {
+      id: 6,
+      name: '精灵短发',
+      description: 'Pixie Cut - 时尚干练的精灵短发造型',
+      promptTemplate: 'only change the hair style :elegant ;{COLOR}; pixie cut hairstyle; keep character consistent;',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/pixie_cut_hairstyle.jpg'
+    },
+    {
+      id: 7,
+      name: '玉米辫',
+      description: 'Cornrows - 个性编织玉米辫造型',
+      promptTemplate: 'only change the hair style :elegant ;{COLOR}; cornrows hairstyle; keep character consistent;',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/cornrows_hairstyle.jpg'
+    },
+    {
+      id: 8,
+      name: '脏辫发型',
+      description: 'Dreadlocks - 嘻哈风脏辫造型',
+      promptTemplate: 'only change the hair style :elegant ;{COLOR}; dreadlocks hairstyle; keep character consistent;',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/dreadlocks_haristyle.jpg'
+    },
+    {
+      id: 9,
+      name: '双马尾',
+      description: 'Pigtails - 可爱活泼的双马尾造型',
+      promptTemplate: 'only change the hair style :elegant ;{COLOR}; pigtails hairstyle; keep character consistent;',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/pigtails_hairstyle.jpg'
+    },
+    {
+      id: 10,
+      name: '马尾辫',
+      description: 'Ponytail - 经典简约的马尾辫造型',
+      promptTemplate: 'only change the hair style :elegant ;{COLOR}; ponytail hairstyle; keep character consistent;',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/ponytail_hairstyle.jpg'
     }
   ],
   
