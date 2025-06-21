@@ -2,9 +2,65 @@
   <!-- 欢迎界面 -->
   <view class="welcome-section" wx:if="{{step === 0}}">
     <view class="hero-content">
-      <view class="app-icon">✨</view>
-      <text class="hero-title">紫色 AI造型师</text>
+      <view class="hero-title-container">
+        <text class="app-icon">✨</text>
+        <text class="hero-title">紫色 AI造型师</text>
+      </view>
       <text class="hero-subtitle">让AI帮你找到最适合的发型</text>
+      
+      <!-- Before/After 效果展示 -->
+      <view class="demo-showcase">
+        <view class="demo-container">
+          <view class="demo-title">
+            <text class="demo-text">🎭 AI魔法变身效果预览</text>
+          </view>
+          
+          <!-- 单图滑动切换展示区域 -->
+          <view class="single-image-slider">
+            <view class="image-container">
+              <!-- 当前显示的图片 -->
+              <image src="{{currentDemoImage}}" mode="aspectFill" class="demo-image-single"></image>
+              
+              <!-- 图片标签 -->
+              <view class="current-image-label {{currentImageType}}">
+                <text class="label-text">{{currentImageLabel}}</text>
+              </view>
+              
+                             <!-- 滑动进度条 -->
+               <view class="slider-progress-container">
+                 <view class="slider-track" bindtouchstart="onSliderTouchStart" bindtouchmove="onSliderTouchMove" bindtouchend="onSliderTouchEnd">
+                   <view class="slider-progress" style="width: {{sliderPosition}}%;"></view>
+                   <view class="slider-thumb" style="left: {{sliderPosition}}%;">
+                     <view class="thumb-inner"></view>
+                   </view>
+                 </view>
+                 <view class="slider-labels">
+                   <text class="label-before">变身前</text>
+                   <text class="label-after">变身后</text>
+                 </view>
+               </view>
+              
+              
+            </view>
+          </view>
+          
+          <view class="demo-features">
+            <view class="feature-item">
+              <text class="feature-icon">🤖</text>
+              <text class="feature-text">AI智能分析</text>
+            </view>
+            <view class="feature-item">
+              <text class="feature-icon">🎨</text>
+              <text class="feature-text">个性化定制</text>
+            </view>
+            <view class="feature-item">
+              <text class="feature-icon">⚡</text>
+              <text class="feature-text">秒速变身</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      
       <button class="start-btn primary-btn" bindtap="uploadAvatar">
         <text class="btn-icon">📸</text>
         开始魔法变身
@@ -161,7 +217,7 @@
         <view class="comparison-item">
           <view class="comparison-image-container highlight">
             <canvas canvas-id="resultCanvas" class="hidden-canvas"></canvas>
-            <canvas canvas-id="shareCanvas" class="hidden-canvas" style="width: 400px; height: 600px;"></canvas>
+            <canvas canvas-id="shareCanvas" class="hidden-canvas" style="width: 750px; height: 1334px;"></canvas>
             <image src="{{resultImage}}" mode="aspectFit" class="comparison-image"></image>
             <view class="comparison-label highlight">AI新造型</view>
           </view>
