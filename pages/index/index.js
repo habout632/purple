@@ -6,6 +6,10 @@ Page({
   data: {
     step: 0, // 当前步骤：0-欢迎页面，1-选择发型，1.5-变化动画，2-展示结果
     userAvatar: '', // 用户上传的头像
+    
+    // 模式相关
+    isAutoMode: false, // 是否启用自动模式
+    
     selectedGender: null, // 选中的性别
     selectedHairColor: null, // 选中的发型颜色
     selectedHairStyle: null, // 选中的发型
@@ -21,6 +25,20 @@ Page({
     transformStartTime: null, // 用于记录整个过程的开始时间
     aiProcessing: false, // AI是否正在处理
     aiCompleted: false, // AI是否已完成
+    
+    // AI分析相关
+    aiAnalysisStep: 0, // AI分析步骤：0-未开始，1-正在分析，2-分析完成
+    aiAnalysisContent: '', // AI分析的流式输出内容
+    finalFluxPrompt: '', // 最终生成的 FLUX 提示词
+    aiRecommendation: null, // AI推荐结果（用户友好的显示）
+    showDetailedAnalysis: false, // 是否显示详细分析报告
+    formattedAnalysisContent: '', // 格式化的分析内容
+    
+    // 五款推荐造型
+    recommendedStyles: [], // 解析出的五款推荐造型
+    currentStyleIndex: 0, // 当前选中的造型索引
+    specialRecommendationIndex: 0, // 特别推荐的造型索引
+    
     // 单图滑动切换相关数据
     sliderPosition: 0, // 滑块位置 (0-100)，0为before，100为after
     userInteracted: false, // 用户是否已交互
@@ -39,7 +57,7 @@ Page({
     
     // 检查API配置
     if (!API_CONFIG.FAL_AI.API_KEY) {
-              console.warn('AI API Key not configured, will use fallback mode')
+      API_CONFIG.debugWarn('AI API Key not configured, will use fallback mode')
     }
     
     // 预加载demo图片，提升用户体验
@@ -61,10 +79,10 @@ Page({
       wx.getImageInfo({
         src: imagePath,
         success: (res) => {
-          console.log(`Demo image loaded: ${imagePath}, size: ${res.width}x${res.height}`)
+          API_CONFIG.debugLog(`Demo image loaded: ${imagePath}, size: ${res.width}x${res.height}`)
         },
         fail: (err) => {
-          console.warn(`Failed to load demo image: ${imagePath}`, err)
+          API_CONFIG.debugWarn(`Failed to load demo image: ${imagePath}`, err)
         }
       })
     })
@@ -311,23 +329,54 @@ Page({
       // 首先将图片转换为base64
       const imageBase64 = await this.convertImageToBase64(this.data.userAvatar)
       
-      // 使用动态生成的提示词
-      const dynamicPrompt = API_CONFIG.generatePrompt(this.data.selectedHairStyle, this.data.selectedHairColor)
+      // 根据模式选择提示词
+      let dynamicPrompt
+      if (this.data.isAutoMode && this.data.finalFluxPrompt) {
+        // 自动模式：使用AI分析生成的提示词
+        dynamicPrompt = this.data.finalFluxPrompt
+        API_CONFIG.debugLog('=== 自动模式提示词检查 ===')
+        API_CONFIG.debugLog('finalFluxPrompt:', this.data.finalFluxPrompt)
+        API_CONFIG.debugLog('最终使用的提示词:', dynamicPrompt)
+        API_CONFIG.debugLog('==============================')
+      } else {
+        // 手动模式：使用传统的动态生成提示词
+        dynamicPrompt = API_CONFIG.generatePrompt(this.data.selectedHairStyle, this.data.selectedHairColor)
+        API_CONFIG.debugLog('使用手动模式提示词:', dynamicPrompt)
+      }
       
       // 打印调试信息
-      console.log('=== AI 请求调试信息 ===')
-      console.log('选择的发型:', this.data.selectedHairStyle.name)
-      console.log('选择的颜色:', this.data.selectedHairColor.name)
-      console.log('动态生成的提示词:', dynamicPrompt)
-      console.log('图片Base64长度:', imageBase64.length)
-      console.log('========================')
+      API_CONFIG.debugLog('=== AI 请求调试信息 ===')
+      API_CONFIG.debugLog('当前模式:', this.data.isAutoMode ? 'AI自动模式' : '手动选择模式')
+      
+      if (this.data.isAutoMode) {
+        API_CONFIG.debugLog('AI分析推荐:', this.data.aiRecommendation)
+      } else {
+        API_CONFIG.debugLog('选择的发型:', this.data.selectedHairStyle?.name || '未选择')
+        API_CONFIG.debugLog('选择的颜色:', this.data.selectedHairColor?.name || '未选择')
+      }
+      
+      API_CONFIG.debugLog('动态生成的提示词:', dynamicPrompt)
+      API_CONFIG.debugLog('图片Base64长度:', imageBase64.length)
+      API_CONFIG.debugLog('========================')
       
       // 构建 fal.ai API 请求数据
       const requestData = {
         ...API_CONFIG.FAL_AI.DEFAULT_PARAMS,
         image_url: imageBase64,
-        prompt: dynamicPrompt
+        prompt: dynamicPrompt,
+        seed: Math.floor(Math.random() * 2147483647) // 生成随机seed值 (0到2^31-1)
       }
+
+      // 打印完整的API请求参数到控制台，方便调试
+      API_CONFIG.debugLog('=== fal.ai API 请求参数 ===')
+      API_CONFIG.debugLog('API端点:', API_CONFIG.FAL_AI.BASE_URL)
+      API_CONFIG.debugLog('请求参数:', JSON.stringify(requestData, null, 2))
+      API_CONFIG.debugLog('图片Base64前缀:', requestData.image_url.substring(0, 50) + '...')
+      API_CONFIG.debugLog('提示词:', requestData.prompt)
+      API_CONFIG.debugLog('随机种子:', requestData.seed)
+      API_CONFIG.debugLog('指导强度:', requestData.guidance_scale)
+      API_CONFIG.debugLog('安全容忍度:', requestData.safety_tolerance)
+      API_CONFIG.debugLog('========================')
 
       const response = await this.callFalAI(requestData)
       
@@ -347,12 +396,12 @@ Page({
           })
         } else {
           // 返回格式异常，使用Canvas fallback
-          console.warn('Unexpected API response format:', response.data)
+          API_CONFIG.debugWarn('Unexpected API response format:', response.data)
           this.generateResultWithCanvas()
         }
       } else {
         // API调用失败，显示错误信息并使用Canvas fallback
-        console.error('AI API failed:', response.error)
+        API_CONFIG.debugError('AI API failed:', response.error)
         wx.showToast({
           title: 'AI服务繁忙，使用预览模式',
           icon: 'none',
@@ -361,7 +410,7 @@ Page({
         this.generateResultWithCanvas()
       }
     } catch (error) {
-      console.error('AI generation error:', error)
+      API_CONFIG.debugError('AI generation error:', error)
       wx.showToast({
         title: '网络不稳定，使用预览模式',
         icon: 'none',
@@ -385,7 +434,7 @@ Page({
         data: requestData,
         timeout: API_CONFIG.FAL_AI.TIMEOUT,
         success: (res) => {
-          console.log('AI API response:', res)
+          API_CONFIG.debugLog('AI API response:', res)
           
           if (res.statusCode === 200) {
             resolve({
@@ -400,7 +449,7 @@ Page({
           }
         },
         fail: (err) => {
-          console.error('AI API request failed:', err)
+          API_CONFIG.debugError('AI API request failed:', err)
           resolve({
             success: false,
             error: err.errMsg || 'Network error'
@@ -430,7 +479,7 @@ Page({
           resolve(base64Data)
         },
         fail: (err) => {
-          console.error('Failed to convert image to base64:', err)
+          API_CONFIG.debugError('Failed to convert image to base64:', err)
           reject(err)
         }
       })
@@ -1119,5 +1168,1081 @@ Page({
     if (this.data.autoSlideTimer) {
       clearInterval(this.data.autoSlideTimer)
     }
+  },
+
+  // 切换模式（手动/自动）
+  toggleMode() {
+    const newMode = !this.data.isAutoMode
+    this.setData({
+      isAutoMode: newMode,
+      // 切换模式时重置相关状态
+      selectedGender: null,
+      selectedHairColor: null,
+      selectedHairStyle: null,
+      hairStyles: [],
+      aiAnalysisStep: 0,
+      aiAnalysisContent: '',
+      finalFluxPrompt: '',
+      aiRecommendation: null,
+      showDetailedAnalysis: false,
+      formattedAnalysisContent: '',
+      // 重置推荐造型数据
+      recommendedStyles: [],
+      currentStyleIndex: 0,
+      specialRecommendationIndex: 0
+    })
+
+    wx.vibrateShort()
+    wx.showToast({
+      title: `已切换到${newMode ? 'AI自动' : '手动选择'}模式`,
+      icon: 'success',
+      duration: 1500
+    })
+  },
+
+  // 开始AI分析造型
+  startAIAnalysis() {
+    if (this.data.isProcessing || this.data.aiAnalysisStep === 1) {
+      wx.showToast({
+        title: '正在分析中，请稍候',
+        icon: 'none'
+      })
+      return
+    }
+
+    if (!this.data.userAvatar) {
+      wx.showToast({
+        title: '请先上传用户图片',
+        icon: 'none'
+      })
+      return
+    }
+
+    // 检查LLM API配置
+    if (!API_CONFIG.AIHUBMIX.API_KEY) {
+      wx.showToast({
+        title: 'AI服务暂不可用',
+        icon: 'none',
+        duration: 2000
+      })
+      return
+    }
+
+    // 重置分析状态
+    this.setData({
+      aiAnalysisStep: 1,
+      aiAnalysisContent: '',
+      finalFluxPrompt: '',
+      isProcessing: true
+    })
+
+    wx.vibrateShort()
+    wx.showToast({
+      title: '开始AI智能分析',
+      icon: 'success',
+      duration: 1500
+    })
+
+    // 开始显示模拟分析步骤
+    this.showSimulatedAnalysisSteps()
+    
+    // 延迟1秒后开始真正的LLM分析
+    setTimeout(() => {
+      this.callLLMAnalysis()
+    }, 1000)
+  },
+
+  // 显示模拟的分析步骤
+  showSimulatedAnalysisSteps() {
+    const steps = [
+      '🔍 正在识别人物特征...',
+      '👤 正在分析脸型结构...',
+      '🎨 正在检测肤色色调...',
+      '⚡ 正在判断年龄特征...',
+      '🚻 正在识别性别特征...',
+      '💫 正在分析五官比例...',
+      '🧠 正在匹配最佳发型...',
+      '🎯 正在生成个性化建议...'
+    ]
+    
+    let currentStep = 0
+    
+    const showNextStep = () => {
+      if (currentStep < steps.length && this.data.aiAnalysisStep === 1) {
+        const currentText = steps[currentStep]
+        const formattedText = this.formatAnalysisContent(currentText)
+        
+        this.setData({
+          aiAnalysisContent: currentText,
+          formattedAnalysisContent: formattedText
+        })
+        
+        currentStep++
+        
+        // 每600ms显示下一步
+        setTimeout(showNextStep, 600)
+      }
+    }
+    
+    // 开始显示第一步
+    showNextStep()
+  },
+
+  // 调用LLM进行发型分析
+  async callLLMAnalysis() {
+    try {
+      // 首先将图片转换为base64
+      const imageBase64 = await this.convertImageToBase64(this.data.userAvatar)
+      
+      // 记录开始时间
+      const startTime = Date.now()
+      this.setData({
+        aiStartTime: startTime
+      })
+
+      // 调用LLM API，并处理流式输出
+      const response = await API_CONFIG.callLLMForHairstyleAnalysis(
+        imageBase64,
+        (content, isComplete) => {
+          this.handleLLMStreamResponse(content, isComplete)
+        }
+      )
+
+      if (response.success) {
+        API_CONFIG.debugLog('LLM analysis completed successfully')
+      } else {
+        API_CONFIG.debugError('LLM analysis failed:', response.error)
+        this.handleLLMError(response.error)
+      }
+    } catch (error) {
+      API_CONFIG.debugError('LLM analysis error:', error)
+      this.handleLLMError(error.message || '分析过程中出现错误')
+    }
+  },
+
+  // 处理LLM流式响应
+  handleLLMStreamResponse(content, isComplete) {
+    if (isComplete) {
+      // 流式输出完成
+      this.setData({
+        aiAnalysisStep: 2,
+        isProcessing: false // 重要：设置处理完成状态
+      })
+      
+      // 解析最终的FLUX提示词
+      this.extractFluxPrompt()
+      
+      wx.showToast({
+        title: '✨ AI分析完成！',
+        icon: 'success',
+        duration: 2000
+      })
+    } else {
+      // 继续接收流式内容
+      // 第一次接收到真实内容时，清空之前的模拟步骤
+      const isFirstRealContent = this.data.aiAnalysisContent.includes('🔍 正在识别人物特征')
+      
+      let currentContent
+      if (isFirstRealContent) {
+        // 第一次真实内容，直接替换
+        currentContent = content
+      } else {
+        // 后续内容，累加
+        currentContent = this.data.aiAnalysisContent + content
+      }
+      
+      // 实时格式化内容以便在分析过程中正确显示
+      const formattedContent = this.formatAnalysisContent(currentContent)
+      
+      this.setData({
+        aiAnalysisContent: currentContent,
+        formattedAnalysisContent: formattedContent
+      })
+    }
+  },
+
+  // 从分析结果中提取FLUX提示词和用户友好的推荐
+  extractFluxPrompt() {
+    const content = this.data.aiAnalysisContent
+    
+    // 从"最终建议"部分提取标准格式的英文指令
+    let fluxPrompt = ''
+    
+    // 尝试多种匹配模式，优先匹配新的标准格式
+    const patterns = [
+      // 新的标准格式：keep character consistent; only change the haircut:
+      /keep character consistent; only change the haircut:\s*([^[\n*]+)/i,
+      // 备用格式
+      /## 🎯 最终建议[\s\S]*?keep character consistent; only change the haircut:\s*([^[\n*]+)/i,
+      /最终建议[\s\S]*?keep character consistent; only change the haircut:\s*([^[\n*]+)/i,
+      // 旧格式兼容
+      /keep character consistent; only change the hair style:\s*([^[\n*]+)/i,
+      /change the hairstyle to ([^[\n*]+)/i,
+      /change hair[^[\n*]*/gi
+    ]
+    
+    for (const pattern of patterns) {
+      const match = content.match(pattern)
+      if (match) {
+        if (pattern.global) {
+          // 如果是全局模式，取最后一个匹配
+          const matches = content.match(pattern)
+          fluxPrompt = matches[matches.length - 1].replace(/[`"\[\]]/g, '').trim()
+        } else {
+          if (pattern.source.includes('only change the haircut')) {
+            // 新格式，直接使用完整指令
+            fluxPrompt = 'keep character consistent; only change the haircut: ' + match[1].replace(/[`"\[\]*]/g, '').trim()
+          } else if (pattern.source.includes('hair style')) {
+            // 旧格式，转换为新格式
+            fluxPrompt = 'keep character consistent; only change the haircut: ' + match[1].replace(/[`"\[\]*]/g, '').trim()
+          } else {
+            // 其他格式，转换为新格式
+            fluxPrompt = 'keep character consistent; only change the haircut: ' + match[1].replace(/[`"\[\]*]/g, '').trim()
+          }
+        }
+        break
+      }
+    }
+
+    if (!fluxPrompt) {
+      // 提供一个默认的标准格式提示词
+      fluxPrompt = 'keep character consistent; only change the haircut: modern layered hairstyle, natural brown color'
+    }
+
+    // 只在控制台打印技术性的指令
+    API_CONFIG.debugLog('提取的标准格式发型变换指令:', fluxPrompt)
+
+    // 提取用户友好的推荐信息
+    const recommendation = this.extractUserFriendlyRecommendation(content)
+    
+    // 格式化分析内容
+    const formattedContent = this.formatAnalysisContent(content)
+
+    // 解析五款推荐造型
+    const recommendedStyles = this.parseRecommendedStyles(content)
+    const specialIndex = this.findSpecialRecommendationIndex(content, recommendedStyles)
+    
+    // 将特别推荐移到第一位
+    const sortedStyles = this.sortStylesWithSpecialFirst(recommendedStyles, specialIndex)
+
+    this.setData({
+      finalFluxPrompt: fluxPrompt,
+      aiRecommendation: recommendation,
+      formattedAnalysisContent: formattedContent,
+      recommendedStyles: sortedStyles,
+      currentStyleIndex: 0, // 特别推荐现在总是在第一位
+      specialRecommendationIndex: 0
+    })
+  },
+
+  // 提取用户友好的推荐信息
+  extractUserFriendlyRecommendation(content) {
+    API_CONFIG.debugLog('=== 开始提取AI推荐信息 ===')
+    API_CONFIG.debugLog('原始内容:', content)
+    
+    const recommendation = {
+      faceShape: '',
+      recommendedStyle: '',
+      recommendedColor: '',
+      reason: ''
+    }
+
+    // 提取脸型信息 - 支持多种格式和更多关键词
+    const faceShapePatterns = [
+      // 标准格式
+      /脸型特征[:：]\s*([^，。\n*]+)/i,
+      /脸型分析[\s\S]*?[:：]\s*([^，。\n*]+)/i,
+      // 分析结果格式
+      /\*\*脸型\*\*[:：]\s*([^，。\n*]+)/i,
+      /脸型[:：]\s*([^，。\n*]+)/i,
+      // 直接识别脸型词汇
+      /(圆形脸|方形脸|长形脸|心形脸|椭圆形脸|菱形脸|鹅蛋脸|瓜子脸)/i,
+      // 英文格式
+      /(round|square|oval|heart|diamond|oblong)\s*(face|shaped)/i
+    ]
+    
+    for (const pattern of faceShapePatterns) {
+      const match = content.match(pattern)
+      if (match) {
+        let faceShape = match[1].trim()
+        // 英文转中文
+        if (faceShape.toLowerCase().includes('round')) faceShape = '圆形脸'
+        else if (faceShape.toLowerCase().includes('square')) faceShape = '方形脸'
+        else if (faceShape.toLowerCase().includes('oval')) faceShape = '椭圆形脸'
+        else if (faceShape.toLowerCase().includes('heart')) faceShape = '心形脸'
+        else if (faceShape.toLowerCase().includes('diamond')) faceShape = '菱形脸'
+        else if (faceShape.toLowerCase().includes('oblong')) faceShape = '长形脸'
+        
+        recommendation.faceShape = faceShape
+        API_CONFIG.debugLog('提取到脸型:', faceShape)
+        break
+      }
+    }
+
+    // 提取推荐发型 - 支持多种格式
+    const stylePatterns = [
+      // 标准格式
+      /\*\*最适合的发型\*\*[:：]\s*([^，。\n*]+)/i,
+      /\*\*推荐发型\*\*[:：]\s*([^，。\n*]+)/i,
+      /推荐发型[:：]\s*([^，。\n*]+)/i,
+      /建议发型[:：]\s*([^，。\n*]+)/i,
+      /适合发型[:：]\s*([^，。\n*]+)/i,
+      // 发型分析格式
+      /发型[:：]\s*([^，。\n*]+)/i,
+      // 直接描述格式
+      /推荐\s*([^，。\n]*(?:发型|发|bob|层次|卷发|短发|长发|刘海)[^，。\n]*)/i,
+      // 英文格式
+      /(layered|bob|pixie|waves|curls|bangs|short|long)\s*(hair|hairstyle|cut)/i
+    ]
+    
+    for (const pattern of stylePatterns) {
+      const match = content.match(pattern)
+      if (match) {
+        let style = match[1].trim()
+        // 清理格式标记
+        style = style.replace(/[*`"]/g, '').trim()
+        recommendation.recommendedStyle = style
+        API_CONFIG.debugLog('提取到发型:', style)
+        break
+      }
+    }
+
+    // 提取推荐颜色 - 支持多种格式
+    const colorPatterns = [
+      // 标准格式
+      /\*\*建议发色\*\*[:：]\s*([^，。\n*]+)/i,
+      /\*\*推荐颜色\*\*[:：]\s*([^，。\n*]+)/i,
+      /推荐颜色[:：]\s*([^，。\n*]+)/i,
+      /建议颜色[:：]\s*([^，。\n*]+)/i,
+      /发色[:：]\s*([^，。\n*]+)/i,
+      /颜色[:：]\s*([^，。\n*]+)/i,
+      // 直接描述格式
+      /([^，。\n]*(?:棕色|褐色|黑色|金色|蜂蜜色|焦糖色|栗色|咖啡色|亚麻色|银灰色|巧克力色)[^，。\n]*)/i,
+      // 英文格式
+      /(brown|black|blonde|honey|caramel|chocolate|silver|grey|auburn)\s*(color|hair)/i
+    ]
+    
+    for (const pattern of colorPatterns) {
+      const match = content.match(pattern)
+      if (match) {
+        let color = match[1].trim()
+        // 英文转中文
+        if (color.toLowerCase().includes('brown')) color = '棕色'
+        else if (color.toLowerCase().includes('black')) color = '黑色'
+        else if (color.toLowerCase().includes('blonde')) color = '金色'
+        else if (color.toLowerCase().includes('honey')) color = '蜂蜜色'
+        else if (color.toLowerCase().includes('caramel')) color = '焦糖色'
+        else if (color.toLowerCase().includes('chocolate')) color = '巧克力色'
+        else if (color.toLowerCase().includes('silver') || color.toLowerCase().includes('grey')) color = '银灰色'
+        
+        // 清理格式标记
+        color = color.replace(/[*`"]/g, '').trim()
+        recommendation.recommendedColor = color
+        API_CONFIG.debugLog('提取到颜色:', color)
+        break
+      }
+    }
+
+    // 提取推荐理由 - 支持多种格式
+    const reasonPatterns = [
+      // 标准格式
+      /\*\*推荐理由\*\*[:：]\s*([^。\n*]+[。]?)/i,
+      /\*\*颜色理由\*\*[:：]\s*([^。\n*]+[。]?)/i,
+      /推荐理由[:：]\s*([^。\n*]+[。]?)/i,
+      /选择理由[:：]\s*([^。\n*]+[。]?)/i,
+      // 修饰相关描述
+      /修饰脸型[^。]*([^。\n*]+[。]?)/i,
+      /适合.*?因为([^。\n*]+[。]?)/i,
+      /能够.*?(修饰|平衡|增加|减少)[^。]*([^。\n*]+[。]?)/i,
+      // 通用描述
+      /这.*?(发型|颜色|搭配).*?(适合|修饰|平衡)[^。]*([^。\n*]+[。]?)/i
+    ]
+    
+    for (const pattern of reasonPatterns) {
+      const match = content.match(pattern)
+      if (match) {
+        let reason = match[match.length - 1].trim() // 取最后一个捕获组
+        // 清理格式标记
+        reason = reason.replace(/[*`"]/g, '').trim()
+        if (reason.length > 10) { // 确保理由有足够长度
+          recommendation.reason = reason
+          API_CONFIG.debugLog('提取到理由:', reason)
+          break
+        }
+      }
+    }
+
+    // 如果没有提取到具体信息，使用智能分析
+    if (!recommendation.faceShape || !recommendation.recommendedStyle || !recommendation.recommendedColor) {
+      API_CONFIG.debugLog('部分信息缺失，启用智能推断')
+      this.inferRecommendationFromContent(content, recommendation)
+    }
+
+    API_CONFIG.debugLog('最终推荐结果:', recommendation)
+    API_CONFIG.debugLog('=== AI推荐信息提取完成 ===')
+    
+    return recommendation
+  },
+
+  // 从内容中智能推断推荐信息
+  inferRecommendationFromContent(content, recommendation) {
+    API_CONFIG.debugLog('=== 开始智能推断 ===')
+    
+    // 检测脸型关键词 - 扩展关键词库
+    if (!recommendation.faceShape) {
+      const faceShapeKeywords = {
+        '圆形脸': ['圆形', '圆脸', '圆润', 'round', '圆型'],
+        '方形脸': ['方形', '方脸', '方正', 'square', '方型', '国字'],
+        '长形脸': ['长形', '长脸', '椭圆', 'oval', 'oblong', '鹅蛋'],
+        '心形脸': ['心形', '心型', '倒三角', 'heart', '瓜子'],
+        '菱形脸': ['菱形', '钻石', 'diamond', '菱型']
+      }
+
+      for (const [shape, keywords] of Object.entries(faceShapeKeywords)) {
+        if (keywords.some(keyword => content.toLowerCase().includes(keyword.toLowerCase()))) {
+          recommendation.faceShape = shape
+          API_CONFIG.debugLog('智能推断脸型:', shape)
+          break
+        }
+      }
+    }
+
+    // 检测发型推荐关键词 - 扩展关键词库
+    if (!recommendation.recommendedStyle) {
+      const styleKeywords = {
+        '层次长发': ['层次', '长发', 'layered', 'layers', '分层'],
+        'BOB头': ['bob', 'BOB', '短发', 'short hair', '波波头'],
+        '卷发': ['卷发', '波浪', 'waves', 'curls', '烫发', '大波浪'],
+        '刘海发型': ['刘海', 'bangs', '齐刘海', '斜刘海'],
+        '短发': ['短发', 'pixie', 'short cut', '短款'],
+        '中长发': ['中长发', '中等长度', 'medium length'],
+        '直发': ['直发', 'straight', '顺直'],
+        '马尾': ['马尾', 'ponytail', '扎发'],
+        '盘发': ['盘发', 'updo', '盘起']
+      }
+
+      for (const [style, keywords] of Object.entries(styleKeywords)) {
+        if (keywords.some(keyword => content.toLowerCase().includes(keyword.toLowerCase()))) {
+          recommendation.recommendedStyle = style
+          API_CONFIG.debugLog('智能推断发型:', style)
+          break
+        }
+      }
+    }
+
+    // 检测颜色推荐 - 扩展颜色词库
+    if (!recommendation.recommendedColor) {
+      const colorKeywords = {
+        '深棕色': ['深棕', '巧克力', 'brown', 'chocolate', '深褐'],
+        '蜂蜜色': ['蜂蜜', '焦糖', 'honey', 'caramel', '蜜糖'],
+        '栗棕色': ['栗棕', '栗色', 'chestnut', '板栗'],
+        '金棕色': ['金棕', '金色', 'blonde', 'golden', '亚麻'],
+        '自然黑': ['黑色', '自然', 'black', '乌黑'],
+        '咖啡色': ['咖啡', 'coffee', '摩卡'],
+        '红棕色': ['红棕', '酒红', 'auburn', '棕红'],
+        '银灰色': ['银灰', '灰色', 'silver', 'grey', 'gray'],
+        '亚麻色': ['亚麻', 'flax', '浅棕']
+      }
+
+      for (const [color, keywords] of Object.entries(colorKeywords)) {
+        if (keywords.some(keyword => content.toLowerCase().includes(keyword.toLowerCase()))) {
+          recommendation.recommendedColor = color
+          API_CONFIG.debugLog('智能推断颜色:', color)
+          break
+        }
+      }
+    }
+
+    // 智能推断推荐理由
+    if (!recommendation.reason) {
+      const reasonKeywords = [
+        '修饰脸型', '平衡比例', '增加立体感', '柔化线条',
+        '显脸小', '拉长脸型', '增加宽度', '减少宽度',
+        '提升气质', '显年轻', '更加时尚', '自然大方',
+        '适合年龄', '符合气质', '易于打理', '职场适合'
+      ]
+
+      // 查找包含理由关键词的句子
+      const sentences = content.split(/[。！？\n]/)
+      for (const sentence of sentences) {
+        if (reasonKeywords.some(keyword => sentence.includes(keyword))) {
+          let reason = sentence.trim()
+          if (reason.length > 10 && reason.length < 100) {
+            // 清理格式标记
+            reason = reason.replace(/[*`"#]/g, '').trim()
+            recommendation.reason = reason
+            API_CONFIG.debugLog('智能推断理由:', reason)
+            break
+          }
+        }
+      }
+    }
+
+    // 如果仍然没有推荐理由，生成通用理由
+    if (!recommendation.reason) {
+      let reasonParts = []
+      
+      if (recommendation.faceShape) {
+        if (recommendation.faceShape.includes('圆形')) {
+          reasonParts.push('能够拉长脸型，显得更加立体')
+        } else if (recommendation.faceShape.includes('方形')) {
+          reasonParts.push('可以柔化脸部线条，增加柔美感')
+        } else if (recommendation.faceShape.includes('长形')) {
+          reasonParts.push('能够增加脸部宽度，平衡比例')
+        } else if (recommendation.faceShape.includes('心形')) {
+          reasonParts.push('可以平衡额头宽度，修饰脸型')
+        } else {
+          reasonParts.push('完美修饰脸型')
+        }
+      }
+      
+      if (recommendation.recommendedColor) {
+        reasonParts.push('颜色与肤色协调，提升整体气质')
+      }
+      
+      if (reasonParts.length > 0) {
+        recommendation.reason = reasonParts.join('，') + '，展现您的独特魅力'
+      } else {
+        recommendation.reason = '根据您的脸型特征和五官比例，这个搭配能够很好地修饰脸型，展现您的气质'
+      }
+      
+      API_CONFIG.debugLog('生成通用理由:', recommendation.reason)
+    }
+
+    // 设置默认值（如果仍然为空）
+    if (!recommendation.faceShape) {
+      recommendation.faceShape = '椭圆形脸'
+      API_CONFIG.debugLog('设置默认脸型:', recommendation.faceShape)
+    }
+    
+    if (!recommendation.recommendedStyle) {
+      recommendation.recommendedStyle = '层次发型'
+      API_CONFIG.debugLog('设置默认发型:', recommendation.recommendedStyle)
+    }
+    
+    if (!recommendation.recommendedColor) {
+      recommendation.recommendedColor = '自然棕色'
+      API_CONFIG.debugLog('设置默认颜色:', recommendation.recommendedColor)
+    }
+
+    API_CONFIG.debugLog('=== 智能推断完成 ===')
+  },
+
+  // 解析五款推荐造型
+  parseRecommendedStyles(content) {
+    API_CONFIG.debugLog('=== 开始解析五款推荐造型 ===')
+    API_CONFIG.debugLog('原始内容:', content)
+    
+    const styles = []
+    
+    // 匹配方案格式：**方案一：[风格名称] - [个性标签]**
+    // 改进正则表达式，更好地处理各种格式和空白字符
+    const solutionPattern = /\*\*方案([一二三四五])[:：]([^*]+?)\*\*\s*\n?([\s\S]*?)(?=\*\*方案[一二三四五]|###\s*💫\s*特别推荐|$)/gi
+    let match
+    
+    API_CONFIG.debugLog('原始内容长度:', content.length)
+    API_CONFIG.debugLog('开始匹配方案...')
+    
+    while ((match = solutionPattern.exec(content)) !== null) {
+      const solutionNumber = match[1]
+      const titleAndTag = match[2].trim()
+      const solutionContent = match[3].trim()
+      
+      API_CONFIG.debugLog(`=== 解析方案${solutionNumber} ===`)
+      API_CONFIG.debugLog('标题和标签:', titleAndTag)
+      API_CONFIG.debugLog('方案内容长度:', solutionContent.length)
+      API_CONFIG.debugLog('方案内容前200字符:', solutionContent.substring(0, 200))
+      
+      // 解析标题和标签
+      const titleMatch = titleAndTag.match(/(.+?)\s*[-—]\s*(.+)/)
+      const styleName = titleMatch ? titleMatch[1].trim() : titleAndTag
+      const personalityTag = titleMatch ? titleMatch[2].trim() : ''
+      
+      API_CONFIG.debugLog('解析后的造型名称:', styleName)
+      API_CONFIG.debugLog('解析后的个性标签:', personalityTag)
+      
+      // 提取各项信息
+      const styleInfo = this.extractStyleInfo(solutionContent)
+      
+      // 提取FLUX指令 - 保留完整的指令格式
+      const fluxMatch = solutionContent.match(/keep character consistent; only change the haircut:\s*([^`\n]+)/i)
+      const fluxPrompt = fluxMatch ? 'keep character consistent; only change the haircut: ' + fluxMatch[1].trim() : 'keep character consistent; only change the haircut: modern stylish hairstyle'
+      
+      API_CONFIG.debugLog(`方案${solutionNumber} - 匹配结果:`, fluxMatch ? '成功' : '失败')
+      if (fluxMatch) {
+        API_CONFIG.debugLog(`方案${solutionNumber} - 匹配到的内容:`, fluxMatch[1].trim())
+      }
+      API_CONFIG.debugLog(`方案${solutionNumber} - 最终FLUX指令:`, fluxPrompt)
+      
+      const style = {
+        id: solutionNumber,
+        name: styleName,
+        personalityTag: personalityTag,
+        description: styleInfo.description || '时尚个性化造型',
+        colorHighlight: styleInfo.colorHighlight || '独特配色方案',
+        fashionIndex: styleInfo.fashionIndex || 5,
+        suitableOccasion: styleInfo.suitableOccasion || '日常生活',
+        fluxPrompt: fluxPrompt,
+        isSpecial: false // 稍后会设置特别推荐
+      }
+      
+      styles.push(style)
+      API_CONFIG.debugLog(`解析方案${solutionNumber}:`, style)
+      API_CONFIG.debugLog(`方案${solutionNumber} FLUX指令:`, fluxPrompt)
+    }
+    
+    API_CONFIG.debugLog('主正则表达式匹配结果:', styles.length, '款造型')
+    
+    // 如果匹配到的方案少于5个，尝试其他格式
+    if (styles.length < 5) {
+      API_CONFIG.debugLog('匹配到的方案数量少于5个，尝试补充解析')
+      
+      // 检查是否有遗漏的方案
+      const chineseNumbers = ['一', '二', '三', '四', '五']
+      const foundNumbers = styles.map(s => s.id)
+      const missingNumbers = chineseNumbers.filter(num => !foundNumbers.includes(num))
+      
+      API_CONFIG.debugLog('已找到的方案:', foundNumbers)
+      API_CONFIG.debugLog('遗漏的方案:', missingNumbers)
+      
+      // 尝试更宽松的匹配
+      for (const num of missingNumbers) {
+        const loosePattern = new RegExp(`方案${num}[：:]([^\\n]+)`, 'gi')
+        const looseMatch = content.match(loosePattern)
+        
+        if (looseMatch) {
+          API_CONFIG.debugLog(`找到遗漏的方案${num}:`, looseMatch[0])
+          
+          // 创建默认的方案信息
+          const defaultStyle = {
+            id: num,
+            name: `时尚造型${num}`,
+            personalityTag: '个性时尚',
+            description: '根据您的特色量身定制的时尚造型',
+            colorHighlight: '独特配色方案',
+            fashionIndex: 5,
+            suitableOccasion: '多种场合',
+            fluxPrompt: 'keep character consistent; only change the haircut: modern stylish hairstyle with trendy colors',
+            isSpecial: false
+          }
+          
+          styles.push(defaultStyle)
+          API_CONFIG.debugLog(`补充添加方案${num}`)
+        }
+      }
+    }
+    
+    // 确保至少有5个方案
+    if (styles.length < 5) {
+      API_CONFIG.debugLog('仍然少于5个方案，使用备用解析方式补充')
+      const alternativeStyles = this.parseStylesAlternative(content)
+      
+      // 只添加缺失的方案
+      const neededCount = 5 - styles.length
+      const additionalStyles = alternativeStyles.slice(0, neededCount)
+      
+      styles.push(...additionalStyles)
+      API_CONFIG.debugLog('添加备用方案', additionalStyles.length, '个')
+    }
+    
+    // 按照中文数字顺序排序
+    const orderMap = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5 }
+    styles.sort((a, b) => (orderMap[a.id] || 0) - (orderMap[b.id] || 0))
+    
+    API_CONFIG.debugLog('最终解析完成，共', styles.length, '款造型')
+    styles.forEach((style, index) => {
+      API_CONFIG.debugLog(`方案${index + 1}:`, style.name, '|', style.personalityTag, '| FLUX:', style.fluxPrompt.substring(0, 100) + '...')
+    })
+    
+    return styles
+  },
+
+  // 提取造型详细信息
+  extractStyleInfo(content) {
+    const info = {}
+    
+    // 提取造型描述
+    const descMatch = content.match(/造型描述[:：]\s*([^\n]+)/i)
+    if (descMatch) {
+      info.description = descMatch[1].trim()
+    }
+    
+    // 提取颜色亮点
+    const colorMatch = content.match(/颜色亮点[:：]\s*([^\n]+)/i)
+    if (colorMatch) {
+      info.colorHighlight = colorMatch[1].trim()
+    }
+    
+    // 提取时尚指数
+    const fashionMatch = content.match(/时尚指数[:：]\s*(⭐+|\d+)/i)
+    if (fashionMatch) {
+      const stars = fashionMatch[1]
+      info.fashionIndex = stars.includes('⭐') ? stars.length : parseInt(stars) || 5
+    }
+    
+    // 提取适合场合
+    const occasionMatch = content.match(/适合场合[:：]\s*([^\n]+)/i)
+    if (occasionMatch) {
+      info.suitableOccasion = occasionMatch[1].trim()
+    }
+    
+    return info
+  },
+
+  // 备用解析方式
+  parseStylesAlternative(content) {
+    API_CONFIG.debugLog('使用备用解析方式')
+    
+    // 生成默认的五款造型
+    const defaultStyles = [
+      {
+        id: '一',
+        name: '时尚经典',
+        personalityTag: '优雅知性',
+        description: '经典优雅的发型设计，适合各种场合',
+        colorHighlight: '自然深棕色，提升气质',
+        fashionIndex: 5,
+        suitableOccasion: '职场商务',
+        fluxPrompt: 'keep character consistent; only change the haircut: elegant layered hairstyle, natural dark brown color',
+        isSpecial: false
+      },
+      {
+        id: '二',
+        name: '街头潮流',
+        personalityTag: '个性前卫',
+        description: '前卫时尚的街头风格，展现个性魅力',
+        colorHighlight: '渐变挑染，时尚炫酷',
+        fashionIndex: 5,
+        suitableOccasion: '休闲聚会',
+        fluxPrompt: 'keep character consistent; only change the haircut: trendy street style hair, gradient color highlights',
+        isSpecial: false
+      },
+      {
+        id: '三',
+        name: '甜美可爱',
+        personalityTag: '青春活力',
+        description: '甜美可爱的造型，减龄效果显著',
+        colorHighlight: '温暖蜂蜜色，甜美自然',
+        fashionIndex: 5,
+        suitableOccasion: '日常生活',
+        fluxPrompt: 'keep character consistent; only change the haircut: sweet cute hairstyle, warm honey blonde color',
+        isSpecial: false
+      },
+      {
+        id: '四',
+        name: '复古文艺',
+        personalityTag: '文艺复古',
+        description: '复古文艺风格，独特有品味',
+        colorHighlight: '复古棕红色，优雅迷人',
+        fashionIndex: 5,
+        suitableOccasion: '文艺活动',
+        fluxPrompt: 'keep character consistent; only change the haircut: vintage artistic style, retro auburn color',
+        isSpecial: false
+      },
+      {
+        id: '五',
+        name: '自然清新',
+        personalityTag: '清新自然',
+        description: '自然清新的造型，轻松打理',
+        colorHighlight: '自然黑色，清新脱俗',
+        fashionIndex: 5,
+        suitableOccasion: '户外运动',
+        fluxPrompt: 'keep character consistent; only change the haircut: natural fresh hairstyle, natural black color',
+        isSpecial: false
+      }
+    ]
+    
+    return defaultStyles
+  },
+
+  // 找到特别推荐的造型索引
+  findSpecialRecommendationIndex(content, styles) {
+    API_CONFIG.debugLog('=== 查找特别推荐造型 ===')
+    
+    // 查找"今日最佳选择"或"特别推荐"
+    const specialPatterns = [
+      /\*\*今日最佳选择\*\*[:：]\s*([^[\n*]+)/i,
+      /\*\*特别推荐\*\*[:：]\s*([^[\n*]+)/i,
+      /今日最佳[:：]\s*([^[\n*]+)/i,
+      /特别推荐[:：]\s*([^[\n*]+)/i,
+      /最推荐的.*?方案([一二三四五])/i,
+      /推荐.*?选择.*?方案([一二三四五])/i
+    ]
+    
+    for (const pattern of specialPatterns) {
+      const match = content.match(pattern)
+      if (match) {
+        const recommendation = match[1].toLowerCase()
+        
+        // 查找对应的方案
+        const numberMap = { '一': 0, '二': 1, '三': 2, '四': 3, '五': 4 }
+        
+        for (const [chinese, index] of Object.entries(numberMap)) {
+          if (recommendation.includes(chinese) || recommendation.includes(`方案${chinese}`)) {
+            API_CONFIG.debugLog('找到特别推荐:', `方案${chinese}`, '索引:', index)
+            if (styles[index]) {
+              styles[index].isSpecial = true
+            }
+            return index
+          }
+        }
+        
+        // 查找方案名称匹配
+        for (let i = 0; i < styles.length; i++) {
+          if (styles[i].name && recommendation.includes(styles[i].name.toLowerCase())) {
+            API_CONFIG.debugLog('通过名称匹配找到特别推荐:', styles[i].name, '索引:', i)
+            styles[i].isSpecial = true
+            return i
+          }
+        }
+      }
+    }
+    
+    // 如果没有找到特别推荐，默认第一个为特别推荐
+    if (styles.length > 0) {
+      styles[0].isSpecial = true
+      API_CONFIG.debugLog('使用默认特别推荐: 方案一')
+      return 0
+    }
+    
+    return 0
+  },
+
+  // 将特别推荐排到第一位
+  sortStylesWithSpecialFirst(styles, specialIndex) {
+    if (styles.length === 0 || specialIndex < 0 || specialIndex >= styles.length) {
+      return styles
+    }
+
+    API_CONFIG.debugLog('=== 排序推荐造型，特别推荐优先 ===')
+    API_CONFIG.debugLog('原始特别推荐索引:', specialIndex)
+    
+    // 创建新数组，将特别推荐放在第一位
+    const sortedStyles = [...styles]
+    const specialStyle = sortedStyles[specialIndex]
+    
+    // 移除原位置的特别推荐
+    sortedStyles.splice(specialIndex, 1)
+    
+    // 将特别推荐插入到第一位
+    sortedStyles.unshift(specialStyle)
+    
+    // 更新所有项的isSpecial标记
+    sortedStyles.forEach((style, index) => {
+      style.isSpecial = (index === 0) // 只有第一个是特别推荐
+    })
+    
+    API_CONFIG.debugLog('排序后的造型列表:', sortedStyles.map(s => s.name))
+    API_CONFIG.debugLog('特别推荐:', sortedStyles[0].name)
+    
+    return sortedStyles
+  },
+
+  // 切换造型方案
+  switchStyleRecommendation(e) {
+    const index = parseInt(e.currentTarget.dataset.index)
+    if (index !== this.data.currentStyleIndex) {
+      this.setData({
+        currentStyleIndex: index
+      })
+      wx.vibrateShort()
+    }
+  },
+
+  // 使用选中的推荐造型生成发型
+  generateWithSelectedStyle() {
+    if (this.data.isProcessing) {
+      wx.showToast({
+        title: '正在处理中，请稍候',
+        icon: 'none'
+      })
+      return
+    }
+
+    const selectedStyle = this.data.recommendedStyles[this.data.currentStyleIndex]
+    if (!selectedStyle || !selectedStyle.fluxPrompt) {
+      wx.showToast({
+        title: '选中的造型数据异常',
+        icon: 'none'
+      })
+      return
+    }
+
+    // 更新最终提示词为选中的造型
+    API_CONFIG.debugLog('=== 生成选中的推荐造型 ===')
+    API_CONFIG.debugLog('选中造型:', selectedStyle.name)
+    API_CONFIG.debugLog('完整FLUX指令:', selectedStyle.fluxPrompt)
+    
+    this.setData({
+      finalFluxPrompt: selectedStyle.fluxPrompt,
+      step: 1.5, // 进入变化动画阶段
+      isProcessing: true,
+      progressWidth: 0,
+      progressText: `正在生成${selectedStyle.name}造型...`,
+      // 重置之前的结果
+      resultImage: '',
+      aiCompleted: false,
+      aiProcessing: false,
+      transformStartTime: null
+    })
+
+    wx.vibrateShort()
+    wx.showToast({
+      title: `开始生成${selectedStyle.name}`,
+      icon: 'success',
+      duration: 1500
+    })
+
+    // 开始变化动画
+    this.startTransformationAnimation()
+  },
+
+  // 格式化分析内容为富文本
+  formatAnalysisContent(content) {
+    if (!content) return '<div style="color: #9ca3af; font-style: italic;">思考中...</div>'
+    
+    let formatted = content
+    
+    // 处理代码块（避免被其他规则影响）
+    const codeBlocks = []
+    formatted = formatted.replace(/```[\s\S]*?```/g, (match, index) => {
+      codeBlocks.push(match)
+      return `__CODE_BLOCK_${codeBlocks.length - 1}__`
+    })
+    
+    // 处理Markdown标题 - 改进样式
+    formatted = formatted.replace(/## (.*?)$/gm, '<div style="color: #8b5cf6; margin: 15px 0 10px 0; font-size: 1.2em; font-weight: 600; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">$1</div>')
+    formatted = formatted.replace(/### (.*?)$/gm, '<div style="color: #059669; margin: 12px 0 8px 0; font-size: 1.1em; font-weight: 600;">$1</div>')
+    
+    // 处理粗体文本
+    formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<span style="color: #6b21a8; font-weight: 600;">$1</span>')
+    
+    // 处理关键信息高亮
+    formatted = formatted.replace(/(脸型[:：]\s*[^，。\n]+)/g, '<span style="background: linear-gradient(135deg, #fef3c7, #fcd34d); padding: 2px 6px; border-radius: 4px; font-weight: 500;">$1</span>')
+    formatted = formatted.replace(/(推荐发型[:：]\s*[^，。\n]+)/g, '<span style="background: linear-gradient(135deg, #ddd6fe, #c4b5fd); padding: 2px 6px; border-radius: 4px; font-weight: 500;">$1</span>')
+    formatted = formatted.replace(/(建议发色[:：]\s*[^，。\n]+)/g, '<span style="background: linear-gradient(135deg, #fed7d7, #fbb6ce); padding: 2px 6px; border-radius: 4px; font-weight: 500;">$1</span>')
+    
+    // 处理列表项
+    formatted = formatted.replace(/^[-•]\s*(.*?)$/gm, '<div style="margin: 8px 0; padding-left: 15px; position: relative;"><span style="position: absolute; left: 0; color: #8b5cf6;">•</span>$1</div>')
+    
+    // 处理emoji标题
+    formatted = formatted.replace(/^(📸|💇‍♀️|✨|🎯|🎨|💡)\s*(.*?)$/gm, '<div style="margin: 15px 0 10px 0; font-size: 1.1em; font-weight: 600; color: #374151;"><span style="font-size: 1.3em; margin-right: 8px;">$1</span>$2</div>')
+    
+    // 处理普通段落
+    formatted = formatted.replace(/^([^<\n].+)$/gm, '<div style="margin: 8px 0; line-height: 1.6;">$1</div>')
+    
+    // 恢复代码块
+    codeBlocks.forEach((block, index) => {
+      const codeContent = block.replace(/```[\s\S]*?```/, (match) => {
+        const content = match.replace(/^```.*?\n/, '').replace(/\n```$/, '')
+        return `<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin: 10px 0; font-family: monospace; font-size: 0.9em; color: #475569; overflow-x: auto;">${content}</div>`
+      })
+      formatted = formatted.replace(`__CODE_BLOCK_${index}__`, codeContent)
+    })
+    
+    // 清理多余的空行和格式
+    formatted = formatted.replace(/\n+/g, '')
+    formatted = formatted.replace(/<\/div>\s*<div/g, '</div><div')
+    
+    // 包装在容器中，确保良好的显示效果
+    formatted = `<div style="color: #374151; font-size: 13px; line-height: 1.6; word-break: break-word; overflow-wrap: break-word;">${formatted}</div>`
+    
+    return formatted
+  },
+
+  // 切换详细分析报告显示
+  toggleDetailedAnalysis() {
+    this.setData({
+      showDetailedAnalysis: !this.data.showDetailedAnalysis
+    })
+    wx.vibrateShort()
+  },
+
+  // 处理LLM错误
+  handleLLMError(error) {
+    this.setData({
+      aiAnalysisStep: 0,
+      aiAnalysisContent: `分析失败：${error}\n\n请稍后重试，或切换到手动模式进行发型选择。`,
+      isProcessing: false,
+      finalFluxPrompt: '',
+      aiRecommendation: null
+    })
+
+    wx.showToast({
+      title: 'AI分析失败',
+      icon: 'none',
+      duration: 2000
+    })
+  },
+
+  // 使用AI分析结果生成发型
+  generateWithAIResult() {
+    API_CONFIG.debugLog('=== 开始AI发型生成 ===')
+    API_CONFIG.debugLog('finalFluxPrompt:', this.data.finalFluxPrompt)
+    API_CONFIG.debugLog('isProcessing:', this.data.isProcessing)
+    API_CONFIG.debugLog('aiAnalysisStep:', this.data.aiAnalysisStep)
+    
+    if (!this.data.finalFluxPrompt) {
+      wx.showToast({
+        title: '没有可用的AI分析结果',
+        icon: 'none'
+      })
+      return
+    }
+
+    if (this.data.isProcessing) {
+      wx.showToast({
+        title: '正在处理中，请稍候',
+        icon: 'none'
+      })
+      return
+    }
+
+    // 设置处理状态
+    this.setData({
+      step: 1.5, // 进入变化动画阶段
+      isProcessing: true,
+      progressWidth: 0,
+      progressText: '正在使用AI分析结果生成发型...',
+      // 重置之前的结果
+      resultImage: '',
+      aiCompleted: false,
+      aiProcessing: false,
+      transformStartTime: null
+    })
+
+    wx.vibrateShort()
+    wx.showToast({
+      title: '开始生成新发型',
+      icon: 'success',
+      duration: 1500
+    })
+
+    API_CONFIG.debugLog('状态设置完成，开始变化动画')
+    
+    // 开始变化动画
+    this.startTransformationAnimation()
+  },
+
+  // 重新进行AI分析
+  retryAIAnalysis() {
+    this.setData({
+      aiAnalysisStep: 0,
+      aiAnalysisContent: '',
+      finalFluxPrompt: '',
+      isProcessing: false,
+      // 重置推荐造型数据
+      recommendedStyles: [],
+      currentStyleIndex: 0,
+      specialRecommendationIndex: 0,
+      aiRecommendation: null,
+      showDetailedAnalysis: false,
+      formattedAnalysisContent: ''
+    })
+
+    // 稍微延迟后重新开始分析
+    setTimeout(() => {
+      this.startAIAnalysis()
+    }, 500)
   },
 })
