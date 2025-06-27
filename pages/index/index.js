@@ -46,6 +46,12 @@ Page({
     currentDemoImage: '/images/before.jpg', // 当前显示的图片
     currentImageType: 'before', // 当前图片类型：before/after
     currentImageLabel: '变身前', // 当前图片标签
+    
+    // 滚动相关
+    scrollTop: 0, // AI分析内容滚动位置
+    
+    // LLM输出控制
+    llmOutputStarted: false, // 标记LLM是否已开始输出真实内容
   },
 
   onLoad() {
@@ -1233,7 +1239,9 @@ Page({
       aiAnalysisStep: 1,
       aiAnalysisContent: '',
       finalFluxPrompt: '',
-      isProcessing: true
+      isProcessing: true,
+      scrollTop: 0, // 重置滚动位置
+      llmOutputStarted: false // 标记LLM是否已开始输出
     })
 
     wx.vibrateShort()
@@ -1268,19 +1276,33 @@ Page({
     let currentStep = 0
     
     const showNextStep = () => {
-      if (currentStep < steps.length && this.data.aiAnalysisStep === 1) {
+      // 检查是否还在分析步骤1，并且LLM还没有开始输出
+      if (currentStep < steps.length && 
+          this.data.aiAnalysisStep === 1 && 
+          !this.data.llmOutputStarted) {
+        
         const currentText = steps[currentStep]
         const formattedText = this.formatAnalysisContent(currentText)
         
-        this.setData({
-          aiAnalysisContent: currentText,
-          formattedAnalysisContent: formattedText
-        })
+        // 只有当LLM还没开始输出时才更新模拟内容
+        if (!this.data.llmOutputStarted) {
+          this.setData({
+            aiAnalysisContent: currentText,
+            formattedAnalysisContent: formattedText
+          })
+        }
         
         currentStep++
         
-        // 每600ms显示下一步
-        setTimeout(showNextStep, 600)
+        // 每600ms显示下一步，但要检查是否被LLM输出打断
+        setTimeout(() => {
+          // 如果LLM已经开始输出，则停止模拟步骤
+          if (this.data.llmOutputStarted) {
+            API_CONFIG.debugLog('模拟步骤被LLM输出打断，停止模拟')
+            return
+          }
+          showNextStep()
+        }, 600)
       }
     }
     
@@ -1339,13 +1361,15 @@ Page({
       })
     } else {
       // 继续接收流式内容
-      // 第一次接收到真实内容时，清空之前的模拟步骤
-      const isFirstRealContent = this.data.aiAnalysisContent.includes('🔍 正在识别人物特征')
-      
       let currentContent
-      if (isFirstRealContent) {
-        // 第一次真实内容，直接替换
+      
+      if (!this.data.llmOutputStarted) {
+        // 第一次接收到LLM真实输出，替换所有模拟内容
         currentContent = content
+        this.setData({
+          llmOutputStarted: true
+        })
+        API_CONFIG.debugLog('LLM真实输出开始，替换模拟内容')
       } else {
         // 后续内容，累加
         currentContent = this.data.aiAnalysisContent + content
@@ -1357,8 +1381,40 @@ Page({
       this.setData({
         aiAnalysisContent: currentContent,
         formattedAnalysisContent: formattedContent
+      }, () => {
+        // 数据更新完成后，自动滚动到底部
+        this.scrollToBottom()
       })
     }
+  },
+
+  // 自动滚动到分析内容底部
+  scrollToBottom() {
+    // 使用nextTick确保DOM已更新
+    wx.nextTick(() => {
+      // 获取scroll-view的scrollHeight
+      wx.createSelectorQuery().in(this)
+        .select('.analysis-content-scroll')
+        .scrollOffset((res) => {
+          if (res && res.scrollHeight) {
+            // 获取scroll-view的可视高度
+            wx.createSelectorQuery().in(this)
+              .select('.analysis-content-scroll')
+              .boundingClientRect((rect) => {
+                if (rect && rect.height) {
+                  // 计算需要滚动的距离
+                  const maxScrollTop = res.scrollHeight - rect.height
+                  if (maxScrollTop > 0) {
+                    // 更新scrollTop，让scroll-view自动滚动到底部
+                    this.setData({
+                      scrollTop: maxScrollTop
+                    })
+                  }
+                }
+              }).exec()
+          }
+        }).exec()
+    })
   },
 
   // 从分析结果中提取FLUX提示词和用户友好的推荐
@@ -2103,6 +2159,31 @@ Page({
     
     let formatted = content
     
+    // 记录原始内容长度（用于调试）
+    const originalLength = formatted.length
+    
+    // 首先移除FLUX提示词相关内容（前端隐藏，但后台仍然可以获取）
+    // 移除所有包含FLUX指令的行
+    formatted = formatted.replace(/keep character consistent; only change the haircut:[^\n]*/gi, '')
+    formatted = formatted.replace(/keep character consistent; only change the hair style:[^\n]*/gi, '')
+    formatted = formatted.replace(/change the hairstyle to[^\n]*/gi, '')
+    formatted = formatted.replace(/change hair[^\n]*/gi, '')
+    
+    // 移除包含FLUX指令的整个段落或代码块
+    formatted = formatted.replace(/```[^`]*keep character consistent[^`]*```/gi, '')
+    formatted = formatted.replace(/`[^`]*keep character consistent[^`]*`/gi, '')
+    
+    // 移除可能包含技术指令的行（但保留用户友好的描述）
+    formatted = formatted.replace(/^.*?keep character consistent.*$/gmi, '')
+    formatted = formatted.replace(/^.*?change the haircut.*$/gmi, '')
+    formatted = formatted.replace(/^.*?change hair.*$/gmi, '')
+    
+    // 记录过滤后的内容长度（用于调试）
+    const filteredLength = formatted.length
+    if (originalLength !== filteredLength) {
+      API_CONFIG.debugLog('FLUX提示词过滤:', `原始长度${originalLength} -> 过滤后长度${filteredLength}`)
+    }
+    
     // 处理代码块（避免被其他规则影响）
     const codeBlocks = []
     formatted = formatted.replace(/```[\s\S]*?```/g, (match, index) => {
@@ -2131,18 +2212,34 @@ Page({
     // 处理普通段落
     formatted = formatted.replace(/^([^<\n].+)$/gm, '<div style="margin: 8px 0; line-height: 1.6;">$1</div>')
     
-    // 恢复代码块
+    // 恢复代码块（但过滤掉包含FLUX指令的代码块）
     codeBlocks.forEach((block, index) => {
-      const codeContent = block.replace(/```[\s\S]*?```/, (match) => {
-        const content = match.replace(/^```.*?\n/, '').replace(/\n```$/, '')
-        return `<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin: 10px 0; font-family: monospace; font-size: 0.9em; color: #475569; overflow-x: auto;">${content}</div>`
-      })
-      formatted = formatted.replace(`__CODE_BLOCK_${index}__`, codeContent)
+      // 检查代码块是否包含FLUX指令，如果包含则不显示
+      if (block.toLowerCase().includes('keep character consistent') || 
+          block.toLowerCase().includes('change the haircut') ||
+          block.toLowerCase().includes('change hair')) {
+        // 如果包含FLUX指令，用空字符串替换
+        formatted = formatted.replace(`__CODE_BLOCK_${index}__`, '')
+      } else {
+        // 正常处理不包含FLUX指令的代码块
+        const codeContent = block.replace(/```[\s\S]*?```/, (match) => {
+          const content = match.replace(/^```.*?\n/, '').replace(/\n```$/, '')
+          return `<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin: 10px 0; font-family: monospace; font-size: 0.9em; color: #475569; overflow-x: auto;">${content}</div>`
+        })
+        formatted = formatted.replace(`__CODE_BLOCK_${index}__`, codeContent)
+      }
     })
     
     // 清理多余的空行和格式
     formatted = formatted.replace(/\n+/g, '')
     formatted = formatted.replace(/<\/div>\s*<div/g, '</div><div')
+    
+    // 清理因移除FLUX指令而产生的多余空白div
+    formatted = formatted.replace(/<div[^>]*>\s*<\/div>/g, '')
+    formatted = formatted.replace(/<div[^>]*style="[^"]*">\s*<\/div>/g, '')
+    
+    // 清理连续的空白内容
+    formatted = formatted.replace(/(<\/div>)\s*(<div[^>]*>\s*<\/div>)/g, '$1')
     
     // 包装在容器中，确保良好的显示效果
     formatted = `<div style="color: #374151; font-size: 13px; line-height: 1.6; word-break: break-word; overflow-wrap: break-word;">${formatted}</div>`
@@ -2237,7 +2334,9 @@ Page({
       specialRecommendationIndex: 0,
       aiRecommendation: null,
       showDetailedAnalysis: false,
-      formattedAnalysisContent: ''
+      formattedAnalysisContent: '',
+      scrollTop: 0, // 重置滚动位置
+      llmOutputStarted: false // 重置LLM输出标记
     })
 
     // 稍微延迟后重新开始分析

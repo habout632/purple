@@ -4,9 +4,10 @@
   ],
   "window": {
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#667eea",
+    "navigationBarBackgroundColor": "#8b5cf6",
     "navigationBarTitleText": "紫色 AI造型师",
-    "navigationBarTextStyle": "white"
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#8b5cf6"
   },
   "renderer": "webview",
   "style": "v2",

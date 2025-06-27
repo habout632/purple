@@ -195,7 +195,7 @@
             <text class="content-title">✨ AI分析过程</text>
           </view>
           <view class="analysis-content-body">
-            <scroll-view scroll-y="true" class="analysis-content-scroll">
+            <scroll-view scroll-y="true" class="analysis-content-scroll" scroll-top="{{scrollTop}}" scroll-with-animation="true">
               <rich-text nodes="{{formattedAnalysisContent || '思考中...'}}" class="analysis-content"></rich-text>
             </scroll-view>
           </view>
@@ -324,17 +324,6 @@
             </scroll-view>
           </view>
         </view>
-        
-        <view class="ai-action-buttons">
-          <button class="secondary-btn" bindtap="retryAIAnalysis">
-            <text class="btn-icon">🔄</text>
-            重新分析
-          </button>
-          <button class="primary-btn" bindtap="generateWithAIResult">
-            <text class="btn-icon">✨</text>
-            生成AI推荐发型
-          </button>
-        </view>
       </view>
     </view>
   </view>
@@ -440,17 +429,17 @@
         不满意重新生成
       </button>
       <view class="other-buttons">
-        <button class="secondary-btn" bindtap="reSelect">
+        <button class="secondary-btn result-action-btn" bindtap="reSelect">
           <text class="btn-icon">🔄</text>
-          重新选择
+          <text class="btn-text">重新选择</text>
         </button>
-        <button class="primary-btn" bindtap="saveResult">
+        <button class="primary-btn result-action-btn" bindtap="saveResult">
           <text class="btn-icon">💾</text>
-          保存照片
+          <text class="btn-text">保存照片</text>
         </button>
-        <button class="secondary-btn" bindtap="shareResult">
+        <button class="secondary-btn result-action-btn" bindtap="shareResult">
           <text class="btn-icon">📤</text>
-          分享给朋友
+          <text class="btn-text">分享给朋友</text>
         </button>
       </view>
     </view>

@@ -1,75 +1,122 @@
 /**app.wxss**/
 page {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-  color: #333;
+  background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+  color: #1f2937;
+}
+
+/* 导航栏样式 */
+.navigation-bar {
+  background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+  color: #ffffff;
+}
+
+/* 状态栏样式 */
+.status-bar {
+  background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
 }
 
 .container {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 40rpx 30rpx;
+  padding: 20rpx;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* 卡片样式 - 现代白色卡片设计 */
+.card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 40rpx 32rpx;
+  margin: 20rpx auto;
+  box-shadow: 
+    0 4rpx 20rpx rgba(0, 0, 0, 0.1),
+    0 1rpx 3rpx rgba(0, 0, 0, 0.05);
+  width: calc(100% - 40rpx);
+  max-width: 700rpx;
+  position: relative;
   box-sizing: border-box;
 }
 
 /* 通用按钮样式 */
 .primary-btn {
-  background: linear-gradient(45deg, #667eea, #764ba2);
-  color: white;
+  background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+  color: #ffffff;
   border: none;
-  border-radius: 50rpx;
-  padding: 24rpx 48rpx;
-  font-size: 32rpx;
+  border-radius: 20rpx;
+  padding: 28rpx 48rpx;
+  font-size: 30rpx;
   font-weight: 600;
-  box-shadow: 0 8rpx 30rpx rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4rpx 15rpx rgba(139, 92, 246, 0.3);
   transition: all 0.3s ease;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  box-sizing: border-box;
 }
 
-.primary-btn:hover {
-  transform: translateY(-4rpx);
-  box-shadow: 0 12rpx 40rpx rgba(102, 126, 234, 0.4);
+.primary-btn:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 2rpx 10rpx rgba(139, 92, 246, 0.4);
 }
 
 .secondary-btn {
-  background: white;
-  color: #667eea;
-  border: 2rpx solid #667eea;
-  border-radius: 50rpx;
-  padding: 20rpx 40rpx;
+  background: #f8fafc;
+  color: #64748b;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 16rpx;
+  padding: 24rpx 40rpx;
   font-size: 28rpx;
   font-weight: 500;
-  box-shadow: 0 4rpx 15rpx rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.secondary-btn:active {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
 }
 
 .regenerate-btn {
-  background: linear-gradient(45deg, #ff6b6b, #ee5a24);
-  color: white;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
   border: none;
-  border-radius: 50rpx;
-  padding: 22rpx 44rpx;
-  font-size: 30rpx;
+  border-radius: 16rpx;
+  padding: 24rpx 40rpx;
+  font-size: 28rpx;
   font-weight: 600;
-  box-shadow: 0 8rpx 25rpx rgba(255, 107, 107, 0.3);
+  box-shadow: 0 4rpx 15rpx rgba(239, 68, 68, 0.3);
   transition: all 0.3s ease;
   width: 100%;
-  margin-bottom: 15rpx;
+  margin-bottom: 16rpx;
+  text-align: center;
+  box-sizing: border-box;
 }
 
-.regenerate-btn:hover {
-  transform: translateY(-2rpx);
-  box-shadow: 0 12rpx 35rpx rgba(255, 107, 107, 0.4);
+.special-btn {
+  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+  position: relative;
+  overflow: hidden;
 }
 
-/* 卡片样式 */
-.card {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20rpx);
-  border-radius: 30rpx;
-  padding: 40rpx;
-  margin: 20rpx 0;
-  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.1);
-  width: 100%;
-  max-width: 680rpx;
+.special-btn::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: rotate 3s linear infinite;
+}
+
+@keyframes rotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 } 
