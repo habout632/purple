@@ -94,19 +94,19 @@
       <view class="mode-switch-container" wx:if="{{userAvatar}}">
         <view class="current-mode-display">
           <text class="current-mode-text">
-            当前模式：{{isAutoMode ? '🤖 AI自动分析' : '🤲 手动选择'}}
+            当前模式：{{isAutoMode ? '🤖 AI自动分析' : '🎨 自由探索'}}
           </text>
           <text class="current-mode-desc">
             {{isAutoMode ? 'AI会智能分析您的脸型特征，推荐最适合的发型' : '您可以自由选择喜欢的发型类型和颜色'}}
           </text>
           <button class="mode-toggle-btn" bindtap="toggleMode">
-            切换到{{isAutoMode ? '手动' : 'AI自动'}}模式
+            切换到{{isAutoMode ? '自由探索' : 'AI自动'}}模式
           </button>
         </view>
       </view>
     </view>
     
-    <!-- 手动模式：传统的选择界面 -->
+    <!-- 自由探索模式：传统的选择界面 -->
     <view wx:if="{{userAvatar && !isAutoMode}}">
       <!-- 性别选择区域 -->
       <view class="gender-selection">

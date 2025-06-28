@@ -345,14 +345,14 @@ Page({
         API_CONFIG.debugLog('最终使用的提示词:', dynamicPrompt)
         API_CONFIG.debugLog('==============================')
       } else {
-        // 手动模式：使用传统的动态生成提示词
+        // 自由探索模式：使用传统的动态生成提示词
         dynamicPrompt = API_CONFIG.generatePrompt(this.data.selectedHairStyle, this.data.selectedHairColor)
-        API_CONFIG.debugLog('使用手动模式提示词:', dynamicPrompt)
+        API_CONFIG.debugLog('使用自由探索模式提示词:', dynamicPrompt)
       }
       
       // 打印调试信息
       API_CONFIG.debugLog('=== AI 请求调试信息 ===')
-      API_CONFIG.debugLog('当前模式:', this.data.isAutoMode ? 'AI自动模式' : '手动选择模式')
+      API_CONFIG.debugLog('当前模式:', this.data.isAutoMode ? 'AI自动模式' : '自由探索模式')
       
       if (this.data.isAutoMode) {
         API_CONFIG.debugLog('AI分析推荐:', this.data.aiRecommendation)
@@ -1176,7 +1176,7 @@ Page({
     }
   },
 
-  // 切换模式（手动/自动）
+  // 切换模式（自由探索/自动）
   toggleMode() {
     const newMode = !this.data.isAutoMode
     this.setData({
@@ -1200,7 +1200,7 @@ Page({
 
     wx.vibrateShort()
     wx.showToast({
-      title: `已切换到${newMode ? 'AI自动' : '手动选择'}模式`,
+      title: `已切换到${newMode ? 'AI自动' : '自由探索'}模式`,
       icon: 'success',
       duration: 1500
     })
@@ -2259,7 +2259,7 @@ Page({
   handleLLMError(error) {
     this.setData({
       aiAnalysisStep: 0,
-      aiAnalysisContent: `分析失败：${error}\n\n请稍后重试，或切换到手动模式进行发型选择。`,
+      aiAnalysisContent: `分析失败：${error}\n\n请稍后重试，或切换到自由探索模式进行发型选择。`,
       isProcessing: false,
       finalFluxPrompt: '',
       aiRecommendation: null
