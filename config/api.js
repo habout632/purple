@@ -98,112 +98,1042 @@ const API_CONFIG = {
     }
   ],
   
-  // 发型颜色选项
+  // 发型颜色选项 - 时尚流行色系
   HAIR_COLORS: [
+    // 金色系 (Blonde Tones)
     {
       id: 1,
-      name: '灰色',
-      colorCode: '#808080',
-      promptValue: 'grey color',
-      description: '经典灰色，成熟稳重'
+      name: '脏金色',
+      englishName: 'Dirty Blonde',
+      promptValue: 'dirty blonde',
+      colorCode: '#c9a876',
+      category: 'blonde',
+      description: '低调奢华的脏金色'
     },
     {
       id: 2,
-      name: '黑色',
-      colorCode: '#000000',
-      promptValue: 'black color',
-      description: '深邃黑色，经典百搭'
+      name: '蜂蜜金',
+      englishName: 'Honey Blonde',
+      promptValue: 'honey blonde',
+      colorCode: '#daa520',
+      category: 'blonde',
+      description: '温暖甜美的蜂蜜色'
     },
     {
       id: 3,
-      name: '棕色',
-      colorCode: '#8B4513',
-      promptValue: 'brown color',
-      description: '温暖棕色，自然亲和'
+      name: '白金色',
+      englishName: 'Platinum Blonde',
+      promptValue: 'platinum blonde',
+      colorCode: '#f5f5dc',
+      category: 'blonde',
+      description: '高级冷艳的白金色'
     },
     {
       id: 4,
-      name: '金色',
-      colorCode: '#FFD700',
-      promptValue: 'blonde color',
-      description: '亮丽金色，时尚前卫'
+      name: '香槟金',
+      englishName: 'Champagne Blonde',
+      promptValue: 'champagne blonde',
+      colorCode: '#f7e7ce',
+      category: 'blonde',
+      description: '优雅迷人的香槟色'
     },
     {
       id: 5,
-      name: '红色',
-      colorCode: '#DC143C',
-      promptValue: 'bright red color',
-      description: '热情红色，个性张扬'
+      name: '奶油金',
+      englishName: 'Cream Blonde',
+      promptValue: 'cream blonde',
+      colorCode: '#fffdd0',
+      category: 'blonde',
+      description: '柔和温润的奶油色'
     },
     {
       id: 6,
-      name: '蓝色',
-      colorCode: '#1E90FF',
-      promptValue: 'blue color',
-      description: '酷炫蓝色，潮流前沿'
+      name: '草莓金',
+      englishName: 'Strawberry Blonde',
+      promptValue: 'strawberry blonde',
+      colorCode: '#ff9166',
+      category: 'blonde',
+      description: '甜美活泼的草莓金'
     },
     {
       id: 7,
-      name: '白色',
-      colorCode: '#F8F8FF',
-      promptValue: 'white color',
-      description: '纯净白色，时尚高级'
+      name: '沙滩金',
+      englishName: 'Beach Blonde',
+      promptValue: 'beach blonde',
+      colorCode: '#f4d03f',
+      category: 'blonde',
+      description: '阳光海滩的自然金'
     },
     {
       id: 8,
-      name: '银色',
-      colorCode: '#C0C0C0',
-      promptValue: 'silver color',
-      description: '高贵银色，质感十足'
+      name: '冰雪金',
+      englishName: 'Ice Blonde',
+      promptValue: 'ice blonde',
+      colorCode: '#f8f8ff',
+      category: 'blonde',
+      description: '清冷高贵的冰雪金'
     },
+
+    // 棕色系 (Brown Tones)
     {
       id: 9,
-      name: '紫色',
-      colorCode: '#8A2BE2',
-      promptValue: 'purple color',
-      description: '神秘紫色，优雅独特'
+      name: '巧克力色',
+      englishName: 'Chocolate Brown',
+      promptValue: 'chocolate brown',
+      colorCode: '#7b3f00',
+      category: 'brown',
+      description: '浓郁醇厚的巧克力色'
     },
     {
       id: 10,
-      name: '绿色',
-      colorCode: '#228B22',
-      promptValue: 'green color',
-      description: '清新绿色，活力四射'
+      name: '摩卡色',
+      englishName: 'Mocha Brown',
+      promptValue: 'mocha brown',
+      colorCode: '#967117',
+      category: 'brown',
+      description: '温润香醇的摩卡色'
     },
     {
       id: 11,
-      name: '粉色',
-      colorCode: '#FF69B4',
-      promptValue: 'pink color',
-      description: '浪漫粉色，甜美可爱'
+      name: '栗子色',
+      englishName: 'Chestnut Brown',
+      promptValue: 'chestnut brown',
+      colorCode: '#8b4513',
+      category: 'brown',
+      description: '自然亮泽的栗子色'
     },
     {
       id: 12,
-      name: '橙色',
-      colorCode: '#FF8C00',
-      promptValue: 'orange color',
-      description: '活力橙色，阳光温暖'
+      name: '焦糖色',
+      englishName: 'Caramel Brown',
+      promptValue: 'caramel brown',
+      colorCode: '#d2691e',
+      category: 'brown',
+      description: '甜蜜诱人的焦糖色'
     },
     {
       id: 13,
-      name: '栗色',
-      colorCode: '#A0522D',
-      promptValue: 'chestnut color',
-      description: '自然栗色，温润优雅'
+      name: '咖啡色',
+      englishName: 'Coffee Brown',
+      promptValue: 'coffee brown',
+      colorCode: '#6f4e37',
+      category: 'brown',
+      description: '深邃知性的咖啡色'
     },
     {
       id: 14,
-      name: '酒红色',
-      colorCode: '#722F37',
-      promptValue: 'burgundy color',
-      description: '深邃酒红，成熟魅力'
+      name: '核桃色',
+      englishName: 'Walnut Brown',
+      promptValue: 'walnut brown',
+      colorCode: '#773f1a',
+      category: 'brown',
+      description: '典雅沉稳的核桃色'
     },
     {
       id: 15,
+      name: '金棕色',
+      englishName: 'Golden Brown',
+      promptValue: 'golden brown',
+      colorCode: '#daa520',
+      category: 'brown',
+      description: '温暖明亮的金棕色'
+    },
+    {
+      id: 16,
+      name: '灰棕色',
+      englishName: 'Ash Brown',
+      promptValue: 'ash brown',
+      colorCode: '#696969',
+      category: 'brown',
+      description: '时尚冷调的灰棕色'
+    },
+
+    // 灰色系 (Gray/Silver Tones)
+    {
+      id: 17,
+      name: '银灰色',
+      englishName: 'Silver Gray',
+      promptValue: 'silver gray',
+      colorCode: '#c0c0c0',
+      category: 'gray',
+      description: '高贵典雅的银灰色'
+    },
+    {
+      id: 18,
+      name: '烟灰色',
+      englishName: 'Smoky Gray',
+      promptValue: 'smoky gray',
+      colorCode: '#708090',
+      category: 'gray',
+      description: '神秘迷人的烟灰色'
+    },
+    {
+      id: 19,
+      name: '珍珠灰',
+      englishName: 'Pearl Gray',
+      promptValue: 'pearl gray',
+      colorCode: '#e5e4e2',
+      category: 'gray',
+      description: '温润光泽的珍珠灰'
+    },
+    {
+      id: 20,
+      name: '钢铁灰',
+      englishName: 'Steel Gray',
+      promptValue: 'steel gray',
+      colorCode: '#71797e',
+      category: 'gray',
+      description: '坚毅冷酷的钢铁灰'
+    },
+    {
+      id: 21,
+      name: '薰衣草灰',
+      englishName: 'Lavender Gray',
+      promptValue: 'lavender gray',
+      colorCode: '#c8a2c8',
+      category: 'gray',
+      description: '优雅浪漫的薰衣草灰'
+    },
+    {
+      id: 22,
+      name: '白银色',
+      englishName: 'Metallic Silver',
+      promptValue: 'metallic silver',
+      colorCode: '#aaa9ad',
+      category: 'gray',
+      description: '闪耀质感的白银色'
+    },
+
+    // 黑色系 (Black Tones)
+    {
+      id: 23,
+      name: '乌黑色',
+      englishName: 'Jet Black',
+      promptValue: 'jet black',
+      colorCode: '#000000',
+      category: 'black',
+      description: '深邃纯净的乌黑色'
+    },
+    {
+      id: 24,
+      name: '蓝黑色',
+      englishName: 'Blue Black',
+      promptValue: 'blue black',
+      colorCode: '#1a1a2e',
+      category: 'black',
+      description: '神秘深邃的蓝黑色'
+    },
+    {
+      id: 25,
+      name: '棕黑色',
+      englishName: 'Brown Black',
+      promptValue: 'brown black',
+      colorCode: '#2f1b14',
+      category: 'black',
+      description: '温润自然的棕黑色'
+    },
+    {
+      id: 26,
+      name: '自然黑',
+      englishName: 'Natural Black',
+      promptValue: 'natural black',
+      colorCode: '#1a1a1a',
+      category: 'black',
+      description: '经典百搭的自然黑'
+    },
+
+    // 红色系 (Red Tones)
+    {
+      id: 27,
+      name: '樱桃红',
+      englishName: 'Cherry Red',
+      promptValue: 'cherry red',
+      colorCode: '#de3163',
+      category: 'red',
+      description: '鲜艳诱人的樱桃红'
+    },
+    {
+      id: 28,
+      name: '酒红色',
+      englishName: 'Burgundy Red',
+      promptValue: 'burgundy red',
+      colorCode: '#800020',
+      category: 'red',
+      description: '深邃成熟的酒红色'
+    },
+    {
+      id: 29,
+      name: '火焰红',
+      englishName: 'Fire Red',
+      promptValue: 'fire red',
+      colorCode: '#ff4500',
+      category: 'red',
+      description: '热情奔放的火焰红'
+    },
+    {
+      id: 30,
+      name: '铜红色',
+      englishName: 'Copper Red',
+      promptValue: 'copper red',
+      colorCode: '#b87333',
+      category: 'red',
+      description: '温暖质感的铜红色'
+    },
+    {
+      id: 31,
+      name: '玫瑰红',
+      englishName: 'Rose Red',
+      promptValue: 'rose red',
+      colorCode: '#ff69b4',
+      category: 'red',
+      description: '浪漫优雅的玫瑰红'
+    },
+    {
+      id: 32,
+      name: '草莓红',
+      englishName: 'Strawberry Red',
+      promptValue: 'strawberry red',
+      colorCode: '#fc5a8d',
+      category: 'red',
+      description: '甜美可爱的草莓红'
+    },
+
+    // 粉色系 (Pink Tones)
+    {
+      id: 33,
+      name: '玫瑰金',
+      englishName: 'Rose Gold',
+      promptValue: 'rose gold',
+      colorCode: '#e8b4cb',
+      category: 'pink',
+      description: '温柔高级的玫瑰金'
+    },
+    {
+      id: 34,
+      name: '樱花粉',
+      englishName: 'Sakura Pink',
+      promptValue: 'sakura pink',
+      colorCode: '#ffb7c5',
+      category: 'pink',
+      description: '梦幻浪漫的樱花粉'
+    },
+    {
+      id: 35,
+      name: '裸粉色',
+      englishName: 'Nude Pink',
+      promptValue: 'nude pink',
+      colorCode: '#f2d2bd',
+      category: 'pink',
+      description: '自然低调的裸粉色'
+    },
+    {
+      id: 36,
+      name: '珊瑚粉',
+      englishName: 'Coral Pink',
+      promptValue: 'coral pink',
+      colorCode: '#ff7f50',
+      category: 'pink',
+      description: '活力清新的珊瑚粉'
+    },
+    {
+      id: 37,
+      name: '荧光粉',
+      englishName: 'Neon Pink',
+      promptValue: 'neon pink',
+      colorCode: '#ff1493',
+      category: 'pink',
+      description: '炫彩夺目的荧光粉'
+    },
+
+    // 紫色系 (Purple Tones)
+    {
+      id: 38,
+      name: '薰衣草色',
+      englishName: 'Lavender Purple',
+      promptValue: 'lavender purple',
+      colorCode: '#e6e6fa',
+      category: 'purple',
+      description: '清香优雅的薰衣草色'
+    },
+    {
+      id: 39,
+      name: '葡萄紫',
+      englishName: 'Grape Purple',
+      promptValue: 'grape purple',
+      colorCode: '#6f2da8',
+      category: 'purple',
+      description: '深邃神秘的葡萄紫'
+    },
+    {
+      id: 40,
+      name: '丁香紫',
+      englishName: 'Lilac Purple',
+      promptValue: 'lilac purple',
+      colorCode: '#dda0dd',
+      category: 'purple',
+      description: '温柔梦幻的丁香紫'
+    },
+    {
+      id: 41,
+      name: '梅子色',
+      englishName: 'Plum Purple',
+      promptValue: 'plum purple',
+      colorCode: '#8e4585',
+      category: 'purple',
+      description: '成熟迷人的梅子色'
+    },
+    {
+      id: 42,
+      name: '紫罗兰',
+      englishName: 'Violet Purple',
+      promptValue: 'violet purple',
+      colorCode: '#8a2be2',
+      category: 'purple',
+      description: '高贵典雅的紫罗兰'
+    },
+
+    // 蓝色系 (Blue Tones)
+    {
+      id: 43,
+      name: '海军蓝',
+      englishName: 'Navy Blue',
+      promptValue: 'navy blue',
+      colorCode: '#000080',
+      category: 'blue',
+      description: '深沉稳重的海军蓝'
+    },
+    {
+      id: 44,
+      name: '钢铁蓝',
+      englishName: 'Steel Blue',
+      promptValue: 'steel blue',
+      colorCode: '#4682b4',
+      category: 'blue',
+      description: '冷酷质感的钢铁蓝'
+    },
+    {
+      id: 45,
+      name: '冰蓝色',
+      englishName: 'Ice Blue',
+      promptValue: 'ice blue',
+      colorCode: '#b0e0e6',
+      category: 'blue',
+      description: '清冷纯净的冰蓝色'
+    },
+    {
+      id: 46,
+      name: '天空蓝',
+      englishName: 'Sky Blue',
+      promptValue: 'sky blue',
+      colorCode: '#87ceeb',
+      category: 'blue',
+      description: '清新自然的天空蓝'
+    },
+    {
+      id: 47,
+      name: '电光蓝',
+      englishName: 'Electric Blue',
+      promptValue: 'electric blue',
+      colorCode: '#7df9ff',
+      category: 'blue',
+      description: '炫酷科技的电光蓝'
+    },
+
+    // 绿色系 (Green Tones)
+    {
+      id: 48,
+      name: '薄荷绿',
+      englishName: 'Mint Green',
+      promptValue: 'mint green',
+      colorCode: '#98fb98',
+      category: 'green',
+      description: '清新怡人的薄荷绿'
+    },
+    {
+      id: 49,
+      name: '森林绿',
+      englishName: 'Forest Green',
+      promptValue: 'forest green',
+      colorCode: '#228b22',
+      category: 'green',
+      description: '深邃自然的森林绿'
+    },
+    {
+      id: 50,
+      name: '翡翠绿',
+      englishName: 'Emerald Green',
+      promptValue: 'emerald green',
+      colorCode: '#50c878',
+      category: 'green',
+      description: '高贵奢华的翡翠绿'
+    },
+    {
+      id: 51,
+      name: '青绿色',
+      englishName: 'Teal Green',
+      promptValue: 'teal green',
+      colorCode: '#008080',
+      category: 'green',
+      description: '深邃神秘的青绿色'
+    },
+    {
+      id: 52,
+      name: '霓虹绿',
+      englishName: 'Neon Green',
+      promptValue: 'neon green',
+      colorCode: '#39ff14',
+      category: 'green',
+      description: '炫彩夺目的霓虹绿'
+    },
+
+    // 莓果色系 (Berry Tones)
+    {
+      id: 53,
+      name: '蓝莓色',
+      englishName: 'Blueberry',
+      promptValue: 'blueberry color',
+      colorCode: '#4f86f7',
+      category: 'berry',
+      description: '深邃甜美的蓝莓色'
+    },
+    {
+      id: 54,
+      name: '覆盆子色',
+      englishName: 'Raspberry',
+      promptValue: 'raspberry color',
+      colorCode: '#e30b5c',
+      category: 'berry',
+      description: '鲜艳诱人的覆盆子色'
+    },
+    {
+      id: 55,
+      name: '桑椹色',
+      englishName: 'Mulberry',
+      promptValue: 'mulberry color',
+      colorCode: '#c54b8c',
+      category: 'berry',
+      description: '深邃浪漫的桑椹色'
+    },
+    {
+      id: 56,
+      name: '蔓越莓色',
+      englishName: 'Cranberry',
+      promptValue: 'cranberry color',
+      colorCode: '#db2d43',
+      category: 'berry',
+      description: '酸甜活力的蔓越莓色'
+    },
+
+    // 特殊效果色
+    {
+      id: 57,
+      name: '彩虹色',
+      englishName: 'Rainbow Hair',
+      promptValue: 'rainbow multicolor hair',
+      colorCode: 'linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3)',
+      category: 'special',
+      description: '炫彩梦幻的彩虹色'
+    },
+    {
+      id: 58,
+      name: '独角兽色',
+      englishName: 'Unicorn Hair',
+      promptValue: 'unicorn pastel multicolor hair',
+      colorCode: 'linear-gradient(45deg, #ff69b4, #87ceeb, #dda0dd, #f0e68c)',
+      category: 'special',
+      description: '梦幻仙气的独角兽色'
+    },
+    {
+      id: 59,
+      name: '美人鱼色',
+      englishName: 'Mermaid Hair',
+      promptValue: 'mermaid blue green teal hair',
+      colorCode: 'linear-gradient(45deg, #008080, #40e0d0, #7fffd4)',
+      category: 'special',
+      description: '神秘深海的美人鱼色'
+    },
+    {
+      id: 60,
+      name: '夕阳色',
+      englishName: 'Sunset Hair',
+      promptValue: 'sunset orange pink purple hair',
+      colorCode: 'linear-gradient(45deg, #ff4500, #ff6347, #ff1493, #8a2be2)',
+      category: 'special',
+      description: '温暖浪漫的夕阳色'
+    },
+    {
+      id: 61,
+      name: '银河色',
+      englishName: 'Galaxy Hair',
+      promptValue: 'galaxy purple blue black hair',
+      colorCode: 'linear-gradient(45deg, #000000, #4b0082, #0000ff, #800080)',
+      category: 'special',
+      description: '神秘深邃的银河色'
+    },
+    {
+      id: 62,
+      name: '极光色',
+      englishName: 'Aurora Hair',
+      promptValue: 'aurora borealis multicolor hair',
+      colorCode: 'linear-gradient(45deg, #00ff7f, #00bfff, #ff69b4, #ffd700)',
+      category: 'special',
+      description: '绚烂多彩的极光色'
+    }
+  ],
+
+  // 染发类型选项
+  DYEING_TYPES: [
+    // 基础染发技术
+    {
+      id: 1,
+      name: '全头染色',
+      englishName: 'All-over Color',
+      promptValue: 'solid color all-over dyeing',
+      description: '整体统一色彩，经典百搭',
+      icon: '🎨',
+      category: 'basic'
+    },
+    {
+      id: 2,
+      name: '挑染',
+      englishName: 'Highlights',
+      promptValue: 'highlights streaks',
+      description: '局部亮色提升层次感',
+      icon: '✨',
+      category: 'basic'
+    },
+    {
+      id: 3,
+      name: '低光染',
+      englishName: 'Lowlights',
+      promptValue: 'lowlights darker streaks',
+      description: '深色条纹增加深度',
+      icon: '🌑',
+      category: 'basic'
+    },
+    {
+      id: 4,
       name: '渐变色',
-      colorCode: 'linear-gradient(45deg, #667eea, #764ba2)',
-      promptValue: 'rainbow gradient color',
-      description: '彩虹渐变，炫彩夺目'
+      englishName: 'Gradient Color',
+      promptValue: 'gradient ombre color transition',
+      description: '自然色彩过渡效果',
+      icon: '🌈',
+      category: 'basic'
+    },
+    {
+      id: 5,
+      name: '挑染条纹',
+      englishName: 'Streaks',
+      promptValue: 'color streaks highlights',
+      description: '明显的色彩条纹效果',
+      icon: '📏',
+      category: 'basic'
+    },
+    {
+      id: 6,
+      name: '块状染色',
+      englishName: 'Color Blocking',
+      promptValue: 'color blocking sections',
+      description: '分区块的撞色效果',
+      icon: '🎯',
+      category: 'basic'
+    },
+
+    // 渐变染色技术
+    {
+      id: 7,
+      name: '欧姆布雷',
+      englishName: 'Ombre',
+      promptValue: 'ombre dark to light gradient',
+      description: '深到浅的经典渐变',
+      icon: '🌅',
+      category: 'gradient'
+    },
+    {
+      id: 8,
+      name: '反欧姆布雷',
+      englishName: 'Reverse Ombre',
+      promptValue: 'reverse ombre light to dark',
+      description: '浅到深的反向渐变',
+      icon: '🌄',
+      category: 'gradient'
+    },
+    {
+      id: 9,
+      name: '巴拉雅ージ',
+      englishName: 'Balayage',
+      promptValue: 'balayage hand-painted highlights',
+      description: '手绘式自然挑染',
+      icon: '🖌️',
+      category: 'gradient'
+    },
+    {
+      id: 10,
+      name: '颂布雷',
+      englishName: 'Sombre',
+      promptValue: 'sombre subtle ombre',
+      description: '微妙的渐变效果',
+      icon: '🌸',
+      category: 'gradient'
+    },
+    {
+      id: 11,
+      name: '色彩融合',
+      englishName: 'Color Melting',
+      promptValue: 'color melting seamless blend',
+      description: '无缝色彩融合技术',
+      icon: '🎭',
+      category: 'gradient'
+    },
+    {
+      id: 12,
+      name: '根部阴影',
+      englishName: 'Root Shadow',
+      promptValue: 'root shadow darker roots',
+      description: '根部深色阴影效果',
+      icon: '🌳',
+      category: 'gradient'
+    },
+
+    // 特殊效果染色
+    {
+      id: 13,
+      name: '彩虹染',
+      englishName: 'Rainbow Hair',
+      promptValue: 'rainbow multicolor vibrant hair',
+      description: '炫彩多色彩虹效果',
+      icon: '🌈',
+      category: 'special'
+    },
+    {
+      id: 14,
+      name: '油画染',
+      englishName: 'Oil Slick Hair',
+      promptValue: 'oil slick iridescent dark hair',
+      description: '深色彩虹光泽效果',
+      icon: '🎨',
+      category: 'special'
+    },
+    {
+      id: 15,
+      name: '银河染',
+      englishName: 'Galaxy Hair',
+      promptValue: 'galaxy space cosmic hair',
+      description: '神秘星空宇宙效果',
+      icon: '🌌',
+      category: 'special'
+    },
+    {
+      id: 16,
+      name: '独角兽染',
+      englishName: 'Unicorn Hair',
+      promptValue: 'unicorn pastel fantasy hair',
+      description: '梦幻独角兽色彩',
+      icon: '🦄',
+      category: 'special'
+    },
+    {
+      id: 17,
+      name: '美人鱼染',
+      englishName: 'Mermaid Hair',
+      promptValue: 'mermaid ocean blue green hair',
+      description: '海洋美人鱼色调',
+      icon: '🧜‍♀️',
+      category: 'special'
+    },
+    {
+      id: 18,
+      name: '夕阳染',
+      englishName: 'Sunset Hair',
+      promptValue: 'sunset warm gradient hair',
+      description: '温暖夕阳渐变色',
+      icon: '🌅',
+      category: 'special'
+    },
+
+    // 高光/局部染色
+    {
+      id: 19,
+      name: '挑染片',
+      englishName: 'Foil Highlights',
+      promptValue: 'foil highlights precise sections',
+      description: '精准锡纸挑染',
+      icon: '📄',
+      category: 'highlight'
+    },
+    {
+      id: 20,
+      name: '帽子挑染',
+      englishName: 'Cap Highlights',
+      promptValue: 'cap highlights uniform pattern',
+      description: '均匀分布的帽式挑染',
+      icon: '🧢',
+      category: 'highlight'
+    },
+    {
+      id: 21,
+      name: '面框挑染',
+      englishName: 'Face-framing Highlights',
+      promptValue: 'face-framing highlights around face',
+      description: '修饰脸型的面部挑染',
+      icon: '💫',
+      category: 'highlight'
+    },
+    {
+      id: 22,
+      name: '厚重挑染',
+      englishName: 'Chunky Highlights',
+      promptValue: 'chunky thick highlights bold',
+      description: '粗犷明显的挑染条',
+      icon: '🔥',
+      category: 'highlight'
+    },
+    {
+      id: 23,
+      name: '细丝挑染',
+      englishName: 'Babylights',
+      promptValue: 'babylights fine delicate highlights',
+      description: '细腻自然的婴儿挑染',
+      icon: '✨',
+      category: 'highlight'
+    },
+    {
+      id: 24,
+      name: '条纹染',
+      englishName: 'Ribbon Highlights',
+      promptValue: 'ribbon highlights decorative stripes',
+      description: '装饰性的条纹效果',
+      icon: '🎀',
+      category: 'highlight'
+    }
+  ],
+
+  // 发型长度选项
+  HAIR_LENGTHS: [
+    {
+      id: 1,
+      name: '精灵短发',
+      englishName: 'Pixie Cut',
+      promptValue: 'pixie cut',
+      description: '极短发型，干练精神',
+      icon: '✂️'
+    },
+    {
+      id: 2,
+      name: '下巴长度',
+      englishName: 'Chin Length',
+      promptValue: 'chin length',
+      description: '刚好到下巴的发型',
+      icon: '👤'
+    },
+    {
+      id: 3,
+      name: '中等长度',
+      englishName: 'Medium Length',
+      promptValue: 'medium length',
+      description: '适中的发型长度',
+      icon: '💁‍♀️'
+    },
+    {
+      id: 4,
+      name: '齐肩长度',
+      englishName: 'Shoulder Length',
+      promptValue: 'shoulder length',
+      description: '刚好到肩膀的发型',
+      icon: '🙋‍♀️'
+    },
+    {
+      id: 5,
+      name: '胸部长度',
+      englishName: 'Chest Length',
+      promptValue: 'chest length',
+      description: '到胸部的长发型',
+      icon: '👩‍🦳'
+    }
+  ],
+
+  // 刘海类型选项
+  BANGS_TYPES: [
+    {
+      id: 1,
+      name: '无刘海',
+      englishName: 'No Bangs',
+      promptValue: 'no bangs',
+      description: '清爽的无刘海造型',
+      icon: '🚫'
+    },
+    {
+      id: 2,
+      name: '齐刘海',
+      englishName: 'Blunt Bangs',
+      promptValue: 'blunt bangs',
+      description: '整齐利落的横向刘海',
+      icon: '✂️'
+    },
+    {
+      id: 3,
+      name: '侧分刘海',
+      englishName: 'Side-swept Bangs',
+      promptValue: 'side-swept bangs',
+      description: '自然侧分的刘海',
+      icon: '🌊'
+    },
+    {
+      id: 4,
+      name: '八字刘海',
+      englishName: 'Curtain Bangs',
+      promptValue: 'curtain bangs',
+      description: '中分向两侧弯曲的刘海',
+      icon: '🎭'
+    },
+    {
+      id: 5,
+      name: '稀疏刘海',
+      englishName: 'Wispy Bangs',
+      promptValue: 'wispy bangs',
+      description: '轻薄飘逸的刘海',
+      icon: '🍃'
+    },
+    {
+      id: 6,
+      name: '超短刘海',
+      englishName: 'Baby Bangs',
+      promptValue: 'baby bangs',
+      description: '非常短的个性刘海',
+      icon: '👶'
+    }
+  ],
+
+  // 发型样式选项
+  HAIR_STYLES_TYPES: [
+    // 直发造型
+    {
+      id: 1,
+      name: '直发',
+      englishName: 'Straight Hair',
+      promptValue: 'straight hair',
+      description: '自然顺直的发型',
+      icon: '📏',
+      category: 'straight'
+    },
+    {
+      id: 2,
+      name: '光滑顺直',
+      englishName: 'Sleek',
+      promptValue: 'sleek straight hair',
+      description: '光泽感十足的顺直发',
+      icon: '✨',
+      category: 'straight'
+    },
+    {
+      id: 3,
+      name: '齐切发型',
+      englishName: 'Blunt Cut',
+      promptValue: 'blunt cut straight',
+      description: '整齐利落的直发切线',
+      icon: '✂️',
+      category: 'straight'
+    },
+    {
+      id: 4,
+      name: '齐长发',
+      englishName: 'One-length',
+      promptValue: 'one-length straight',
+      description: '统一长度的直发',
+      icon: '📐',
+      category: 'straight'
+    },
+    // 卷发造型
+    {
+      id: 5,
+      name: '卷发',
+      englishName: 'Curly Hair',
+      promptValue: 'curly hair',
+      description: '自然蓬松的卷发',
+      icon: '🌀',
+      category: 'curly'
+    },
+    {
+      id: 6,
+      name: '波浪卷',
+      englishName: 'Waves',
+      promptValue: 'wavy hair',
+      description: '优雅的波浪造型',
+      icon: '🌊',
+      category: 'curly'
+    },
+    {
+      id: 7,
+      name: '海滩波浪',
+      englishName: 'Beach Waves',
+      promptValue: 'beach waves',
+      description: '自然随性的海滩风',
+      icon: '🏖️',
+      category: 'curly'
+    },
+    {
+      id: 8,
+      name: '螺旋卷',
+      englishName: 'Spiral Curls',
+      promptValue: 'spiral curls',
+      description: '螺旋形的卷发造型',
+      icon: '🌪️',
+      category: 'curly'
+    },
+    {
+      id: 9,
+      name: '松散卷发',
+      englishName: 'Loose Curls',
+      promptValue: 'loose curls',
+      description: '轻松自然的大卷',
+      icon: '💫',
+      category: 'curly'
+    },
+    {
+      id: 10,
+      name: '紧密卷发',
+      englishName: 'Tight Curls',
+      promptValue: 'tight curls',
+      description: '紧致有型的小卷',
+      icon: '🔄',
+      category: 'curly'
+    },
+    // 层次发型
+    {
+      id: 11,
+      name: '层次剪',
+      englishName: 'Layered Cut',
+      promptValue: 'layered haircut',
+      description: '丰富层次的发型',
+      icon: '🗻',
+      category: 'layered'
+    },
+    {
+      id: 12,
+      name: '羽毛层次',
+      englishName: 'Feathered Hair',
+      promptValue: 'feathered hair',
+      description: '羽毛般轻盈的层次',
+      icon: '🪶',
+      category: 'layered'
+    },
+    {
+      id: 13,
+      name: '碎发层次',
+      englishName: 'Shag',
+      promptValue: 'shag haircut',
+      description: '随性不羁的碎发',
+      icon: '✨',
+      category: 'layered'
+    },
+    {
+      id: 14,
+      name: '狼尾发型',
+      englishName: 'Wolf Cut',
+      promptValue: 'wolf cut',
+      description: '前短后长的个性造型',
+      icon: '🐺',
+      category: 'layered'
     }
   ],
   
@@ -380,12 +1310,84 @@ const API_CONFIG = {
   },
   
   // 动态生成AI提示词
-  generatePrompt(hairStyle, hairColor) {
+  generatePrompt(hairStyle, hairColor, hairLength = null, bangsType = null, styleType = null, dyeingType = null) {
     if (!hairStyle || !hairColor) {
       return 'keep character consistent; only change the hair style: grey color, buzz cut;'
     }
     
-    return hairStyle.promptTemplate.replace('{COLOR}', hairColor.promptValue)
+    let prompt = hairStyle.promptTemplate.replace('{COLOR}', hairColor.promptValue)
+    
+    // 构建额外的发型特征数组
+    const features = []
+    
+    // 如果选择了发型长度，添加长度信息
+    if (hairLength && hairLength.promptValue) {
+      features.push(hairLength.promptValue)
+    }
+    
+    // 如果选择了发型样式，添加样式信息
+    if (styleType && styleType.promptValue) {
+      features.push(styleType.promptValue)
+    }
+    
+    // 如果选择了刘海类型，添加刘海信息（除了"无刘海"选项）
+    if (bangsType && bangsType.promptValue && bangsType.promptValue !== 'no bangs') {
+      features.push(bangsType.promptValue)
+    }
+    
+    // 如果选择了染发类型，添加染发技术信息
+    if (dyeingType && dyeingType.promptValue) {
+      features.push(dyeingType.promptValue)
+    }
+    
+    // 将特征添加到提示词中
+    if (features.length > 0) {
+      const featuresStr = features.join(', ')
+      prompt = prompt.replace('haircut:', `haircut: ${featuresStr},`)
+      prompt = prompt.replace('hair style:', `hair style: ${featuresStr},`)
+    }
+    
+    return prompt
+  },
+
+  // 生成只包含用户选择特征的AI提示词（不依赖具体发型模板）
+  generateCustomPrompt(hairColor = null, hairLength = null, bangsType = null, styleType = null, dyeingType = null) {
+    // 构建发型特征数组
+    const features = []
+    
+    // 如果选择了发型长度，添加长度信息
+    if (hairLength && hairLength.promptValue) {
+      features.push(hairLength.promptValue)
+    }
+    
+    // 如果选择了发型样式，添加样式信息
+    if (styleType && styleType.promptValue) {
+      features.push(styleType.promptValue)
+    }
+    
+    // 如果选择了刘海类型，添加刘海信息（除了"无刘海"选项）
+    if (bangsType && bangsType.promptValue && bangsType.promptValue !== 'no bangs') {
+      features.push(bangsType.promptValue)
+    }
+    
+    // 如果选择了发型颜色，添加颜色信息
+    if (hairColor && hairColor.promptValue) {
+      features.push(hairColor.promptValue)
+    }
+    
+    // 如果选择了染发类型，添加染发技术信息
+    if (dyeingType && dyeingType.promptValue) {
+      features.push(dyeingType.promptValue)
+    }
+    
+    // 如果没有任何特征，返回基础提示词
+    if (features.length === 0) {
+      return 'keep character consistent; only change the hair style: modern stylish hairstyle;'
+    }
+    
+    // 构建完整的提示词
+    const featuresStr = features.join(', ')
+    return `keep character consistent; only change the hair style: ${featuresStr};`
   },
   
   // 生成针对 Flux Kontext 优化的提示词

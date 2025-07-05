@@ -10,11 +10,23 @@ Page({
     // 模式相关
     isAutoMode: false, // 是否启用自动模式
     
+    // 界面控制
+    showPresetGroup: true, // 是否显示预设发型组（默认展开）
+    showCustomGroup: false, // 是否显示自定义发型组
+    
     selectedGender: null, // 选中的性别
+    selectedHairLength: null, // 选中的发型长度
+    selectedBangsType: null, // 选中的刘海类型
+    selectedStyleType: null, // 选中的发型样式
     selectedHairColor: null, // 选中的发型颜色
+    selectedDyeingType: null, // 选中的染发类型
     selectedHairStyle: null, // 选中的发型
     genderOptions: API_CONFIG.GENDER_OPTIONS, // 性别选项
+    hairLengths: API_CONFIG.HAIR_LENGTHS, // 发型长度选项
+    bangsTypes: API_CONFIG.BANGS_TYPES, // 刘海类型选项
+    styleTypes: API_CONFIG.HAIR_STYLES_TYPES, // 发型样式选项
     hairColors: API_CONFIG.HAIR_COLORS, // 从配置文件获取颜色列表
+    dyeingTypes: API_CONFIG.DYEING_TYPES, // 染发类型选项
     hairStyles: [], // 发型列表，根据性别动态加载
     resultImage: '', // 更换发型后的结果图
     isProcessing: false, // 是否正在处理
@@ -146,8 +158,14 @@ Page({
     this.setData({
       selectedGender: selectedGender,
       hairStyles: hairStylesList,
+      selectedHairLength: null, // 重置长度选择
+      selectedBangsType: null, // 重置刘海选择
+      selectedStyleType: null, // 重置样式选择
       selectedHairColor: null, // 重置颜色选择
-      selectedHairStyle: null  // 重置发型选择
+      selectedDyeingType: null, // 重置染发类型选择
+      selectedHairStyle: null,  // 重置发型选择
+      showPresetGroup: true, // 重置预设发型组状态（默认展开）
+      showCustomGroup: false // 重置自定义发型组状态
     })
 
     // 提供触觉反馈
@@ -157,6 +175,63 @@ Page({
       title: `已选择${selectedGender.name}发型`,
       icon: 'success',
       duration: 1200
+    })
+  },
+
+  // 选择发型长度
+  selectHairLength(e) {
+    const lengthId = parseInt(e.currentTarget.dataset.id)
+    const selectedLength = this.data.hairLengths.find(length => length.id === lengthId)
+    
+    this.setData({
+      selectedHairLength: selectedLength
+    })
+
+    // 提供触觉反馈
+    wx.vibrateShort()
+    
+    wx.showToast({
+      title: `已选择${selectedLength.name}`,
+      icon: 'success',
+      duration: 1000
+    })
+  },
+
+  // 选择刘海类型
+  selectBangsType(e) {
+    const bangsId = parseInt(e.currentTarget.dataset.id)
+    const selectedBangs = this.data.bangsTypes.find(bangs => bangs.id === bangsId)
+    
+    this.setData({
+      selectedBangsType: selectedBangs
+    })
+
+    // 提供触觉反馈
+    wx.vibrateShort()
+    
+    wx.showToast({
+      title: `已选择${selectedBangs.name}`,
+      icon: 'success',
+      duration: 1000
+    })
+  },
+
+  // 选择发型样式
+  selectStyleType(e) {
+    const styleId = parseInt(e.currentTarget.dataset.id)
+    const selectedStyle = this.data.styleTypes.find(style => style.id === styleId)
+    
+    this.setData({
+      selectedStyleType: selectedStyle
+    })
+
+    // 提供触觉反馈
+    wx.vibrateShort()
+    
+    wx.showToast({
+      title: `已选择${selectedStyle.name}`,
+      icon: 'success',
+      duration: 1000
     })
   },
 
@@ -179,8 +254,63 @@ Page({
     })
   },
 
-  // 选择发型
-  selectHairStyle(e) {
+  // 选择染发类型
+  selectDyeingType(e) {
+    const dyeingId = parseInt(e.currentTarget.dataset.id)
+    const selectedDyeing = this.data.dyeingTypes.find(dyeing => dyeing.id === dyeingId)
+    
+    this.setData({
+      selectedDyeingType: selectedDyeing
+    })
+
+    // 提供触觉反馈
+    wx.vibrateShort()
+    
+    wx.showToast({
+      title: `已选择${selectedDyeing.name}`,
+      icon: 'success',
+      duration: 1000
+    })
+  },
+
+  // 切换预设发型组的展开/折叠状态
+  togglePresetGroup() {
+    this.setData({
+      showPresetGroup: !this.data.showPresetGroup
+    })
+
+    // 提供触觉反馈
+    wx.vibrateShort()
+    
+    if (this.data.showPresetGroup) {
+      wx.showToast({
+        title: '展开预设发型',
+        icon: 'none',
+        duration: 1000
+      })
+    }
+  },
+
+  // 切换自定义发型组的展开/折叠状态
+  toggleCustomGroup() {
+    this.setData({
+      showCustomGroup: !this.data.showCustomGroup
+    })
+
+    // 提供触觉反馈
+    wx.vibrateShort()
+    
+    if (this.data.showCustomGroup) {
+      wx.showToast({
+        title: '展开自定义选项',
+        icon: 'none',
+        duration: 1000
+      })
+    }
+  },
+
+  // 开始生成发型（新的入口方法）
+  startGeneration() {
     if (this.data.isProcessing) {
       wx.showToast({
         title: '正在处理中，请稍候',
@@ -189,28 +319,82 @@ Page({
       return
     }
 
-    const styleId = parseInt(e.currentTarget.dataset.id)
-    const selectedStyle = this.data.hairStyles.find(style => style.id === styleId)
-    
-    // 添加选中状态
+    // 检查是否至少选择了性别
+    if (!this.data.selectedGender) {
+      wx.showToast({
+        title: '请先选择发型类型',
+        icon: 'none'
+      })
+      return
+    }
+
+    // 检查是否需要选择具体发型
+    const hasSpecificStyle = this.data.selectedHairStyle
+    const hasAnyCustomization = this.data.selectedHairLength || 
+                                this.data.selectedBangsType || 
+                                this.data.selectedStyleType || 
+                                this.data.selectedHairColor || 
+                                this.data.selectedDyeingType
+
+    // 如果用户没有选择具体发型也没有任何定制选项，提示至少选择一个选项
+    if (!hasSpecificStyle && !hasAnyCustomization) {
+      wx.showToast({
+        title: '请至少选择一个发型选项，或选择具体发型',
+        icon: 'none',
+        duration: 3000
+      })
+      return
+    }
+
+    // 确保有发型数据可用（即使用户没有选择具体发型）
+    if (!this.data.hairStyles || this.data.hairStyles.length === 0) {
+      const hairStylesList = API_CONFIG.getHairStylesByGender(this.data.selectedGender.id)
+      this.setData({
+        hairStyles: hairStylesList
+      })
+    }
+
+    // 设置处理状态并开始生成
     this.setData({
-      selectedHairStyle: selectedStyle,
-      isProcessing: true
+      isProcessing: true,
+      step: 1.5, // 进入变化动画阶段
+      progressWidth: 0,
+      progressText: '正在连接AI服务...'
     })
 
     // 提供触觉反馈
     wx.vibrateShort()
     
+    wx.showToast({
+      title: '开始AI魔法变身',
+      icon: 'success',
+      duration: 1500
+    })
+
     // 延迟一下再进入变化动画步骤
     setTimeout(() => {
-      this.setData({
-        step: 1.5, // 进入变化动画阶段
-        progressWidth: 0,
-        progressText: '正在连接AI服务...'
-      })
-      
       this.startTransformationAnimation()
     }, 500)
+  },
+
+  // 选择发型
+  selectHairStyle(e) {
+    const styleId = parseInt(e.currentTarget.dataset.id)
+    const selectedStyle = this.data.hairStyles.find(style => style.id === styleId)
+    
+    // 只设置选中状态，不直接开始生成
+    this.setData({
+      selectedHairStyle: selectedStyle
+    })
+
+    // 提供触觉反馈
+    wx.vibrateShort()
+    
+    wx.showToast({
+      title: `已选择${selectedStyle.name}`,
+      icon: 'success',
+      duration: 1000
+    })
   },
 
   // 开始变化动画和进度模拟
@@ -345,9 +529,16 @@ Page({
         API_CONFIG.debugLog('最终使用的提示词:', dynamicPrompt)
         API_CONFIG.debugLog('==============================')
       } else {
-        // 自由探索模式：使用传统的动态生成提示词
-        dynamicPrompt = API_CONFIG.generatePrompt(this.data.selectedHairStyle, this.data.selectedHairColor)
-        API_CONFIG.debugLog('使用自由探索模式提示词:', dynamicPrompt)
+        // 自由探索模式：根据是否选择了具体发型来决定生成方式
+        if (this.data.selectedHairStyle) {
+          // 用户选择了具体发型，使用传统的生成方法
+          dynamicPrompt = API_CONFIG.generatePrompt(this.data.selectedHairStyle, this.data.selectedHairColor, this.data.selectedHairLength, this.data.selectedBangsType, this.data.selectedStyleType, this.data.selectedDyeingType)
+          API_CONFIG.debugLog('使用具体发型的提示词:', dynamicPrompt)
+        } else {
+          // 用户没有选择具体发型，但选择了其他定制选项，使用自定义生成方法
+          dynamicPrompt = API_CONFIG.generateCustomPrompt(this.data.selectedHairColor, this.data.selectedHairLength, this.data.selectedBangsType, this.data.selectedStyleType, this.data.selectedDyeingType)
+          API_CONFIG.debugLog('使用自定义特征的提示词:', dynamicPrompt)
+        }
       }
       
       // 打印调试信息
@@ -358,7 +549,18 @@ Page({
         API_CONFIG.debugLog('AI分析推荐:', this.data.aiRecommendation)
       } else {
         API_CONFIG.debugLog('选择的发型:', this.data.selectedHairStyle?.name || '未选择')
+        API_CONFIG.debugLog('选择的长度:', this.data.selectedHairLength?.name || '未选择')
+        API_CONFIG.debugLog('选择的刘海:', this.data.selectedBangsType?.name || '未选择')
+        API_CONFIG.debugLog('选择的样式:', this.data.selectedStyleType?.name || '未选择')
         API_CONFIG.debugLog('选择的颜色:', this.data.selectedHairColor?.name || '未选择')
+        API_CONFIG.debugLog('选择的染发类型:', this.data.selectedDyeingType?.name || '未选择')
+        
+        // 显示提示词生成策略
+        if (this.data.selectedHairStyle) {
+          API_CONFIG.debugLog('📍 提示词生成策略: 基于具体发型模板 + 用户定制选项')
+        } else {
+          API_CONFIG.debugLog('📍 提示词生成策略: 纯用户定制选项（无具体发型约束）')
+        }
       }
       
       API_CONFIG.debugLog('动态生成的提示词:', dynamicPrompt)
@@ -620,7 +822,11 @@ Page({
           this.setData({
             step: 1,
             selectedGender: null,
+            selectedHairLength: null,
+            selectedBangsType: null,
+            selectedStyleType: null,
             selectedHairColor: null,
+            selectedDyeingType: null,
             selectedHairStyle: null,
             hairStyles: [],
             resultImage: '',
@@ -631,7 +837,9 @@ Page({
             transformStartTime: null, // 重置时间记录
             aiStartTime: null, // 重置AI时间记录
             aiProcessing: false, // 重置AI处理状态
-            aiCompleted: false // 重置AI完成状态
+            aiCompleted: false, // 重置AI完成状态
+            showPresetGroup: true, // 重置预设发型组状态（默认展开）
+            showCustomGroup: false // 重置自定义发型组状态
           })
           wx.showToast({
             title: '已重置',
@@ -1183,7 +1391,11 @@ Page({
       isAutoMode: newMode,
       // 切换模式时重置相关状态
       selectedGender: null,
+      selectedHairLength: null,
+      selectedBangsType: null,
+      selectedStyleType: null,
       selectedHairColor: null,
+      selectedDyeingType: null,
       selectedHairStyle: null,
       hairStyles: [],
       aiAnalysisStep: 0,
@@ -1195,7 +1407,10 @@ Page({
       // 重置推荐造型数据
       recommendedStyles: [],
       currentStyleIndex: 0,
-      specialRecommendationIndex: 0
+      specialRecommendationIndex: 0,
+      // 重置界面状态
+      showPresetGroup: true, // 重置预设发型组状态（默认展开）
+      showCustomGroup: false
     })
 
     wx.vibrateShort()

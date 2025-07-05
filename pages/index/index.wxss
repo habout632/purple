@@ -534,6 +534,338 @@
   font-weight: 500;
 }
 
+/* ===== 染发类型选择样式 ===== */
+.dyeing-selection {
+  margin-top: 32rpx;
+}
+
+.dyeing-scroll {
+  margin-top: 24rpx;
+}
+
+.dyeing-horizontal-list {
+  display: flex;
+  gap: 16rpx;
+  padding: 0 20rpx;
+}
+
+.dyeing-item-horizontal {
+  flex-shrink: 0;
+  width: 180rpx;
+  background: #ffffff;
+  border: 2rpx solid #e5e7eb;
+  border-radius: 16rpx;
+  padding: 20rpx 16rpx;
+  text-align: center;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.dyeing-item-horizontal.selected {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, #fef3c7, #fbbf24);
+  box-shadow: 0 6rpx 20rpx rgba(245, 158, 11, 0.4);
+  transform: translateY(-4rpx);
+}
+
+.dyeing-icon-horizontal {
+  font-size: 36rpx;
+  margin-bottom: 12rpx;
+  display: block;
+}
+
+.dyeing-name-horizontal {
+  font-size: 24rpx;
+  color: #374151;
+  font-weight: 700;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.dyeing-item-horizontal.selected .dyeing-name-horizontal {
+  color: #92400e;
+}
+
+.dyeing-english-horizontal {
+  font-size: 18rpx;
+  color: #6b7280;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.dyeing-item-horizontal.selected .dyeing-english-horizontal {
+  color: #b45309;
+}
+
+/* 不同类别的染发类型采用不同颜色主题 */
+.dyeing-item-horizontal[data-category="basic"].selected {
+  border-color: #3b82f6;
+  background: linear-gradient(135deg, #dbeafe, #60a5fa);
+  box-shadow: 0 6rpx 20rpx rgba(59, 130, 246, 0.4);
+}
+
+.dyeing-item-horizontal[data-category="basic"].selected .dyeing-name-horizontal {
+  color: #1e40af;
+}
+
+.dyeing-item-horizontal[data-category="basic"].selected .dyeing-english-horizontal {
+  color: #1d4ed8;
+}
+
+.dyeing-item-horizontal[data-category="gradient"].selected {
+  border-color: #ec4899;
+  background: linear-gradient(135deg, #fce7f3, #f472b6);
+  box-shadow: 0 6rpx 20rpx rgba(236, 72, 153, 0.4);
+}
+
+.dyeing-item-horizontal[data-category="gradient"].selected .dyeing-name-horizontal {
+  color: #be185d;
+}
+
+.dyeing-item-horizontal[data-category="gradient"].selected .dyeing-english-horizontal {
+  color: #c2185b;
+}
+
+.dyeing-item-horizontal[data-category="special"].selected {
+  border-color: #8b5cf6;
+  background: linear-gradient(135deg, #ede9fe, #a78bfa);
+  box-shadow: 0 6rpx 20rpx rgba(139, 92, 246, 0.4);
+}
+
+.dyeing-item-horizontal[data-category="special"].selected .dyeing-name-horizontal {
+  color: #6b21a8;
+}
+
+.dyeing-item-horizontal[data-category="special"].selected .dyeing-english-horizontal {
+  color: #7c3aed;
+}
+
+.dyeing-item-horizontal[data-category="highlight"].selected {
+  border-color: #10b981;
+  background: linear-gradient(135deg, #d1fae5, #6ee7b7);
+  box-shadow: 0 6rpx 20rpx rgba(16, 185, 129, 0.4);
+}
+
+.dyeing-item-horizontal[data-category="highlight"].selected .dyeing-name-horizontal {
+  color: #065f46;
+}
+
+.dyeing-item-horizontal[data-category="highlight"].selected .dyeing-english-horizontal {
+  color: #047857;
+}
+
+/* 小屏幕适配 */
+@media (max-width: 400px) {
+  .dyeing-item-horizontal {
+    width: 160rpx;
+    padding: 16rpx 12rpx;
+  }
+  
+  .dyeing-name-horizontal {
+    font-size: 22rpx;
+  }
+  
+  .dyeing-english-horizontal {
+    font-size: 16rpx;
+  }
+}
+
+/* ===== 可选标签样式 ===== */
+.optional-tag {
+  font-size: 20rpx;
+  color: #9ca3af;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+/* ===== 预设发型组样式 ===== */
+.preset-hairstyles-group {
+  margin-top: 32rpx;
+  background: #ffffff;
+  border-radius: 20rpx;
+  border: 2rpx solid #e5e7eb;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* ===== 自定义发型组样式 ===== */
+.custom-hairstyles-group {
+  margin-top: 24rpx;
+  background: #ffffff;
+  border-radius: 20rpx;
+  border: 2rpx solid #e5e7eb;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* ===== 分组标题样式 ===== */
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.custom-hairstyles-group .group-header:active,
+.preset-hairstyles-group .group-header:active {
+  background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+}
+
+.group-title-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.group-icon {
+  font-size: 28rpx;
+  margin-right: 8rpx;
+}
+
+.group-title {
+  font-size: 28rpx;
+  color: #1f2937;
+  font-weight: 700;
+}
+
+/* 标题和图标在同一行 */
+.title-with-icon {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4rpx;
+}
+
+.group-subtitle {
+  font-size: 22rpx;
+  color: #6b7280;
+  line-height: 1.4;
+  max-width: 500rpx;
+}
+
+.toggle-arrow {
+  padding: 8rpx;
+  transition: transform 0.3s ease;
+}
+
+.toggle-arrow.expanded {
+  transform: rotate(180deg);
+}
+
+.arrow-icon {
+  font-size: 24rpx;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+/* ===== 预设发型内容样式 ===== */
+.preset-options-content {
+  padding: 0 24rpx 24rpx;
+  animation: slideDown 0.3s ease-out;
+}
+
+/* 预设发型分类样式 */
+.preset-options-content .trendy-fashion-selection {
+  margin-top: 0;
+}
+
+/* 为后续添加的分类预留样式 */
+.preset-options-content .celebrity-same-selection {
+  margin-top: 32rpx;
+}
+
+/* ===== 自定义选项内容样式 ===== */
+.custom-options-content {
+  padding: 0 24rpx 24rpx;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 自定义组内的各选项间距调整 */
+.custom-options-content .length-selection {
+  margin-top: 0;
+}
+
+.custom-options-content .bangs-selection,
+.custom-options-content .style-selection,
+.custom-options-content .color-selection,
+.custom-options-content .dyeing-selection {
+  margin-top: 32rpx;
+}
+
+
+
+/* ===== 生成按钮区域样式 ===== */
+.generate-section {
+  margin-top: 48rpx;
+  text-align: center;
+}
+
+.generate-hint {
+  margin: 24rpx 0 32rpx;
+  padding: 0 20rpx;
+}
+
+.hint-text {
+  font-size: 24rpx;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+.generate-btn {
+  width: 100%;
+  max-width: 500rpx;
+  margin: 0 auto;
+  font-size: 28rpx;
+  padding: 24rpx 48rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #8b5cf6, #a855f7);
+  border: none;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 8rpx 20rpx rgba(139, 92, 246, 0.4);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.generate-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.generate-btn:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 6rpx 15rpx rgba(139, 92, 246, 0.5);
+}
+
+.generate-btn:active::before {
+  left: 100%;
+}
+
+.generate-btn .btn-icon {
+  margin-right: 12rpx;
+  font-size: 32rpx;
+}
+
 /* ===== 发型选择样式 ===== */
 .hair-selection {
   margin-top: 32rpx;
@@ -1483,6 +1815,69 @@
     flex-direction: row;
     gap: 12rpx;
   }
+  
+  /* 小屏幕上优化长度选择样式 */
+  .length-item-horizontal {
+    width: 120rpx;
+    padding: 16rpx 12rpx;
+  }
+  
+  .length-icon-horizontal {
+    font-size: 28rpx;
+    margin-bottom: 6rpx;
+  }
+  
+  .length-name-horizontal {
+    font-size: 20rpx;
+    max-width: 100rpx;
+  }
+  
+  .length-english-horizontal {
+    font-size: 16rpx;
+    max-width: 100rpx;
+  }
+  
+  /* 小屏幕上优化刘海选择样式 */
+  .bangs-item-horizontal {
+    width: 120rpx;
+    padding: 16rpx 12rpx;
+  }
+  
+  .bangs-icon-horizontal {
+    font-size: 28rpx;
+    margin-bottom: 6rpx;
+  }
+  
+  .bangs-name-horizontal {
+    font-size: 20rpx;
+    max-width: 100rpx;
+  }
+  
+  .bangs-english-horizontal {
+    font-size: 16rpx;
+    max-width: 100rpx;
+  }
+  
+  /* 小屏幕上优化发型样式选择样式 */
+  .style-item-horizontal {
+    width: 120rpx;
+    padding: 16rpx 12rpx;
+  }
+  
+  .style-icon-horizontal {
+    font-size: 28rpx;
+    margin-bottom: 6rpx;
+  }
+  
+  .style-name-horizontal {
+    font-size: 20rpx;
+    max-width: 100rpx;
+  }
+  
+  .style-english-horizontal {
+    font-size: 16rpx;
+    max-width: 100rpx;
+  }
 }
 
 /* ===== 动画效果 ===== */
@@ -1529,5 +1924,530 @@
     height: 300rpx;
     opacity: 0;
   }
+}
+
+/* ===== 发型长度选择样式 ===== */
+.length-selection {
+  margin-top: 40rpx;
+}
+
+.length-scroll {
+  white-space: nowrap;
+}
+
+.length-horizontal-list {
+  display: flex;
+  gap: 16rpx;
+  padding: 0 20rpx;
+  min-width: max-content;
+}
+
+.length-item-horizontal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20rpx 16rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  border: 2rpx solid #e5e7eb;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  width: 140rpx;
+  flex-shrink: 0;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.length-item-horizontal.selected {
+  border-color: #8b5cf6;
+  background: linear-gradient(135deg, #f3f4f6 0%, #faf5ff 100%);
+  box-shadow: 
+    0 4rpx 20rpx rgba(139, 92, 246, 0.2),
+    0 0 0 3rpx rgba(139, 92, 246, 0.1);
+  transform: translateY(-2rpx);
+}
+
+.length-item-horizontal.selected::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4rpx;
+  background: linear-gradient(90deg, #8b5cf6 0%, #a855f7 100%);
+}
+
+.length-icon-horizontal {
+  font-size: 32rpx;
+  margin-bottom: 8rpx;
+  opacity: 0.8;
+  transition: all 0.3s ease;
+}
+
+.length-item-horizontal.selected .length-icon-horizontal {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.length-name-horizontal {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #374151;
+  line-height: 1.2;
+  margin-bottom: 4rpx;
+  max-width: 120rpx;
+  word-break: keep-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.length-item-horizontal.selected .length-name-horizontal {
+  color: #6b21a8;
+}
+
+.length-english-horizontal {
+  font-size: 18rpx;
+  color: #6b7280;
+  font-style: italic;
+  line-height: 1.2;
+  max-width: 120rpx;
+  word-break: keep-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.length-item-horizontal.selected .length-english-horizontal {
+  color: #8b5cf6;
+  font-weight: 500;
+}
+
+/* ===== 水平滚动发型选择样式 ===== */
+.hair-scroll {
+  white-space: nowrap;
+}
+
+.hair-horizontal-list {
+  display: flex;
+  gap: 20rpx;
+  padding: 0 20rpx;
+  min-width: max-content;
+}
+
+.hair-item-horizontal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 160rpx;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.hair-item-horizontal.selected {
+  transform: scale(1.05);
+}
+
+.hair-image-container-horizontal {
+  position: relative;
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  border: 3rpx solid transparent;
+  transition: all 0.3s ease;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.hair-item-horizontal.selected .hair-image-container-horizontal {
+  border-color: #8b5cf6;
+  box-shadow: 
+    0 4rpx 20rpx rgba(139, 92, 246, 0.3),
+    0 0 0 4rpx rgba(139, 92, 246, 0.1);
+}
+
+.hair-image-horizontal {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: all 0.3s ease;
+}
+
+.hair-item-horizontal.selected .hair-image-horizontal {
+  transform: scale(1.1);
+}
+
+.hair-overlay-horizontal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(139, 92, 246, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.hair-item-horizontal.selected .hair-overlay-horizontal {
+  opacity: 1;
+}
+
+.check-icon-horizontal {
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.hair-name-horizontal {
+  font-size: 22rpx;
+  color: #374151;
+  font-weight: 500;
+  line-height: 1.3;
+  margin-top: 12rpx;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140rpx;
+}
+
+.hair-item-horizontal.selected .hair-name-horizontal {
+  color: #6b21a8;
+  font-weight: 600;
+}
+
+/* ===== 刘海类型选择样式 ===== */
+.bangs-selection {
+  margin-top: 40rpx;
+}
+
+.bangs-scroll {
+  white-space: nowrap;
+}
+
+.bangs-horizontal-list {
+  display: flex;
+  gap: 16rpx;
+  padding: 0 20rpx;
+  min-width: max-content;
+}
+
+.bangs-item-horizontal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20rpx 16rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  border: 2rpx solid #e5e7eb;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  width: 140rpx;
+  flex-shrink: 0;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.bangs-item-horizontal.selected {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, #fef3c7 0%, #fbbf24 20%, #fff7ed 100%);
+  box-shadow: 
+    0 4rpx 20rpx rgba(245, 158, 11, 0.2),
+    0 0 0 3rpx rgba(245, 158, 11, 0.1);
+  transform: translateY(-2rpx);
+}
+
+.bangs-item-horizontal.selected::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4rpx;
+  background: linear-gradient(90deg, #f59e0b 0%, #f97316 100%);
+}
+
+.bangs-icon-horizontal {
+  font-size: 32rpx;
+  margin-bottom: 8rpx;
+  opacity: 0.8;
+  transition: all 0.3s ease;
+}
+
+.bangs-item-horizontal.selected .bangs-icon-horizontal {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.bangs-name-horizontal {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #374151;
+  line-height: 1.2;
+  margin-bottom: 4rpx;
+  max-width: 120rpx;
+  word-break: keep-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bangs-item-horizontal.selected .bangs-name-horizontal {
+  color: #92400e;
+}
+
+.bangs-english-horizontal {
+  font-size: 18rpx;
+  color: #6b7280;
+  font-style: italic;
+  line-height: 1.2;
+  max-width: 120rpx;
+  word-break: keep-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bangs-item-horizontal.selected .bangs-english-horizontal {
+  color: #f59e0b;
+  font-weight: 500;
+}
+
+/* 无刘海选项的特殊样式 */
+.bangs-item-horizontal[data-id="1"] {
+  border-color: #e5e7eb;
+  background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+}
+
+.bangs-item-horizontal[data-id="1"].selected {
+  border-color: #6b7280;
+  background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+  box-shadow: 
+    0 4rpx 20rpx rgba(107, 114, 128, 0.2),
+    0 0 0 3rpx rgba(107, 114, 128, 0.1);
+}
+
+.bangs-item-horizontal[data-id="1"].selected::before {
+  background: linear-gradient(90deg, #6b7280 0%, #4b5563 100%);
+}
+
+.bangs-item-horizontal[data-id="1"].selected .bangs-name-horizontal {
+  color: #374151;
+}
+
+.bangs-item-horizontal[data-id="1"].selected .bangs-english-horizontal {
+  color: #6b7280;
+}
+
+/* ===== 发型样式选择样式 ===== */
+.style-selection {
+  margin-top: 40rpx;
+}
+
+.style-scroll {
+  white-space: nowrap;
+}
+
+.style-horizontal-list {
+  display: flex;
+  gap: 16rpx;
+  padding: 0 20rpx;
+  min-width: max-content;
+}
+
+.style-item-horizontal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20rpx 16rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  border: 2rpx solid #e5e7eb;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  width: 140rpx;
+  flex-shrink: 0;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.style-item-horizontal.selected {
+  border-color: #10b981;
+  background: linear-gradient(135deg, #ecfdf5 0%, #a7f3d0 20%, #f0fdf4 100%);
+  box-shadow: 
+    0 4rpx 20rpx rgba(16, 185, 129, 0.2),
+    0 0 0 3rpx rgba(16, 185, 129, 0.1);
+  transform: translateY(-2rpx);
+}
+
+.style-item-horizontal.selected::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4rpx;
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+}
+
+.style-icon-horizontal {
+  font-size: 32rpx;
+  margin-bottom: 8rpx;
+  opacity: 0.8;
+  transition: all 0.3s ease;
+}
+
+.style-item-horizontal.selected .style-icon-horizontal {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.style-name-horizontal {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #374151;
+  line-height: 1.2;
+  margin-bottom: 4rpx;
+  max-width: 120rpx;
+  word-break: keep-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.style-item-horizontal.selected .style-name-horizontal {
+  color: #065f46;
+}
+
+.style-english-horizontal {
+  font-size: 18rpx;
+  color: #6b7280;
+  font-style: italic;
+  line-height: 1.2;
+  max-width: 120rpx;
+  word-break: keep-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.style-item-horizontal.selected .style-english-horizontal {
+  color: #10b981;
+  font-weight: 500;
+}
+
+/* 直发造型特殊样式 (ID 1-4) */
+.style-item-horizontal[data-id="1"].selected,
+.style-item-horizontal[data-id="2"].selected,
+.style-item-horizontal[data-id="3"].selected,
+.style-item-horizontal[data-id="4"].selected {
+  border-color: #3b82f6;
+  background: linear-gradient(135deg, #eff6ff 0%, #bfdbfe 20%, #f0f9ff 100%);
+  box-shadow: 
+    0 4rpx 20rpx rgba(59, 130, 246, 0.2),
+    0 0 0 3rpx rgba(59, 130, 246, 0.1);
+}
+
+.style-item-horizontal[data-id="1"].selected::before,
+.style-item-horizontal[data-id="2"].selected::before,
+.style-item-horizontal[data-id="3"].selected::before,
+.style-item-horizontal[data-id="4"].selected::before {
+  background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.style-item-horizontal[data-id="1"].selected .style-name-horizontal,
+.style-item-horizontal[data-id="2"].selected .style-name-horizontal,
+.style-item-horizontal[data-id="3"].selected .style-name-horizontal,
+.style-item-horizontal[data-id="4"].selected .style-name-horizontal {
+  color: #1e40af;
+}
+
+.style-item-horizontal[data-id="1"].selected .style-english-horizontal,
+.style-item-horizontal[data-id="2"].selected .style-english-horizontal,
+.style-item-horizontal[data-id="3"].selected .style-english-horizontal,
+.style-item-horizontal[data-id="4"].selected .style-english-horizontal {
+  color: #3b82f6;
+}
+
+/* 卷发造型特殊样式 (ID 5-10) */
+.style-item-horizontal[data-id="5"].selected,
+.style-item-horizontal[data-id="6"].selected,
+.style-item-horizontal[data-id="7"].selected,
+.style-item-horizontal[data-id="8"].selected,
+.style-item-horizontal[data-id="9"].selected,
+.style-item-horizontal[data-id="10"].selected {
+  border-color: #ec4899;
+  background: linear-gradient(135deg, #fdf2f8 0%, #fbcfe8 20%, #fef7ff 100%);
+  box-shadow: 
+    0 4rpx 20rpx rgba(236, 72, 153, 0.2),
+    0 0 0 3rpx rgba(236, 72, 153, 0.1);
+}
+
+.style-item-horizontal[data-id="5"].selected::before,
+.style-item-horizontal[data-id="6"].selected::before,
+.style-item-horizontal[data-id="7"].selected::before,
+.style-item-horizontal[data-id="8"].selected::before,
+.style-item-horizontal[data-id="9"].selected::before,
+.style-item-horizontal[data-id="10"].selected::before {
+  background: linear-gradient(90deg, #ec4899 0%, #db2777 100%);
+}
+
+.style-item-horizontal[data-id="5"].selected .style-name-horizontal,
+.style-item-horizontal[data-id="6"].selected .style-name-horizontal,
+.style-item-horizontal[data-id="7"].selected .style-name-horizontal,
+.style-item-horizontal[data-id="8"].selected .style-name-horizontal,
+.style-item-horizontal[data-id="9"].selected .style-name-horizontal,
+.style-item-horizontal[data-id="10"].selected .style-name-horizontal {
+  color: #be185d;
+}
+
+.style-item-horizontal[data-id="5"].selected .style-english-horizontal,
+.style-item-horizontal[data-id="6"].selected .style-english-horizontal,
+.style-item-horizontal[data-id="7"].selected .style-english-horizontal,
+.style-item-horizontal[data-id="8"].selected .style-english-horizontal,
+.style-item-horizontal[data-id="9"].selected .style-english-horizontal,
+.style-item-horizontal[data-id="10"].selected .style-english-horizontal {
+  color: #ec4899;
+}
+
+/* 层次发型特殊样式 (ID 11-14) */
+.style-item-horizontal[data-id="11"].selected,
+.style-item-horizontal[data-id="12"].selected,
+.style-item-horizontal[data-id="13"].selected,
+.style-item-horizontal[data-id="14"].selected {
+  border-color: #8b5cf6;
+  background: linear-gradient(135deg, #f5f3ff 0%, #ddd6fe 20%, #faf5ff 100%);
+  box-shadow: 
+    0 4rpx 20rpx rgba(139, 92, 246, 0.2),
+    0 0 0 3rpx rgba(139, 92, 246, 0.1);
+}
+
+.style-item-horizontal[data-id="11"].selected::before,
+.style-item-horizontal[data-id="12"].selected::before,
+.style-item-horizontal[data-id="13"].selected::before,
+.style-item-horizontal[data-id="14"].selected::before {
+  background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);
+}
+
+.style-item-horizontal[data-id="11"].selected .style-name-horizontal,
+.style-item-horizontal[data-id="12"].selected .style-name-horizontal,
+.style-item-horizontal[data-id="13"].selected .style-name-horizontal,
+.style-item-horizontal[data-id="14"].selected .style-name-horizontal {
+  color: #6b21a8;
+}
+
+.style-item-horizontal[data-id="11"].selected .style-english-horizontal,
+.style-item-horizontal[data-id="12"].selected .style-english-horizontal,
+.style-item-horizontal[data-id="13"].selected .style-english-horizontal,
+.style-item-horizontal[data-id="14"].selected .style-english-horizontal {
+  color: #8b5cf6;
 }
 

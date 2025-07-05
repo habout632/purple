@@ -26,7 +26,7 @@
                 <text class="label-text">{{currentImageLabel}}</text>
               </view>
               
-                             <!-- 滑动进度条 -->
+              <!-- 滑动进度条 -->
                <view class="slider-progress-container">
                  <view class="slider-track" bindtouchstart="onSliderTouchStart" bindtouchmove="onSliderTouchMove" bindtouchend="onSliderTouchEnd">
                    <view class="slider-progress" style="width: {{sliderPosition}}%;"></view>
@@ -124,45 +124,172 @@
         </view>
       </view>
 
-      <!-- 颜色选择区域 -->
-      <view class="color-selection" wx:if="{{selectedGender}}">
-        <view class="section-header">
-          <text class="section-icon">🎨</text>
-          <text class="section-title">选择发型颜色</text>
+      <!-- 预设发型组 (可折叠) -->
+      <view class="preset-hairstyles-group" wx:if="{{selectedGender}}">
+        <view class="group-header" bindtap="togglePresetGroup">
+          <view class="group-title-section">
+            <view class="title-with-icon">
+              <text class="group-icon">✨</text>
+              <text class="group-title">预设发型</text>
+            </view>
+            <text class="group-subtitle">{{showPresetGroup ? '收起预设发型' : '快速选择经典发型'}}</text>
+          </view>
+          <view class="toggle-arrow {{showPresetGroup ? 'expanded' : ''}}">
+            <text class="arrow-icon">▼</text>
+          </view>
         </view>
-        <scroll-view class="color-scroll" scroll-x="true" show-scrollbar="false">
-          <view class="color-horizontal-list">
-            <view class="color-item-horizontal {{selectedHairColor && selectedHairColor.id === item.id ? 'selected' : ''}}" 
-                  wx:for="{{hairColors}}" wx:key="id" bindtap="selectHairColor" data-id="{{item.id}}">
-              <view class="color-preview-horizontal" style="background: {{item.colorCode}}">
-                <view class="color-overlay-horizontal" wx:if="{{selectedHairColor && selectedHairColor.id === item.id}}">
-                  <text class="check-icon-horizontal">✓</text>
+
+        <!-- 预设发型内容 -->
+        <view class="preset-options-content" wx:if="{{showPresetGroup}}">
+          <!-- 潮流时尚分类 -->
+          <view class="trendy-fashion-selection">
+            <view class="section-header">
+              <text class="section-icon">🔥</text>
+              <text class="section-title">潮流时尚</text>
+            </view>
+            <scroll-view class="hair-scroll" scroll-x="true" show-scrollbar="false">
+              <view class="hair-horizontal-list">
+                <view class="hair-item-horizontal {{selectedHairStyle && selectedHairStyle.id === item.id ? 'selected' : ''}}" 
+                      wx:for="{{hairStyles}}" wx:key="id" bindtap="selectHairStyle" data-id="{{item.id}}">
+                  <view class="hair-image-container-horizontal">
+                    <image src="{{item.image}}" mode="aspectFill" class="hair-image-horizontal"></image>
+                    <view class="hair-overlay-horizontal" wx:if="{{selectedHairStyle && selectedHairStyle.id === item.id}}">
+                      <text class="check-icon-horizontal">✓</text>
+                    </view>
+                  </view>
+                  <text class="hair-name-horizontal">{{item.name}}</text>
                 </view>
               </view>
-              <text class="color-name-horizontal">{{item.name}}</text>
-            </view>
+            </scroll-view>
           </view>
-        </scroll-view>
+        </view>
       </view>
 
-      <!-- 发型选择区域 -->
-      <view class="hair-selection" wx:if="{{selectedGender && selectedHairColor}}">
-        <view class="section-header">
-          <text class="section-icon">💇‍♀️</text>
-          <text class="section-title">选择你喜欢的发型</text>
-        </view>
-        <view class="hair-grid">
-          <view class="hair-item {{selectedHairStyle && selectedHairStyle.id === item.id ? 'selected' : ''}}" 
-                wx:for="{{hairStyles}}" wx:key="id" bindtap="selectHairStyle" data-id="{{item.id}}">
-            <view class="hair-image-container">
-              <image src="{{item.image}}" mode="aspectFill" class="hair-image"></image>
-              <view class="hair-overlay" wx:if="{{selectedHairStyle && selectedHairStyle.id === item.id}}">
-                <text class="check-icon">✓</text>
-              </view>
+      <!-- 自定义发型组 (默认折叠) -->
+      <view class="custom-hairstyles-group" wx:if="{{selectedGender}}">
+        <view class="group-header" bindtap="toggleCustomGroup">
+          <view class="group-title-section">
+            <view class="title-with-icon">
+              <text class="group-icon">🎨</text>
+              <text class="group-title">自定义发型</text>
             </view>
-            <text class="hair-name">{{item.name}}</text>
+            <text class="group-subtitle">{{showCustomGroup ? '收起自定义选项' : '没有找到满意的发型？试试自定义发型'}}</text>
+          </view>
+          <view class="toggle-arrow {{showCustomGroup ? 'expanded' : ''}}">
+            <text class="arrow-icon">▼</text>
           </view>
         </view>
+
+        <!-- 自定义选项内容 -->
+        <view class="custom-options-content" wx:if="{{showCustomGroup}}">
+          <!-- 发型长度选择区域 -->
+          <view class="length-selection">
+            <view class="section-header">
+              <text class="section-icon">📏</text>
+              <text class="section-title">发型长度</text>
+            </view>
+            <scroll-view class="length-scroll" scroll-x="true" show-scrollbar="false">
+              <view class="length-horizontal-list">
+                <view class="length-item-horizontal {{selectedHairLength && selectedHairLength.id === item.id ? 'selected' : ''}}" 
+                      wx:for="{{hairLengths}}" wx:key="id" bindtap="selectHairLength" data-id="{{item.id}}">
+                  <view class="length-icon-horizontal">{{item.icon}}</view>
+                  <text class="length-name-horizontal">{{item.name}}</text>
+                  <text class="length-english-horizontal">{{item.englishName}}</text>
+                </view>
+              </view>
+            </scroll-view>
+          </view>
+
+          <!-- 刘海类型选择区域 -->
+          <view class="bangs-selection">
+            <view class="section-header">
+              <text class="section-icon">💇‍♀️</text>
+              <text class="section-title">刘海类型</text>
+            </view>
+            <scroll-view class="bangs-scroll" scroll-x="true" show-scrollbar="false">
+              <view class="bangs-horizontal-list">
+                <view class="bangs-item-horizontal {{selectedBangsType && selectedBangsType.id === item.id ? 'selected' : ''}}" 
+                      wx:for="{{bangsTypes}}" wx:key="id" bindtap="selectBangsType" data-id="{{item.id}}">
+                  <view class="bangs-icon-horizontal">{{item.icon}}</view>
+                  <text class="bangs-name-horizontal">{{item.name}}</text>
+                  <text class="bangs-english-horizontal">{{item.englishName}}</text>
+                </view>
+              </view>
+            </scroll-view>
+          </view>
+
+          <!-- 发型样式选择区域 -->
+          <view class="style-selection">
+            <view class="section-header">
+              <text class="section-icon">🎨</text>
+              <text class="section-title">发型样式</text>
+            </view>
+            <scroll-view class="style-scroll" scroll-x="true" show-scrollbar="false">
+              <view class="style-horizontal-list">
+                <view class="style-item-horizontal {{selectedStyleType && selectedStyleType.id === item.id ? 'selected' : ''}}" 
+                      wx:for="{{styleTypes}}" wx:key="id" bindtap="selectStyleType" data-id="{{item.id}}">
+                  <view class="style-icon-horizontal">{{item.icon}}</view>
+                  <text class="style-name-horizontal">{{item.name}}</text>
+                  <text class="style-english-horizontal">{{item.englishName}}</text>
+                </view>
+              </view>
+            </scroll-view>
+          </view>
+
+          <!-- 颜色选择区域 -->
+          <view class="color-selection">
+            <view class="section-header">
+              <text class="section-icon">🎨</text>
+              <text class="section-title">发型颜色</text>
+            </view>
+            <scroll-view class="color-scroll" scroll-x="true" show-scrollbar="false">
+              <view class="color-horizontal-list">
+                <view class="color-item-horizontal {{selectedHairColor && selectedHairColor.id === item.id ? 'selected' : ''}}" 
+                      wx:for="{{hairColors}}" wx:key="id" bindtap="selectHairColor" data-id="{{item.id}}">
+                  <view class="color-preview-horizontal" style="background: {{item.colorCode}}">
+                    <view class="color-overlay-horizontal" wx:if="{{selectedHairColor && selectedHairColor.id === item.id}}">
+                      <text class="check-icon-horizontal">✓</text>
+                    </view>
+                  </view>
+                  <text class="color-name-horizontal">{{item.name}}</text>
+                </view>
+              </view>
+            </scroll-view>
+          </view>
+
+          <!-- 染发类型选择区域 -->
+          <view class="dyeing-selection">
+            <view class="section-header">
+              <text class="section-icon">🌈</text>
+              <text class="section-title">染发类型</text>
+            </view>
+            <scroll-view class="dyeing-scroll" scroll-x="true" show-scrollbar="false">
+              <view class="dyeing-horizontal-list">
+                <view class="dyeing-item-horizontal {{selectedDyeingType && selectedDyeingType.id === item.id ? 'selected' : ''}}" 
+                      wx:for="{{dyeingTypes}}" wx:key="id" bindtap="selectDyeingType" data-id="{{item.id}}" data-category="{{item.category}}">
+                  <view class="dyeing-icon-horizontal">{{item.icon}}</view>
+                  <text class="dyeing-name-horizontal">{{item.name}}</text>
+                  <text class="dyeing-english-horizontal">{{item.englishName}}</text>
+                </view>
+              </view>
+            </scroll-view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 生成按钮区域 -->
+      <view class="generate-section" wx:if="{{selectedGender}}">
+        <view class="section-header">
+          <text class="section-icon">✨</text>
+          <text class="section-title">开始AI魔法变身</text>
+        </view>
+        <view class="generate-hint">
+          <text class="hint-text">你可以选择上面的任意选项来定制发型，或者直接开始生成让AI为你创造惊喜！</text>
+        </view>
+        <button class="generate-btn primary-btn" bindtap="startGeneration">
+          <text class="btn-icon">🎭</text>
+          开始生成新发型
+        </button>
       </view>
     </view>
 
@@ -445,4 +572,5 @@
     </view>
   </view>
 </view>
+
 
