@@ -1990,6 +1990,53 @@
   transform: scale(1.1);
 }
 
+/* 发型长度图片样式 */
+.length-image-container-horizontal {
+  width: 100rpx;
+  height: 80rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 8rpx;
+  border: 2rpx solid #e5e7eb;
+  transition: all 0.3s ease;
+}
+
+.length-item-horizontal.selected .length-image-container-horizontal {
+  border-color: #8b5cf6;
+  box-shadow: 0 2rpx 12rpx rgba(139, 92, 246, 0.3);
+  transform: scale(1.05);
+}
+
+.length-image-horizontal {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: all 0.3s ease;
+}
+
+.length-item-horizontal.selected .length-image-horizontal {
+  transform: scale(1.1);
+}
+
+.length-overlay-horizontal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(139, 92, 246, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.length-item-horizontal.selected .length-overlay-horizontal {
+  opacity: 1;
+}
+
 .length-name-horizontal {
   font-size: 22rpx;
   font-weight: 600;
@@ -2184,6 +2231,53 @@
 .bangs-item-horizontal.selected .bangs-icon-horizontal {
   opacity: 1;
   transform: scale(1.1);
+}
+
+/* 刘海类型图片样式 */
+.bangs-image-container-horizontal {
+  width: 100rpx;
+  height: 80rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 8rpx;
+  border: 2rpx solid #e5e7eb;
+  transition: all 0.3s ease;
+}
+
+.bangs-item-horizontal.selected .bangs-image-container-horizontal {
+  border-color: #f59e0b;
+  box-shadow: 0 2rpx 12rpx rgba(245, 158, 11, 0.3);
+  transform: scale(1.05);
+}
+
+.bangs-image-horizontal {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: all 0.3s ease;
+}
+
+.bangs-item-horizontal.selected .bangs-image-horizontal {
+  transform: scale(1.1);
+}
+
+.bangs-overlay-horizontal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(245, 158, 11, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.bangs-item-horizontal.selected .bangs-overlay-horizontal {
+  opacity: 1;
 }
 
 .bangs-name-horizontal {

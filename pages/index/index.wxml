@@ -150,7 +150,51 @@
             <scroll-view class="hair-scroll" scroll-x="true" show-scrollbar="false">
               <view class="hair-horizontal-list">
                 <view class="hair-item-horizontal {{selectedHairStyle && selectedHairStyle.id === item.id ? 'selected' : ''}}" 
-                      wx:for="{{hairStyles}}" wx:key="id" bindtap="selectHairStyle" data-id="{{item.id}}">
+                      wx:for="{{trendyHairStyles}}" wx:key="id" bindtap="selectHairStyle" data-id="{{item.id}}">
+                  <view class="hair-image-container-horizontal">
+                    <image src="{{item.image}}" mode="aspectFill" class="hair-image-horizontal"></image>
+                    <view class="hair-overlay-horizontal" wx:if="{{selectedHairStyle && selectedHairStyle.id === item.id}}">
+                      <text class="check-icon-horizontal">✓</text>
+                    </view>
+                  </view>
+                  <text class="hair-name-horizontal">{{item.name}}</text>
+                </view>
+              </view>
+            </scroll-view>
+          </view>
+
+          <!-- 宝宝发型分类 -->
+          <view class="baby-hairstyles-selection" wx:if="{{babyHairStyles.length > 0}}">
+            <view class="section-header">
+              <text class="section-icon">👶</text>
+              <text class="section-title">宝宝发型</text>
+            </view>
+            <scroll-view class="hair-scroll" scroll-x="true" show-scrollbar="false">
+              <view class="hair-horizontal-list">
+                <view class="hair-item-horizontal {{selectedHairStyle && selectedHairStyle.id === item.id ? 'selected' : ''}}" 
+                      wx:for="{{babyHairStyles}}" wx:key="id" bindtap="selectHairStyle" data-id="{{item.id}}">
+                  <view class="hair-image-container-horizontal">
+                    <image src="{{item.image}}" mode="aspectFill" class="hair-image-horizontal"></image>
+                    <view class="hair-overlay-horizontal" wx:if="{{selectedHairStyle && selectedHairStyle.id === item.id}}">
+                      <text class="check-icon-horizontal">✓</text>
+                    </view>
+                  </view>
+                  <text class="hair-name-horizontal">{{item.name}}</text>
+                </view>
+              </view>
+            </scroll-view>
+          </view>
+
+          <!-- 特殊发型分类 -->
+          <view class="special-hairstyles-selection" wx:if="{{specialHairStyles.length > 0}}">
+            <view class="section-header">
+              <text class="section-icon">🌟</text>
+              <text class="section-title">特殊发型</text>
+            </view>
+            <scroll-view class="hair-scroll" scroll-x="true" show-scrollbar="false">
+              <view class="hair-horizontal-list">
+                <view class="hair-item-horizontal {{selectedHairStyle && selectedHairStyle.id === item.id ? 'selected' : ''}}" 
+                      wx:for="{{specialHairStyles}}" wx:key="id" bindtap="selectHairStyle" data-id="{{item.id}}">
                   <view class="hair-image-container-horizontal">
                     <image src="{{item.image}}" mode="aspectFill" class="hair-image-horizontal"></image>
                     <view class="hair-overlay-horizontal" wx:if="{{selectedHairStyle && selectedHairStyle.id === item.id}}">
@@ -192,7 +236,12 @@
               <view class="length-horizontal-list">
                 <view class="length-item-horizontal {{selectedHairLength && selectedHairLength.id === item.id ? 'selected' : ''}}" 
                       wx:for="{{hairLengths}}" wx:key="id" bindtap="selectHairLength" data-id="{{item.id}}">
-                  <view class="length-icon-horizontal">{{item.icon}}</view>
+                  <view class="length-image-container-horizontal">
+                    <image src="{{item.image}}" mode="aspectFill" class="length-image-horizontal"></image>
+                    <view class="length-overlay-horizontal" wx:if="{{selectedHairLength && selectedHairLength.id === item.id}}">
+                      <text class="check-icon-horizontal">✓</text>
+                    </view>
+                  </view>
                   <text class="length-name-horizontal">{{item.name}}</text>
                   <text class="length-english-horizontal">{{item.englishName}}</text>
                 </view>
@@ -210,7 +259,12 @@
               <view class="bangs-horizontal-list">
                 <view class="bangs-item-horizontal {{selectedBangsType && selectedBangsType.id === item.id ? 'selected' : ''}}" 
                       wx:for="{{bangsTypes}}" wx:key="id" bindtap="selectBangsType" data-id="{{item.id}}">
-                  <view class="bangs-icon-horizontal">{{item.icon}}</view>
+                  <view class="bangs-image-container-horizontal">
+                    <image src="{{item.image}}" mode="aspectFill" class="bangs-image-horizontal"></image>
+                    <view class="bangs-overlay-horizontal" wx:if="{{selectedBangsType && selectedBangsType.id === item.id}}">
+                      <text class="check-icon-horizontal">✓</text>
+                    </view>
+                  </view>
                   <text class="bangs-name-horizontal">{{item.name}}</text>
                   <text class="bangs-english-horizontal">{{item.englishName}}</text>
                 </view>
@@ -236,30 +290,30 @@
             </scroll-view>
           </view>
 
-          <!-- 颜色选择区域 -->
+      <!-- 颜色选择区域 -->
           <view class="color-selection">
-            <view class="section-header">
-              <text class="section-icon">🎨</text>
+        <view class="section-header">
+          <text class="section-icon">🎨</text>
               <text class="section-title">发型颜色</text>
-            </view>
-            <scroll-view class="color-scroll" scroll-x="true" show-scrollbar="false">
-              <view class="color-horizontal-list">
-                <view class="color-item-horizontal {{selectedHairColor && selectedHairColor.id === item.id ? 'selected' : ''}}" 
-                      wx:for="{{hairColors}}" wx:key="id" bindtap="selectHairColor" data-id="{{item.id}}">
-                  <view class="color-preview-horizontal" style="background: {{item.colorCode}}">
-                    <view class="color-overlay-horizontal" wx:if="{{selectedHairColor && selectedHairColor.id === item.id}}">
-                      <text class="check-icon-horizontal">✓</text>
-                    </view>
-                  </view>
-                  <text class="color-name-horizontal">{{item.name}}</text>
+        </view>
+        <scroll-view class="color-scroll" scroll-x="true" show-scrollbar="false">
+          <view class="color-horizontal-list">
+            <view class="color-item-horizontal {{selectedHairColor && selectedHairColor.id === item.id ? 'selected' : ''}}" 
+                  wx:for="{{hairColors}}" wx:key="id" bindtap="selectHairColor" data-id="{{item.id}}">
+              <view class="color-preview-horizontal" style="background: {{item.colorCode}}">
+                <view class="color-overlay-horizontal" wx:if="{{selectedHairColor && selectedHairColor.id === item.id}}">
+                  <text class="check-icon-horizontal">✓</text>
                 </view>
               </view>
-            </scroll-view>
+              <text class="color-name-horizontal">{{item.name}}</text>
+            </view>
           </view>
+        </scroll-view>
+      </view>
 
           <!-- 染发类型选择区域 -->
           <view class="dyeing-selection">
-            <view class="section-header">
+        <view class="section-header">
               <text class="section-icon">🌈</text>
               <text class="section-title">染发类型</text>
             </view>
@@ -270,7 +324,7 @@
                   <view class="dyeing-icon-horizontal">{{item.icon}}</view>
                   <text class="dyeing-name-horizontal">{{item.name}}</text>
                   <text class="dyeing-english-horizontal">{{item.englishName}}</text>
-                </view>
+        </view>
               </view>
             </scroll-view>
           </view>

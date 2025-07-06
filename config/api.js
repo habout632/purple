@@ -52,7 +52,7 @@ const API_CONFIG = {
       guidance_scale: 16.5,                // CFG指导强度，默认3.5，你调整为13.5以获得更强的控制
       sync_mode: false,                    // 异步模式，避免超时
       num_images: 1,                       // 生成图片数量
-      safety_tolerance: "2",               // 安全容忍度，1最严格，6最宽松
+      safety_tolerance: "5",               // 安全容忍度，1最严格，6最宽松
       output_format: 'jpeg',               // 输出格式：jpeg或png
       
       // 可选参数
@@ -916,7 +916,8 @@ const API_CONFIG = {
       englishName: 'Pixie Cut',
       promptValue: 'pixie cut',
       description: '极短发型，干练精神',
-      icon: '✂️'
+      icon: '✂️',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/icons/精灵短发.jpg'
     },
     {
       id: 2,
@@ -924,7 +925,8 @@ const API_CONFIG = {
       englishName: 'Chin Length',
       promptValue: 'chin length',
       description: '刚好到下巴的发型',
-      icon: '👤'
+      icon: '👤',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/icons/下巴长度.jpg'
     },
     {
       id: 3,
@@ -932,7 +934,8 @@ const API_CONFIG = {
       englishName: 'Medium Length',
       promptValue: 'medium length',
       description: '适中的发型长度',
-      icon: '💁‍♀️'
+      icon: '💁‍♀️',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/icons/中等长度.jpg'
     },
     {
       id: 4,
@@ -940,7 +943,8 @@ const API_CONFIG = {
       englishName: 'Shoulder Length',
       promptValue: 'shoulder length',
       description: '刚好到肩膀的发型',
-      icon: '🙋‍♀️'
+      icon: '🙋‍♀️',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/icons/齐肩长度.jpg'
     },
     {
       id: 5,
@@ -948,7 +952,8 @@ const API_CONFIG = {
       englishName: 'Chest Length',
       promptValue: 'chest length',
       description: '到胸部的长发型',
-      icon: '👩‍🦳'
+      icon: '👩‍🦳',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/icons/胸部长度.jpg'
     }
   ],
 
@@ -960,7 +965,8 @@ const API_CONFIG = {
       englishName: 'No Bangs',
       promptValue: 'no bangs',
       description: '清爽的无刘海造型',
-      icon: '🚫'
+      icon: '🚫',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/icons/无刘海.jpg'
     },
     {
       id: 2,
@@ -968,7 +974,8 @@ const API_CONFIG = {
       englishName: 'Blunt Bangs',
       promptValue: 'blunt bangs',
       description: '整齐利落的横向刘海',
-      icon: '✂️'
+      icon: '✂️',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/icons/齐刘海.jpg'
     },
     {
       id: 3,
@@ -976,7 +983,8 @@ const API_CONFIG = {
       englishName: 'Side-swept Bangs',
       promptValue: 'side-swept bangs',
       description: '自然侧分的刘海',
-      icon: '🌊'
+      icon: '🌊',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/icons/侧分刘海.jpg'
     },
     {
       id: 4,
@@ -984,7 +992,8 @@ const API_CONFIG = {
       englishName: 'Curtain Bangs',
       promptValue: 'curtain bangs',
       description: '中分向两侧弯曲的刘海',
-      icon: '🎭'
+      icon: '🎭',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/icons/八字刘海.jpg'
     },
     {
       id: 5,
@@ -992,7 +1001,8 @@ const API_CONFIG = {
       englishName: 'Wispy Bangs',
       promptValue: 'wispy bangs',
       description: '轻薄飘逸的刘海',
-      icon: '🍃'
+      icon: '🍃',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/icons/稀疏刘海.jpg'
     },
     {
       id: 6,
@@ -1000,7 +1010,8 @@ const API_CONFIG = {
       englishName: 'Baby Bangs',
       promptValue: 'baby bangs',
       description: '非常短的个性刘海',
-      icon: '👶'
+      icon: '👶',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/icons/超短刘海.jpg'
     }
   ],
 
@@ -1222,6 +1233,91 @@ const API_CONFIG = {
       description: 'Slicked Back - 经典商务背头造型',
       promptTemplate: 'keep character consistent; only change the haircut:Slicked-back, side part, {COLOR}, pomade styled, classic formal hairstyle',
       image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/slicked_back_hairstyle.jpg'
+    },
+    // 宝宝发型系列
+    {
+      id: 13,
+      name: '中分纹理',
+      description: 'Center Part Textured - 自然中分纹理造型',
+      promptTemplate: 'keep character consistent; only change the haircut: center part textured hair, natural tousled layers, soft messy finish, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/纹理中分.jpg'
+    },
+    {
+      id: 14,
+      name: '中分碎发',
+      description: 'Center Part Choppy - 中分碎发层次造型',
+      promptTemplate: 'keep character consistent; only change the haircut: center part choppy layers, sharp middle part, textured messy hair with uneven pieces, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/中分碎发.jpg'
+    },
+    {
+      id: 15,
+      name: '三七侧背',
+      description: 'Side Part Slicked Back - 经典三七侧背造型',
+      promptTemplate: 'keep character consistent; only change the haircut: sharp 30-70 side part, slicked back hair, clean combed back style, polished finish, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/三七侧背.jpg'
+    },
+    {
+      id: 16,
+      name: '微分碎盖',
+      description: 'Subtle Side Part Bowl Cut - 微分碎盖造型',
+      promptTemplate: 'keep character consistent; only change the haircut: subtle side part bowl cut, barely visible part, choppy textured hair, covers forehead, soft asymmetrical finish, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/微分碎盖.jpg'
+    },
+    {
+      id: 17,
+      name: '齐发碎盖',
+      description: 'Straight Bangs Bowl Cut - 齐发碎盖造型',
+      promptTemplate: 'keep character consistent; only change the haircut: straight bangs bowl cut, no part, symmetrical fringe, choppy textured hair, covers forehead, blunt horizontal cut, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/齐发碎盖.jpg'
+    },
+    {
+      id: 18,
+      name: '锅盖头',
+      description: 'Natural Bowl Cut - 自然锅盖头造型',
+      promptTemplate: 'keep character consistent; only change the haircut: natural bowl cut with bangs, straight fringe covering forehead, no styling products, soft natural texture, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/锅盖头.jpg'
+    },
+    {
+      id: 19,
+      name: '美式寸头',
+      description: 'American Crew Cut - 美式寸头造型',
+      promptTemplate: 'keep character consistent; only change the haircut: American crew cut, very short buzz cut, uniform length all over, clean military style, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/美式寸头.jpg'
+    },
+    {
+      id: 20,
+      name: '美式前刺',
+      description: 'American Style Front Spikes - 美式前刺造型',
+      promptTemplate: 'keep character consistent; only change the haircut: American style front spikes, structured forward spikes, clean fade sides, classic spiked texture, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/美式前刺.jpg'
+    },
+    {
+      id: 21,
+      name: '短发前刺',
+      description: 'Short Front Spikes - 短发前刺造型',
+      promptTemplate: 'keep character consistent; only change the haircut: short front spikes, textured spiky hair pointing forward, short sides, short voluminous spiked top, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/短发前刺.jpg'
+    },
+    {
+      id: 22,
+      name: '栗子头',
+      description: 'Rounded Dome Shape - 栗子头造型',
+      promptTemplate: 'keep character consistent; only change the haircut: rounded dome shape, uniform length, clean neat cut, chestnut-like silhouette, no bangs, voluminous top, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/栗子头.jpg'
+    },
+    {
+      id: 23,
+      name: '飞机头',
+      description: 'Pompadour Quiff - 飞机头造型',
+      promptTemplate: 'keep character consistent; only change the haircut: pompadour quiff, voluminous top swept up and back, fade sides, classic airplane style, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/飞机头.jpg'
+    },
+    {
+      id: 24,
+      name: '韩式纹理',
+      description: 'Korean Textured Hair - 韩式纹理造型',
+      promptTemplate: 'keep character consistent; only change the haircut: Korean textured hair, natural wavy texture, soft layered cut, medium length, messy finish, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/韩式纹理.jpg'
     }
   ],
   
@@ -1236,66 +1332,173 @@ const API_CONFIG = {
     },
     {
       id: 2,
-      name: '瀑布编发',
-      description: 'Waterfall Braid - 浪漫瀑布编发造型',
-      promptTemplate: 'keep character consistent; only change the hair style: {COLOR}, waterfall braid hairstyle;',
-      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/Waterfall_braid_female_hairstyle.jpg'
-    },
-    {
-      id: 3,
       name: '挑染红发',
       description: 'Balayage Red - 时尚挑染红发造型',
       promptTemplate: 'keep character consistent; only change the hair style: {COLOR}, balayage red hairstyle;',
       image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/Balayage_red_female_hairstyle.jpg'
     },
     {
-      id: 4,
+      id: 3,
       name: '马卡龙色',
       description: 'Pastel Colors - 甜美马卡龙色彩造型',
       promptTemplate: 'keep character consistent; only change the hair style: {COLOR}, pastel colored hairstyle;',
       image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/Pastel_colored_hairstyle.jpg'
     },
     {
-      id: 5,
+      id: 4,
       name: '中长发波浪',
       description: 'Shoulder Length Waves - 中长发波浪卷造型',
       promptTemplate: 'keep character consistent; only change the hair style: {COLOR}, shoulder length blonde bob with curtain bangs and soft waves;',
       image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/shoulder_length_blonde_bob_with_curtain_bangs_and_soft_waves_female_hairstyle.jpg'
     },
     {
-      id: 6,
+      id: 5,
       name: '精灵短发',
       description: 'Pixie Cut - 时尚干练的精灵短发造型',
       promptTemplate: 'keep character consistent; only change the hair style: {COLOR}, pixie cut hairstyle;',
       image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/pixie_cut_hairstyle.jpg'
     },
     {
-      id: 7,
+      id: 6,
       name: '玉米辫',
       description: 'Cornrows - 个性编织玉米辫造型',
       promptTemplate: 'keep character consistent; only change the hair style: {COLOR}, cornrows hairstyle;',
       image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/cornrows_hairstyle.jpg'
     },
     {
-      id: 8,
-      name: '脏辫发型',
-      description: 'Dreadlocks - 嘻哈风脏辫造型',
-      promptTemplate: 'keep character consistent; only change the hair style: {COLOR}, dreadlocks hairstyle;',
-      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/dreadlocks_haristyle.jpg'
-    },
-    {
-      id: 9,
+      id: 7,
       name: '双马尾',
       description: 'Pigtails - 可爱活泼的双马尾造型',
       promptTemplate: 'keep character consistent; only change the hair style: {COLOR}, pigtails hairstyle;',
       image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/pigtails_hairstyle.jpg'
     },
     {
-      id: 10,
+      id: 8,
       name: '马尾辫',
       description: 'Ponytail - 经典简约的马尾辫造型',
       promptTemplate: 'keep character consistent; only change the hair style: {COLOR}, ponytail hairstyle;',
       image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/ponytail_hairstyle.jpg'
+    },
+    // 女童发型系列
+    {
+      id: 9,
+      name: '蘑菇头',
+      description: 'Mushroom Bob - 经典蘑菇头造型',
+      promptTemplate: 'keep character consistent; only change the haircut: classic mushroom bob haircut, blunt straight bangs covering eyebrows, chin-length rounded bob, symmetrical cut, smooth straight hair, dome shape, cute and sweet style, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/蘑菇头.jpg'
+    },
+    {
+      id: 10,
+      name: '波波卷',
+      description: 'Bob with Curls - 波波卷发造型',
+      promptTemplate: 'keep character consistent; only change the haircut: classic bob with soft curls, blunt bangs, chin-length curly bob, voluminous texture, natural wavy finish, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/波波卷.jpg'
+    },
+    // {
+    //   id: 11,
+    //   name: '公主切',
+    //   description: 'Hime Cut - 日式公主切造型',
+    //   promptTemplate: 'keep character consistent; only change the haircut: classic hime cut, straight blunt bangs, long hair with dramatic side layering, sharp geometric cut at face sides, {COLOR}',
+    //   image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/公主切.jpg'
+    // },
+    {
+      id: 12,
+      name: '蓬松短卷发',
+      description: 'Short Fluffy Curls - 蓬松短卷发造型',
+      promptTemplate: 'keep character consistent; only change the haircut: short fluffy curly hair, voluminous curls, wispy bangs, textured waves, bouncy finish, natural curly style, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/蓬松短卷发.jpg'
+    },
+    {
+      id: 13,
+      name: '中长自然卷发',
+      description: 'Medium Natural Curls - 中长自然卷发造型',
+      promptTemplate: 'keep character consistent; only change the haircut: medium length curly hair, soft natural waves, wispy bangs, shoulder-length wavy hair, loose curls, natural texture, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/中长卷发.jpg'
+    },
+    {
+      id: 14,
+      name: '直发中长发',
+      description: 'Medium Straight Hair - 中长直发造型',
+      promptTemplate: 'keep character consistent; only change the haircut: medium length straight hair, sleek and smooth texture, shoulder-length cut, neat straight bangs, classic and elegant style, silky finish, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/直发中长发.jpg'
+    },
+    {
+      id: 15,
+      name: '长直发',
+      description: 'Long Straight Hair - 长直发造型',
+      promptTemplate: 'keep character consistent; only change the haircut: long straight hair flowing down to chest, silky smooth texture, straight bangs, elegant and graceful style, sleek finish, princess-like appearance, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/长直发.jpg'
+    },
+    {
+      id: 16,
+      name: '双马尾',
+      description: 'Twin Pigtails - 双马尾造型',
+      promptTemplate: 'keep character consistent; only change the haircut: cute twin pigtails hairstyle, high side ponytails with colorful hair ties, playful and energetic style, neat bangs, symmetrical pigtails, adorable and youthful look, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/双马尾.jpg'
+    },
+    {
+      id: 17,
+      name: '高马尾',
+      description: 'High Ponytail - 高马尾造型',
+      promptTemplate: 'keep character consistent; only change the haircut: high ponytail hairstyle, hair pulled back sleekly, neat straight bangs, clean and sporty look, energetic and fresh style, ponytail secured high on head, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/高马尾.jpg'
+    },
+    {
+      id: 18,
+      name: '半扎发',
+      description: 'Half-up Half-down - 半扎发造型',
+      promptTemplate: 'keep character consistent; only change the haircut: half-up half-down hairstyle, upper section of hair tied with cute accessory, lower hair flowing freely, soft bangs, sweet and feminine style, balanced and charming look, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/半扎发.jpg'
+    },
+    {
+      id: 19,
+      name: '长卷发',
+      description: 'Long Curly Hair - 长卷发造型',
+      promptTemplate: 'keep character consistent; only change the haircut: long curly hair with big romantic waves, chest-length flowing curls, soft bangs, voluminous texture, princess-style curls, dreamy and elegant finish, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/长卷发.jpg'
+    },
+    {
+      id: 20,
+      name: '自然卷发',
+      description: 'Natural Curly Hair - 自然卷发造型',
+      promptTemplate: 'keep character consistent; only change the haircut: natural curly hair, soft flowing waves, wispy light bangs, medium to shoulder-length wavy hair, loose natural curls, textured finish, carefree and sweet style, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/自然卷发.jpg'
+    },
+    {
+      id: 21,
+      name: '挂耳短发',
+      description: 'Tucked Behind Ear - 挂耳短发造型',
+      promptTemplate: 'keep character consistent; only change the haircut: tucked-behind-ear short hair, soft bangs, shoulder-length hair tucked behind ears, hair accessory headband, clean and neat style, sweet and tidy look, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/挂耳短发.jpg'
+    },
+    {
+      id: 22,
+      name: '公主锁骨发',
+      description: 'Princess Collarbone Hair - 公主锁骨发造型',
+      promptTemplate: 'keep character consistent; only change the haircut: princess collarbone hair, soft bangs, collarbone-length hair with face-framing layers, gentle waves, romantic and sweet style, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/公主锁骨发.jpg'
+    },
+    {
+      id: 23,
+      name: '空气锁骨发',
+      description: 'Air Collarbone Hair - 空气锁骨发造型',
+      promptTemplate: 'keep character consistent; only change the haircut: air collarbone hair, wispy airy bangs, collarbone-length hair with light layered texture, soft flowing hair, natural movement, effortless style, {COLOR}',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/girl_hairstyle/空气锁骨发.jpg'
+    },
+    // 特殊发型样式（放在最后）
+    {
+      id: 24,
+      name: '瀑布编发',
+      description: 'Waterfall Braid - 浪漫瀑布编发造型',
+      promptTemplate: 'keep character consistent; only change the hair style: {COLOR}, waterfall braid hairstyle;',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/Waterfall_braid_female_hairstyle.jpg'
+    },
+    {
+      id: 25,
+      name: '脏辫发型',
+      description: 'Dreadlocks - 嘻哈风脏辫造型',
+      promptTemplate: 'keep character consistent; only change the hair style: {COLOR}, dreadlocks hairstyle;',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/female/dreadlocks_haristyle.jpg'
     }
   ],
   
@@ -1308,11 +1511,48 @@ const API_CONFIG = {
     }
     return []
   },
+
+  // 根据性别获取潮流时尚发型列表
+  getTrendyHairstylesByGender(gender) {
+    if (gender === 'male') {
+      return this.MALE_HAIR_STYLES.slice(0, 12) // 前12个是潮流时尚发型
+    } else if (gender === 'female') {
+      return this.FEMALE_HAIR_STYLES.slice(0, 8) // 前8个是潮流时尚发型
+    }
+    return []
+  },
+
+  // 根据性别获取宝宝发型列表
+  getBabyHairstylesByGender(gender) {
+    if (gender === 'male') {
+      return this.MALE_HAIR_STYLES.slice(12) // 后12个是宝宝发型
+    } else if (gender === 'female') {
+      return this.FEMALE_HAIR_STYLES.slice(8, 22) // 中间14个是宝宝发型 (从蘑菇头到空气锁骨发)
+    }
+    return []
+  },
+
+  // 根据性别获取特殊发型列表
+  getSpecialHairstylesByGender(gender) {
+    if (gender === 'male') {
+      return [] // 男性暂无特殊发型
+    } else if (gender === 'female') {
+      return this.FEMALE_HAIR_STYLES.slice(22) // 最后2个是特殊发型 (瀑布编发和脏辫发型)
+    }
+    return []
+  },
   
   // 动态生成AI提示词
   generatePrompt(hairStyle, hairColor, hairLength = null, bangsType = null, styleType = null, dyeingType = null) {
-    if (!hairStyle || !hairColor) {
+    // 如果没有发型，返回默认提示词
+    if (!hairStyle) {
       return 'keep character consistent; only change the hair style: grey color, buzz cut;'
+    }
+    
+    // 如果没有选择颜色，使用默认颜色
+    if (!hairColor) {
+      // 从配置中找一个默认颜色（自然黑色）
+      hairColor = this.HAIR_COLORS.find(color => color.name === '自然黑') || this.HAIR_COLORS[0] // 按名称查找自然黑色，如果没有就用第一个
     }
     
     let prompt = hairStyle.promptTemplate.replace('{COLOR}', hairColor.promptValue)

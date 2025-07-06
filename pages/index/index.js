@@ -28,6 +28,9 @@ Page({
     hairColors: API_CONFIG.HAIR_COLORS, // 从配置文件获取颜色列表
     dyeingTypes: API_CONFIG.DYEING_TYPES, // 染发类型选项
     hairStyles: [], // 发型列表，根据性别动态加载
+    trendyHairStyles: [], // 潮流时尚发型列表
+    babyHairStyles: [], // 宝宝发型列表
+    specialHairStyles: [], // 特殊发型列表
     resultImage: '', // 更换发型后的结果图
     isProcessing: false, // 是否正在处理
     progressWidth: 0, // 进度条宽度
@@ -154,10 +157,16 @@ Page({
     
     // 根据性别加载对应的发型列表
     const hairStylesList = API_CONFIG.getHairStylesByGender(genderId)
+    const trendyHairStylesList = API_CONFIG.getTrendyHairstylesByGender(genderId)
+    const babyHairStylesList = API_CONFIG.getBabyHairstylesByGender(genderId)
+    const specialHairStylesList = API_CONFIG.getSpecialHairstylesByGender(genderId)
     
     this.setData({
       selectedGender: selectedGender,
       hairStyles: hairStylesList,
+      trendyHairStyles: trendyHairStylesList,
+      babyHairStyles: babyHairStylesList,
+      specialHairStyles: specialHairStylesList,
       selectedHairLength: null, // 重置长度选择
       selectedBangsType: null, // 重置刘海选择
       selectedStyleType: null, // 重置样式选择
@@ -349,19 +358,19 @@ Page({
     // 确保有发型数据可用（即使用户没有选择具体发型）
     if (!this.data.hairStyles || this.data.hairStyles.length === 0) {
       const hairStylesList = API_CONFIG.getHairStylesByGender(this.data.selectedGender.id)
-      this.setData({
-        hairStyles: hairStylesList
-      })
-    }
-
-    // 设置处理状态并开始生成
     this.setData({
-      isProcessing: true,
-      step: 1.5, // 进入变化动画阶段
-      progressWidth: 0,
-      progressText: '正在连接AI服务...'
+        hairStyles: hairStylesList
     })
-
+    }
+    
+    // 设置处理状态并开始生成
+      this.setData({
+      isProcessing: true,
+        step: 1.5, // 进入变化动画阶段
+        progressWidth: 0,
+        progressText: '正在连接AI服务...'
+      })
+      
     // 提供触觉反馈
     wx.vibrateShort()
     
@@ -829,6 +838,9 @@ Page({
             selectedDyeingType: null,
             selectedHairStyle: null,
             hairStyles: [],
+            trendyHairStyles: [],
+            babyHairStyles: [],
+            specialHairStyles: [],
             resultImage: '',
             isProcessing: false,
             progressWidth: 0,
@@ -1398,6 +1410,9 @@ Page({
       selectedDyeingType: null,
       selectedHairStyle: null,
       hairStyles: [],
+      trendyHairStyles: [],
+      babyHairStyles: [],
+      specialHairStyles: [],
       aiAnalysisStep: 0,
       aiAnalysisContent: '',
       finalFluxPrompt: '',
