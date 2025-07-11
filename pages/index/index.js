@@ -1,6 +1,7 @@
 // 获取应用实例和配置
 const app = getApp()
 const API_CONFIG = require('../../config/api.js')
+const { getInviteQrCode } = require('../../utils/invite.js')
 
 Page({
   data: {
@@ -66,7 +67,13 @@ Page({
     scrollTop: 0, // AI分析内容滚动位置
     
     // LLM输出控制
-    llmOutputStarted: false, // 标记LLM是否已开始输出真实内容
+    llmOutputStarted: false, // 标记LLM是否已开始输出
+    
+    userInviteCode: '', // 用户的邀请码
+    inviteQRCodeUrl:'', // 用户邀请二维码
+    inviterCode: '',     // 邀请人的邀请码
+    userInfo: null,
+    points: 0
   },
 
   onLoad() {
@@ -90,6 +97,36 @@ Page({
     setTimeout(() => {
       wx.hideLoading()
     }, 1000)
+
+    // 获取全局存储的邀请人码
+    if (app.globalData.inviteCode) {
+      this.setData({
+        inviterCode: app.globalData.inviteCode
+      })
+      // 这里可以处理新用户通过邀请码进入的逻辑
+      this.handleInvitation()
+    }
+
+    // 监听用户信息变化
+    const updateUserInfo = () => {
+      if (app.globalData.userInfo) {
+        this.setData({
+          userInfo: app.globalData.userInfo,
+          points: app.globalData.points,
+          inviteCode: app.globalData.inviteCode,
+          userInviteCode: app.globalData.userInviteCode,
+          inviteQRCodeUrl: app.globalData.inviteQRCodeUrl,
+        })
+      }
+    }
+
+    // 首次加载检查
+    updateUserInfo()
+
+    // 定时检查用户信息和积分更新
+    this.userInfoTimer = setInterval(() => {
+      updateUserInfo()
+    }, 5000)
   },
 
   // 预加载demo展示图片
@@ -599,6 +636,18 @@ Page({
       
       if (response.success) {
         if (response.data.images && response.data.images.length > 0) {
+          // 调用消耗积分接口
+          app.consumePoints(10, '生成AI发型')
+            .then(data => {
+              // 更新页面显示的积分
+              this.setData({
+                points: data.remainingPoints
+              })
+            })
+            .catch(err => {
+              console.error('消耗积分失败：', err)
+            })
+
           // AI生成成功
           this.setData({
             resultImage: response.data.images[0].url,
@@ -1019,6 +1068,7 @@ Page({
       mask: true
     })
 
+    console.log(`这是生成的发型图片: ${this.data.resultImage}`)
     // 如果是网络图片，先下载到本地
     if (this.data.resultImage.startsWith('http')) {
       wx.downloadFile({
@@ -1049,21 +1099,103 @@ Page({
 
   // 创建分享画布
   createShareCanvas(imagePath) {
+    // 先下载邀请码图片
+    const app = getApp()
+    if (!this.data.inviteQRCodeUrl) {
+      wx.showToast({
+        title: '邀请码未生成',
+        icon: 'none'
+      })
+      return
+    }
+
     // 首先获取图片信息以计算宽高比
     wx.getImageInfo({
       src: imagePath,
       success: (imageInfo) => {
-        this.drawShareCanvasWithImageInfo(imagePath, imageInfo)
+        // 下载邀请码图片
+        wx.downloadFile({
+          url: this.data.inviteQRCodeUrl,
+          success: (qrRes) => {
+            if (qrRes.statusCode === 200) {
+              this.drawShareCanvasWithQRCode(imagePath, imageInfo, qrRes.tempFilePath)
+            } else {
+              wx.showToast({
+                title: '二维码下载失败',
+                icon: 'none'
+              })
+            }
+          },
+          fail: (err) => {
+            console.error('下载二维码失败：', err)
+            wx.showToast({
+              title: '二维码下载失败',
+              icon: 'none'
+            })
+          }
+        })
       },
       fail: () => {
         // 如果获取图片信息失败，使用默认尺寸
-        this.drawShareCanvasWithImageInfo(imagePath, { width: 500, height: 500 })
+        wx.downloadFile({
+          url: this.data.inviteQRCodeUrl,
+          success: (qrRes) => {
+            if (qrRes.statusCode === 200) {
+              this.drawShareCanvasWithQRCode(imagePath, { width: 500, height: 500 }, qrRes.tempFilePath)
+            } else {
+              wx.showToast({
+                title: '二维码下载失败',
+                icon: 'none'
+              })
+            }
+          },
+          fail: (err) => {
+            console.error('下载二维码失败：', err)
+            wx.showToast({
+              title: '二维码下载失败',
+              icon: 'none'
+            })
+          }
+        })
       }
     })
   },
 
   // 根据图片信息绘制分享画布
-  drawShareCanvasWithImageInfo(imagePath, imageInfo) {
+  // drawShareCanvasWithImageInfo(imagePath, imageInfo) {
+  //   // 先下载邀请码图片
+  //   if (!this.data.inviteQRCodeUrl) {
+  //     wx.showToast({
+  //       title: '邀请码未生成',
+  //       icon: 'none'
+  //     })
+  //     return
+  //   }
+
+  //   wx.downloadFile({
+  //     url: this.data.inviteQRCodeUrl,
+  //     success: (qrRes) => {
+  //       if (qrRes.statusCode === 200) {
+  //         this.drawShareCanvasWithQRCode(imagePath, imageInfo, qrRes.tempFilePath)
+  //       } else {
+  //         wx.showToast({
+  //           title: '二维码下载失败',
+  //           icon: 'none'
+  //         })
+  //       }
+  //     },
+  //     fail: (err) => {
+  //       console.error('下载二维码失败：', err)
+  //       wx.showToast({
+  //         title: '二维码下载失败',
+  //         icon: 'none'
+  //       })
+  //     }
+  //   })
+  // },
+
+  // 使用下载的二维码绘制分享画布
+  drawShareCanvasWithQRCode(imagePath, imageInfo, qrCodePath) {
     const ctx = wx.createCanvasContext('shareCanvas', this)
     
     // 设置画布尺寸为手机屏幕比例 (9:16，全屏效果)
@@ -1182,8 +1314,8 @@ Page({
     this.drawRoundRect(ctx, qrX - 10, qrY - 10, qrSize + 20, qrSize + 20, 15)
     ctx.fill()
     
-    // 绘制二维码
-    ctx.drawImage('/images/applet_qrcode_12cm.jpg', qrX, qrY, qrSize, qrSize)
+    // 绘制用户专属邀请码
+    ctx.drawImage(qrCodePath, qrX, qrY, qrSize, qrSize)
     
     // 二维码说明文字
     ctx.setFillStyle('#000000')
@@ -1393,6 +1525,10 @@ Page({
   onUnload() {
     if (this.data.autoSlideTimer) {
       clearInterval(this.data.autoSlideTimer)
+    }
+    // 清除定时器
+    if (this.userInfoTimer) {
+      clearInterval(this.userInfoTimer)
     }
   },
 
@@ -2574,4 +2710,71 @@ Page({
       this.startAIAnalysis()
     }, 500)
   },
+
+  // 处理邀请逻辑
+  handleInvitation: function() {
+    if (this.data.inviterCode) {
+      // 这里可以添加奖励逻辑
+      console.log('通过邀请码进入：', this.data.inviterCode)
+      // 可以调用服务器API记录邀请关系
+    }
+  },
+
+  // 生成并显示邀请二维码
+  generateQrCode: function() {
+    getInviteQrCode()
+      .then(qrCodeData => {
+        // 处理二维码数据，可以展示或保存
+        console.log('生成邀请二维码成功')
+      })
+      .catch(error => {
+        console.error('生成邀请二维码失败：', error)
+      })
+  },
+
+  // 生成分享二维码
+  generateShareQrCode() {
+    const app = getApp()
+    if (!app.globalData.userInviteCode) {
+      wx.showToast({
+        title: '邀请码获取失败',
+        icon: 'none'
+      })
+      return
+    }
+
+    getInviteQrCode()
+      .then(qrCodeData => {
+        // 处理二维码数据
+        console.log('生成邀请二维码成功')
+        // 这里可以显示或保存二维码
+      })
+      .catch(error => {
+        console.error('生成邀请二维码失败：', error)
+        wx.showToast({
+          title: '生成二维码失败',
+          icon: 'none'
+        })
+      })
+  },
+
+  // 处理用户点击登录
+  handleLogin() {
+    const app = getApp()
+    app.getUserProfile()
+      .then(() => {
+        // 更新页面显示
+        this.setData({
+          userInfo: app.globalData.userInfo,
+          points: app.globalData.points
+        })
+      })
+      .catch(err => {
+        console.error('登录失败：', err)
+        wx.showToast({
+          title: '登录失败，请重试',
+          icon: 'none'
+        })
+      })
+  }
 })

@@ -1,4 +1,22 @@
 <view class="container">
+  <!-- 用户信息区域 -->
+  <view class="user-info">
+    <block wx:if="{{userInfo}}">
+      <view class="avatar-container">
+        <image class="avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+      </view>
+      <view class="user-detail">
+        <text class="nickname">{{userInfo.nickName}}</text>
+        <view class="points">
+          <text class="points-label">积分：</text>
+          <text class="points-value">{{points}}</text>
+        </view>
+      </view>
+    </block>
+    <block wx:else>
+      <button class="login-btn" bindtap="handleLogin">点击登录</button>
+    </block>
+  </view>
   <!-- 欢迎界面 -->
   <view class="welcome-section" wx:if="{{step === 0}}">
     <view class="hero-content">
@@ -624,6 +642,24 @@
         </button>
       </view>
     </view>
+  </view>
+
+  <!-- 添加邀请信息部分 -->
+  <view class="invite-section" wx:if="{{userInfo}}">
+    <view class="invite-title">分享给好友</view>
+    <view class="invite-code">
+      您的邀请码：{{userInviteCode}}
+       <!-- 您的邀请码：{{inviteQRCodeUrl}} -->
+    </view>
+    <view class="qrcode-container" wx:if="{{inviteQRCodeUrl}}">
+      <image class="qrcode" src="{{inviteQRCodeUrl}}" mode="aspectFit"></image>
+    </view>
+    <button class="share-btn" open-type="share">分享给好友</button>
+  </view>
+
+  <!-- 邀请码相关内容 -->
+  <view class="inviter-info" wx:if="{{inviterCode}}">
+    您是通过邀请码 {{inviterCode}} 进入的
   </view>
 </view>
 
