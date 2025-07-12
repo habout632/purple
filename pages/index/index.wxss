@@ -87,7 +87,7 @@
 
 /* ===== 欢迎界面样式 ===== */
 .welcome-section {
-  padding: 40rpx 0;
+  /* padding: 40rpx 0; */
   text-align: center;
   width: 100%;
   box-sizing: border-box;
@@ -277,8 +277,8 @@
 
 /* ===== 上传区域样式 ===== */
 .upload-section {
-  margin: 10rpx auto;
-  width: calc(100% - 20rpx);
+  margin: 20rpx auto;
+  width: calc(100% - 40rpx);
   max-width: 700rpx;
   box-sizing: border-box;
 }
@@ -1359,7 +1359,7 @@
 .transformation-section {
   margin: 10rpx auto;
   text-align: center;
-  width: calc(100% - 20rpx);
+  width: calc(100% - 40rpx);
   max-width: 700rpx;
   box-sizing: border-box;
 }
@@ -1494,7 +1494,7 @@
 /* ===== 结果展示区域 ===== */
 .result-section {
   margin: 10rpx auto;
-  width: calc(100% - 20rpx);
+  width: calc(100% - 40rpx);
   max-width: 700rpx;
   box-sizing: border-box;
 }
@@ -2453,12 +2453,13 @@
 
 /* 邀请码部分样式 */
 .invite-section {
-  margin: 20px;
-  padding: 20px;
+  padding: 20px 0;
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
   text-align: center;
+  width: calc(100% - 40rpx);
+  margin: 0 auto;
 }
 
 .invite-title {
@@ -2509,72 +2510,344 @@
   border: none;
 }
 
-/* 用户信息样式 */
-.user-info {
+/* ===== 新的登录界面样式 ===== */
+.login-mask {
   position: fixed;
-  top: 20px;
-  left: 20px;
-  display: flex;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 10px;
-  border-radius: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  z-index: 100;
-}
-
-.avatar-container {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  overflow: hidden;
-  margin-right: 10px;
-}
-
-.avatar {
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
-}
-
-.user-detail {
-  display: flex;
-  flex-direction: column;
-}
-
-.nickname {
-  font-size: 14px;
-  color: #333;
-  font-weight: 500;
-}
-
-.points {
+  background: rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
-  margin-top: 2px;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(8rpx);
 }
 
-.points-label {
-  font-size: 12px;
-  color: #666;
+.login-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 40rpx;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 32rpx;
+  box-shadow: 
+    0 20rpx 60rpx rgba(0, 0, 0, 0.3),
+    0 8rpx 24rpx rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(20rpx);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  margin: 40rpx;
+  min-height: 400rpx;
+  max-width: 600rpx;
+  width: calc(100% - 80rpx);
+  box-sizing: border-box;
+  animation: loginFadeIn 0.5s ease-out;
 }
 
-.points-value {
-  font-size: 12px;
-  color: #667eea;
-  font-weight: 500;
+.login-welcome {
+  text-align: center;
+  margin-bottom: 50rpx;
+}
+
+.welcome-text {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 20rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.login-desc {
+  display: block;
+  font-size: 28rpx;
+  color: #6b7280;
+  line-height: 1.6;
+  font-weight: 400;
 }
 
 .login-btn {
-  background: #667eea;
-  color: #fff;
-  font-size: 14px;
-  padding: 8px 16px;
-  border-radius: 20px;
+  width: 100%;
+  max-width: 450rpx;
+  height: 96rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: 600;
+  border-radius: 48rpx;
   border: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 
+    0 12rpx 32rpx rgba(102, 126, 234, 0.4),
+    0 6rpx 16rpx rgba(0, 0, 0, 0.15);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  position: relative;
+  overflow: hidden;
 }
 
-.login-btn::after {
-  border: none;
+.login-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.6s ease;
+}
+
+.login-btn:active::before {
+  left: 100%;
+}
+
+.login-btn:active {
+  transform: translateY(3rpx) scale(0.98);
+  box-shadow: 
+    0 6rpx 16rpx rgba(102, 126, 234, 0.3),
+    0 3rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.login-btn.loading {
+  background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
+  box-shadow: 
+    0 6rpx 16rpx rgba(156, 163, 175, 0.4),
+    0 3rpx 8rpx rgba(0, 0, 0, 0.1);
+  pointer-events: none;
+}
+
+.login-btn:disabled {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.btn-icon {
+  font-size: 36rpx;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.loading-icon {
+  font-size: 36rpx;
+  animation: rotate 1s linear infinite;
+}
+
+.login-tip {
+  font-size: 24rpx;
+  color: #9ca3af;
+  text-align: center;
+  margin-top: 30rpx;
+  line-height: 1.5;
+}
+
+/* 登录动画效果 */
+@keyframes loginFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(40rpx) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .login-container {
+    margin: 20rpx;
+    padding: 50rpx 30rpx;
+    min-height: 350rpx;
+    max-width: 500rpx;
+    width: calc(100% - 40rpx);
+  }
+  
+  .welcome-text {
+    font-size: 36rpx;
+  }
+  
+  .login-desc {
+    font-size: 26rpx;
+  }
+  
+  .login-btn {
+    height: 88rpx;
+    font-size: 30rpx;
+  }
+}
+
+/* 用户信息横条样式 */
+.user-info-bar {
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20rpx 0;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(102, 126, 234, 0.3);
+  position: relative;
+  overflow: hidden;
+  width: calc(100% - 40rpx);
+  max-width: 700rpx;
+  margin: 0rpx auto;
+}
+
+.user-info-bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+.user-info-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.user-avatar-section {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.user-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  border: 3rpx solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.2);
+}
+
+.user-nickname {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+  max-width: 200rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-stats {
+  display: flex;
+  align-items: center;
+  gap: 40rpx;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 16rpx 20rpx;
+  border-radius: 20rpx;
+  backdrop-filter: blur(10rpx);
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+  min-width: 100rpx;
+  transition: all 0.3s ease;
+}
+
+.stat-item:active {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.stat-icon {
+  font-size: 28rpx;
+  filter: drop-shadow(0 2rpx 4rpx rgba(0, 0, 0, 0.3));
+}
+
+.stat-label {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 28rpx;
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+}
+
+@keyframes shimmer {
+  0%, 100% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(100%);
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .user-info-content {
+    padding: 0 30rpx;
+  }
+  
+  .user-avatar {
+    width: 70rpx;
+    height: 70rpx;
+  }
+  
+  .user-nickname {
+    font-size: 28rpx;
+    max-width: 150rpx;
+  }
+  
+  .user-stats {
+    gap: 30rpx;
+  }
+  
+  .stat-item {
+    padding: 12rpx 16rpx;
+    min-width: 80rpx;
+  }
+  
+  .stat-icon {
+    font-size: 24rpx;
+  }
+  
+  .stat-label {
+    font-size: 20rpx;
+  }
+  
+  .stat-value {
+    font-size: 24rpx;
+  }
 }
 

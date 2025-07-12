@@ -1,22 +1,42 @@
 <view class="container">
-  <!-- 用户信息区域 -->
-  <view class="user-info">
-    <block wx:if="{{userInfo}}">
-      <view class="avatar-container">
-        <image class="avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+  <!-- 登录遮罩层 -->
+  <view class="login-mask" wx:if="{{!userInfo}}">
+    <view class="login-container">
+      <view class="login-welcome">
+        <text class="welcome-text">欢迎使用紫色AI造型师</text>
+        <text class="login-desc">请授权登录以开始您的AI造型之旅</text>
       </view>
-      <view class="user-detail">
-        <text class="nickname">{{userInfo.nickName}}</text>
-        <view class="points">
-          <text class="points-label">积分：</text>
-          <text class="points-value">{{points}}</text>
+      <button class="login-btn {{isLoggingIn ? 'loading' : ''}}" bindtap="handleLogin" disabled="{{isLoggingIn}}">
+        <text wx:if="{{!isLoggingIn}}" class="btn-icon">🔐</text>
+        <text wx:if="{{isLoggingIn}}" class="loading-icon">⏳</text>
+        {{isLoggingIn ? '登录中...' : '微信授权登录'}}
+      </button>
+      <text class="login-tip">登录后可获得积分奖励和更多功能</text>
+    </view>
+  </view>
+
+  <!-- 用户信息横条 -->
+  <view class="user-info-bar" wx:if="{{userInfo}}">
+    <view class="user-info-content">
+      <view class="user-avatar-section">
+        <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+        <text class="user-nickname">{{userInfo.nickName}}</text>
+      </view>
+      <view class="user-stats">
+        <view class="stat-item">
+          <text class="stat-icon">💎</text>
+          <text class="stat-label">积分</text>
+          <text class="stat-value">{{points}}</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-icon">🎭</text>
+          <text class="stat-label">生成</text>
+          <text class="stat-value">{{generateCount}}</text>
         </view>
       </view>
-    </block>
-    <block wx:else>
-      <button class="login-btn" bindtap="handleLogin">点击登录</button>
-    </block>
+    </view>
   </view>
+
   <!-- 欢迎界面 -->
   <view class="welcome-section" wx:if="{{step === 0}}">
     <view class="hero-content">
@@ -302,7 +322,7 @@
           <text class="section-title">开始AI魔法变身</text>
         </view>
         <view class="generate-hint">
-          <text class="hint-text">你可以选择上面的任意选项来定制发型，或者直接开始生成让AI为你创造惊喜！</text>
+          <text class="hint-text">你可以选择上面的任意选项来定制发型，或者直接开始生成让AI为你创造惊喜！<text style="color: #8b5cf6; font-weight: 600;">（需要10积分）</text></text>
         </view>
         <button class="generate-btn primary-btn" bindtap="startGeneration">
           <text class="btn-icon">🎭</text>
@@ -433,7 +453,7 @@
                 </button>
                 <button class="primary-btn special-btn" bindtap="generateWithSelectedStyle">
                   <text class="btn-icon">✨</text>
-                  生成这款造型
+                  生成这款造型（10积分）
                 </button>
               </view>
             </view>
@@ -571,7 +591,7 @@
     <view class="action-buttons">
       <button class="regenerate-btn" bindtap="regenerateResult">
         <text class="btn-icon">🎲</text>
-        不满意重新生成
+        不满意重新生成（10积分）
       </button>
       <view class="other-buttons">
         <button class="secondary-btn result-action-btn" bindtap="reSelect">
@@ -604,9 +624,9 @@
   </view>
 
   <!-- 邀请码相关内容 -->
-  <view class="inviter-info" wx:if="{{inviterCode}}">
+  <!-- <view class="inviter-info" wx:if="{{inviterCode}}">
     您是通过邀请码 {{inviterCode}} 进入的
-  </view>
+  </view> -->
 </view>
 
 

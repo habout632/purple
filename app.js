@@ -5,12 +5,15 @@ App({
     inviteCode: null,
     userInfo: null,
     points: 0,
+    generateCount: 0,
     openId: null
   },
 
   onLaunch: function (options) {
     // 获取启动参数中的场景值
     console.log('启动场景：', options.scene)
+
+    console.log('获取到邀请码：', options.query.inviteCode)
     
     // 获取启动参数中的邀请码
     if (options.query && options.query.inviteCode) {
@@ -70,19 +73,16 @@ App({
         },
         success: (res) => {
           console.log(`接口登入后的响应: ${JSON.stringify(res.data.data)}`)
-
-          if (res.data.data && res.data.data.openId) {
-            this.globalData.openId = res.data.data.openId
+          const data = res.data.data;
+          if (data) {
+            this.globalData.openId = data.openId
+            this.globalData.userInviteCode = data.inviteCode
+            this.globalData.points = data.points
+            this.globalData.generateCount = data.generateCount 
           }
-          if (res.data.data && res.data.data.inviteCode) {
-            this.globalData.userInviteCode = res.data.data.inviteCode
-          }
-          if (res.data.data && res.data.data.points) {
-            this.globalData.points = res.data.data.points
-          }
-
+         
           // 检查是否需要获取邀请码图片
-          if (res.data.data && res.data.data.inviteQRCodeUrl === null) {
+          if (data && data.inviteQRCodeUrl === null) {
             // 调用生成邀请码接口
             wx.request({
               url: 'https://purplestyle.cn/api/invite/qrcode',
@@ -110,9 +110,7 @@ App({
             })
           } else {
             // 如果已有邀请码图片，直接保存并返回
-            if (res.data.data && res.data.data.inviteQRCodeUrl) {
-              this.globalData.inviteQRCodeUrl = res.data.data.inviteQRCodeUrl
-            }
+            this.globalData.inviteQRCodeUrl = res.data.data.inviteQRCodeUrl
             resolve(res.data.data)
           }
         },
@@ -171,12 +169,78 @@ App({
           if (res.data.code === 200) {
             // 更新全局积分数据
             this.globalData.points = res.data.data.remainingPoints
+            this.globalData.generateCount += 1;
             resolve(res.data.data)
           } else {
             reject(new Error(res.data.message || '消耗积分失败'))
           }
         },
         fail: (err) => {
+          reject(err)
+        }
+      })
+    })
+  },
+
+  // 获取用户信息接口 - 只需要传入X-WX-OpenID头部
+  getUserInfo() {
+    return new Promise((resolve, reject) => {
+      if (!this.globalData.openId) {
+        reject(new Error('openId不存在'))
+        return
+      }
+
+      wx.request({
+        url: 'https://purplestyle.cn/api/user/info',
+        method: 'GET',
+        header: {
+          'X-WX-OpenID': this.globalData.openId
+        },
+        success: (res) => {
+          console.log(`获取用户信息接口的响应: ${JSON.stringify(res.data.data)}`)
+          const data = res.data.data;
+          if (data) {
+            this.globalData.openId = data.openId
+            this.globalData.userInviteCode = data.inviteCode
+            this.globalData.points = data.points
+            this.globalData.generateCount = data.generateCount 
+          }
+         
+          // 检查是否需要获取邀请码图片
+          if (data && data.inviteQRCodeUrl === null) {
+            // 调用生成邀请码接口
+            wx.request({
+              url: 'https://purplestyle.cn/api/invite/qrcode',
+              method: 'POST',
+              header: {
+                'X-WX-OpenID': this.globalData.openId
+              },
+              success: (qrRes) => {
+                if (qrRes.data.code === 200 && qrRes.data.data) {
+                  // 保存邀请码图片URL
+                  this.globalData.inviteQRCodeUrl = qrRes.data.data.qrcodeUrl
+                  // 返回完整的数据
+                  resolve({
+                    ...res.data.data,
+                    inviteQRCodeUrl: qrRes.data.data.qrcodeUrl
+                  })
+                } else {
+                  resolve(res.data.data)
+                }
+              },
+              fail: (err) => {
+                console.error('获取邀请码图片失败：', err)
+                resolve(res.data.data)
+              }
+            })
+          } else {
+            // 如果已有邀请码图片，直接保存并返回
+            this.globalData.inviteQRCodeUrl = res.data.data.inviteQRCodeUrl
+            resolve(res.data.data)
+          }
+        },
+        fail: (err) => {
+          console.error('获取用户信息请求失败：', err)
           reject(err)
         }
       })
