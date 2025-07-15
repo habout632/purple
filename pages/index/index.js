@@ -73,7 +73,13 @@ Page({
     inviteQRCodeUrl:'', // 用户邀请二维码
     inviterCode: '',     // 邀请人的邀请码
     userInfo: null,
-    points: 0
+    points: 0,
+    generateCount: 0,
+    
+    // 登录相关
+    hasShownLoginModal: false, // 是否已经显示过登录弹窗
+    isLoggingIn: false, // 是否正在登录中
+    isInviteSharing: false // 是否是邀请分享
   },
 
   onLoad() {
@@ -96,6 +102,9 @@ Page({
     
     setTimeout(() => {
       wx.hideLoading()
+      
+      // 页面加载完成后，自动弹出微信授权登录弹窗
+      this.autoShowLoginModal()
     }, 1000)
 
     // 获取全局存储的邀请人码
@@ -113,6 +122,7 @@ Page({
         this.setData({
           userInfo: app.globalData.userInfo,
           points: app.globalData.points,
+          generateCount: app.globalData.generateCount,
           inviteCode: app.globalData.inviteCode,
           userInviteCode: app.globalData.userInviteCode,
           inviteQRCodeUrl: app.globalData.inviteQRCodeUrl,
@@ -362,6 +372,12 @@ Page({
         title: '正在处理中，请稍候',
         icon: 'none'
       })
+      return
+    }
+
+    // 检查用户积分是否足够（需要10积分）
+    if (this.data.points < 10) {
+      this.showInviteModal()
       return
     }
 
@@ -1012,6 +1028,12 @@ Page({
       return
     }
 
+    // 检查用户积分是否足够（需要10积分）
+    if (this.data.points < 10) {
+      this.showInviteModal()
+      return
+    }
+
     wx.showModal({
       title: '重新生成',
       content: '将使用相同的发型和颜色重新生成，确定继续吗？',
@@ -1559,18 +1581,37 @@ Page({
 
   // 分享给朋友
   onShareAppMessage() {
+    // 检查是否是邀请分享
+    if (this.data.isInviteSharing) {
+      return {
+        title: `🎭 超神奇的AI造型师！邀请码：${this.data.userInviteCode}，快来体验AI魔法变身吧！`,
+        path: `/pages/index/index?inviteCode=${this.data.userInviteCode}`,
+        imageUrl: this.data.inviteQRCodeUrl || '/images/share-invite.png'
+      }
+    }
+    
+    // 默认分享结果
     return {
-      title: '我用AI魔法造型师换了新发型，超好看的！',
-      path: '/pages/index/index',
-      imageUrl: this.data.resultImage || '/images/share-default.png'
+      title: `🎭 超神奇的AI造型师！邀请码：${this.data.userInviteCode}，快来体验AI魔法变身吧！`,
+      path: `/pages/index/index?inviteCode=${this.data.userInviteCode}`,
+      imageUrl: this.data.inviteQRCodeUrl || '/images/share-invite.png'
     }
   },
 
   // 分享到朋友圈
   onShareTimeline() {
+    // 检查是否是邀请分享
+    if (this.data.isInviteSharing) {
+      return {
+        title: `🎭 超神奇的AI造型师！邀请码：${this.data.userInviteCode}，快来体验AI魔法变身吧！`,
+        imageUrl: '/images/share-invite.png'
+      }
+    }
+    
+    // 默认分享结果
     return {
-      title: '我的AI新造型，你觉得怎么样？',
-      imageUrl: this.data.resultImage || '/images/share-default.png'
+      title: `🎭 超神奇的AI造型师！邀请码：${this.data.userInviteCode}，快来体验AI魔法变身吧！`,
+      imageUrl: '/images/share-invite.png'
     }
   },
 
@@ -1721,6 +1762,12 @@ Page({
     if (this.userInfoTimer) {
       clearInterval(this.userInfoTimer)
     }
+    // 清除邀请分享定时器
+    if (this.inviteSharingTimer) {
+      clearTimeout(this.inviteSharingTimer)
+    }
+    // 重置邀请分享状态
+    this.setInviteSharing(false)
   },
 
   // 切换模式（自由探索/自动）
@@ -2672,6 +2719,12 @@ Page({
       return
     }
 
+    // 检查用户积分是否足够（需要10积分）
+    if (this.data.points < 10) {
+      this.showInviteModal()
+      return
+    }
+
     const selectedStyle = this.data.recommendedStyles[this.data.currentStyleIndex]
     if (!selectedStyle || !selectedStyle.fluxPrompt) {
       wx.showToast({
@@ -2852,6 +2905,12 @@ Page({
       return
     }
 
+    // 检查用户积分是否足够（需要10积分）
+    if (this.data.points < 10) {
+      this.showInviteModal()
+      return
+    }
+
     // 设置处理状态
     this.setData({
       step: 1.5, // 进入变化动画阶段
@@ -2951,21 +3010,432 @@ Page({
 
   // 处理用户点击登录
   handleLogin() {
+    // 如果正在登录中，防止重复点击
+    if (this.data.isLoggingIn) {
+      return
+    }
+
+    this.setData({
+      isLoggingIn: true
+    })
+
     const app = getApp()
     app.getUserProfile()
       .then(() => {
         // 更新页面显示
         this.setData({
           userInfo: app.globalData.userInfo,
-          points: app.globalData.points
+          points: app.globalData.points,
+          generateCount: app.globalData.generateCount,
+          isLoggingIn: false
+        })
+        
+        // 登录成功提示
+        wx.showToast({
+          title: '登录成功',
+          icon: 'success',
+          duration: 1500
         })
       })
       .catch(err => {
         console.error('登录失败：', err)
+        this.setData({
+          isLoggingIn: false
+        })
+        
+        // 如果是用户取消授权，不显示错误提示
+        if (err.errMsg && err.errMsg.includes('cancel')) {
+          wx.showToast({
+            title: '您取消了授权',
+            icon: 'none',
+            duration: 1500
+          })
+        } else {
+          wx.showToast({
+            title: '登录失败，请重试',
+            icon: 'none',
+            duration: 2000
+          })
+        }
+      })
+  },
+
+  // 页面加载完成后，自动弹出微信授权登录弹窗
+  autoShowLoginModal() {
+    // 如果已经显示过登录弹窗或者用户已经登录，则不显示
+    if (this.data.hasShownLoginModal || this.data.userInfo) {
+      return
+    }
+
+    // 延迟一点时间，让页面完全加载后再显示登录弹窗
+    // setTimeout(() => {
+    //   this.setData({
+    //     hasShownLoginModal: true
+    //   })
+      
+    //   // 显示友好的提示
+    //   wx.showModal({
+    //     title: '欢迎使用紫色AI造型师',
+    //     content: '为了给您提供更好的个性化服务，我们需要获取您的微信头像和昵称信息。',
+    //     confirmText: '立即登录',
+    //     cancelText: '稍后再说',
+    //     success: (res) => {
+    //       if (res.confirm) {
+    //         this.handleLogin()
+    //       } else {
+    //         // 用户选择稍后再说，重置标记以便下次可以再次显示
+    //         this.setData({
+    //           hasShownLoginModal: false
+    //         })
+    //       }
+    //     }
+    //   })
+    // }, 1500)
+  },
+
+  // 手动刷新用户信息
+  refreshUserInfo() {
+    if (app.globalData.openId) {
+      app.getUserInfo().then((data) => {
+        this.setData({
+          userInfo: app.globalData.userInfo,
+          points: app.globalData.points,
+          generateCount: app.globalData.generateCount,
+          userInviteCode: app.globalData.userInviteCode,
+          inviteQRCodeUrl: app.globalData.inviteQRCodeUrl,
+        })
         wx.showToast({
-          title: '登录失败，请重试',
-          icon: 'none'
+          title: '用户信息已更新',
+          icon: 'success',
+          duration: 1500
+        })
+      }).catch((err) => {
+        console.error('刷新用户信息失败：', err)
+        wx.showToast({
+          title: '刷新失败，请重试',
+          icon: 'none',
+          duration: 2000
         })
       })
+    } else {
+      wx.showToast({
+        title: '请先登录',
+        icon: 'none',
+        duration: 2000
+      })
+    }
+  },
+
+  // 显示邀请分享弹窗
+  showInviteModal() {
+    wx.showModal({
+      title: '积分不足',
+      content: `您的积分不足10分，无法生成发型。邀请好友可获得积分奖励！\n\n当前积分：${this.data.points}分\n需要积分：10分`,
+      confirmText: '邀请好友',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          // 设置邀请分享状态
+          this.setInviteSharing(true)
+          
+          // 直接触发微信自带的分享弹窗
+          wx.showShareMenu({
+            withShareTicket: true,
+            menus: ['shareAppMessage', 'shareTimeline']
+          })
+          
+          // 给用户一个视觉提示
+          wx.showToast({
+            title: '请点击右上角【···】分享',
+            icon: 'none',
+            duration: 3000
+          })
+        }
+      }
+    })
+  },
+
+  // 显示邀请分享详细界面
+  showInviteShareModal() {
+    // 确保有邀请码
+    if (!this.data.userInviteCode) {
+      wx.showToast({
+        title: '邀请码生成中，请稍候',
+        icon: 'none',
+        duration: 2000
+      })
+      return
+    }
+
+    // 显示邀请分享的详细信息
+    wx.showModal({
+      title: '邀请好友获得积分',
+      content: `邀请1位好友注册可获得20积分奖励！\n\n您的邀请码：${this.data.userInviteCode}\n\n分享给好友，让他们使用您的邀请码注册即可获得积分。`,
+      confirmText: '分享给好友',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          // 设置邀请分享状态
+          this.setInviteSharing(true)
+          
+          // 直接触发微信自带的分享弹窗
+          wx.showShareMenu({
+            withShareTicket: true,
+            menus: ['shareAppMessage', 'shareTimeline']
+          })
+          
+          // 给用户一个视觉提示
+          wx.showToast({
+            title: '请点击右上角【···】分享',
+            icon: 'none',
+            duration: 3000
+          })
+        }
+      }
+    })
+  },
+
+  // 触发分享功能
+  triggerShare() {
+    // 显示分享操作菜单
+    wx.showActionSheet({
+      itemList: ['分享给微信好友', '生成分享图片'],
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          // 分享给微信好友
+          this.shareInviteToFriend()
+        } else if (res.tapIndex === 1) {
+          // 生成分享图片
+          this.generateInviteShareImage()
+        }
+      },
+      fail: () => {
+        // 用户取消了操作
+      }
+    })
+  },
+
+  // 分享邀请给微信好友
+  shareInviteToFriend() {
+    // 设置邀请分享状态
+    this.setInviteSharing(true)
+    
+    wx.showModal({
+      title: '分享邀请码',
+      content: `点击右上角的【···】按钮，选择【发送给朋友】即可分享您的邀请码给好友！\n\n您的邀请码：${this.data.userInviteCode}`,
+      showCancel: true,
+      cancelText: '取消',
+      confirmText: '知道了',
+      success: (res) => {
+        if (res.confirm) {
+          // 确保分享菜单开启，并设置分享内容
+          wx.showShareMenu({
+            withShareTicket: true,
+            menus: ['shareAppMessage', 'shareTimeline']
+          })
+          
+          // 给用户一个视觉提示，指向右上角
+          wx.showToast({
+            title: '请点击右上角【···】分享',
+            icon: 'none',
+            duration: 3000
+          })
+        } else {
+          // 用户取消时重置分享状态
+          this.setInviteSharing(false)
+        }
+      },
+      fail: () => {
+        // 失败时重置分享状态
+        this.setInviteSharing(false)
+      }
+    })
+  },
+
+  // 生成邀请分享图片
+  generateInviteShareImage() {
+    if (!this.data.inviteQRCodeUrl) {
+      wx.showToast({
+        title: '邀请码图片生成中，请稍候',
+        icon: 'none',
+        duration: 2000
+      })
+      return
+    }
+
+    wx.showLoading({
+      title: '正在生成分享图...',
+      mask: true
+    })
+
+    // 下载邀请码图片
+    wx.downloadFile({
+      url: this.data.inviteQRCodeUrl,
+      success: (res) => {
+        if (res.statusCode === 200) {
+          // 创建邀请分享画布
+          this.createInviteShareCanvas(res.tempFilePath)
+        } else {
+          wx.hideLoading()
+          wx.showToast({
+            title: '下载邀请码图片失败',
+            icon: 'none'
+          })
+        }
+      },
+      fail: () => {
+        wx.hideLoading()
+        wx.showToast({
+          title: '下载邀请码图片失败',
+          icon: 'none'
+        })
+      }
+    })
+  },
+
+  // 创建邀请分享画布
+  createInviteShareCanvas(qrCodePath) {
+    const ctx = wx.createCanvasContext('shareCanvas')
+    const canvasWidth = 750
+    const canvasHeight = 1334
+
+    // 设置背景
+    ctx.setFillStyle('#ffffff')
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight)
+
+    // 绘制渐变背景
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvasHeight)
+    gradient.addColorStop(0, '#667eea')
+    gradient.addColorStop(1, '#764ba2')
+    ctx.setFillStyle(gradient)
+    ctx.fillRect(0, 0, canvasWidth, 400)
+
+    // 绘制标题
+    ctx.setFillStyle('#ffffff')
+    ctx.setFontSize(48)
+    ctx.setTextAlign('center')
+    ctx.fillText('紫色AI造型师', canvasWidth / 2, 120)
+    
+    ctx.setFontSize(32)
+    ctx.fillText('邀请好友获得积分', canvasWidth / 2, 180)
+
+    // 绘制邀请码区域
+    ctx.setFillStyle('#ffffff')
+    ctx.fillRect(50, 250, canvasWidth - 100, 200)
+    
+    ctx.setFillStyle('#333333')
+    ctx.setFontSize(36)
+    ctx.setTextAlign('center')
+    ctx.fillText('您的邀请码', canvasWidth / 2, 320)
+    
+    ctx.setFillStyle('#667eea')
+    ctx.setFontSize(48)
+    ctx.setFontWeight('bold')
+    ctx.fillText(this.data.userInviteCode, canvasWidth / 2, 380)
+
+    // 绘制二维码
+    const qrSize = 300
+    const qrX = (canvasWidth - qrSize) / 2
+    const qrY = 500
+    
+    // 绘制二维码背景
+    ctx.setFillStyle('#f8f9fa')
+    ctx.fillRect(qrX - 20, qrY - 20, qrSize + 40, qrSize + 40)
+    
+    // 绘制二维码图片
+    ctx.drawImage(qrCodePath, qrX, qrY, qrSize, qrSize)
+
+    // 绘制说明文字
+    ctx.setFillStyle('#666666')
+    ctx.setFontSize(28)
+    ctx.setTextAlign('center')
+    ctx.fillText('扫描二维码或使用邀请码注册', canvasWidth / 2, qrY + qrSize + 60)
+    
+    ctx.setFontSize(24)
+    ctx.fillText('邀请1位好友可获得5积分奖励', canvasWidth / 2, qrY + qrSize + 100)
+
+    // 绘制底部装饰
+    ctx.setFillStyle('#e8eaf6')
+    ctx.fillRect(0, canvasHeight - 100, canvasWidth, 100)
+
+    ctx.setFillStyle('#999999')
+    ctx.setFontSize(20)
+    ctx.fillText('紫色AI造型师 - 让AI帮你找到最适合的发型', canvasWidth / 2, canvasHeight - 50)
+
+    // 绘制画布
+    ctx.draw(false, () => {
+      wx.hideLoading()
+      
+      // 保存图片到相册
+      wx.canvasToTempFilePath({
+        canvasId: 'shareCanvas',
+        success: (res) => {
+          this.saveInviteImageToAlbum(res.tempFilePath)
+        },
+        fail: (err) => {
+          console.error('生成邀请分享图片失败：', err)
+          wx.showToast({
+            title: '生成分享图片失败',
+            icon: 'none'
+          })
+        }
+      })
+    })
+  },
+
+  // 保存邀请图片到相册
+  saveInviteImageToAlbum(filePath) {
+    wx.saveImageToPhotosAlbum({
+      filePath: filePath,
+      success: () => {
+        wx.showModal({
+          title: '保存成功',
+          content: '邀请分享图片已保存到相册，您可以分享给好友了！',
+          showCancel: false,
+          confirmText: '知道了'
+        })
+      },
+      fail: (err) => {
+        console.error('保存邀请图片失败：', err)
+        if (err.errMsg.includes('auth deny')) {
+          wx.showModal({
+            title: '保存失败',
+            content: '需要您授权保存图片到相册，请在设置中开启相册权限。',
+            showCancel: false,
+            confirmText: '知道了'
+          })
+        } else {
+          wx.showToast({
+            title: '保存失败，请重试',
+            icon: 'none'
+          })
+        }
+      }
+    })
+  },
+
+  // 设置邀请分享状态
+  setInviteSharing(isInviteSharing) {
+    this.setData({
+      isInviteSharing: isInviteSharing
+    })
+    
+    // 如果是邀请分享，设置定时器在30秒后自动重置状态
+    if (isInviteSharing) {
+      if (this.inviteSharingTimer) {
+        clearTimeout(this.inviteSharingTimer)
+      }
+      this.inviteSharingTimer = setTimeout(() => {
+        this.setData({
+          isInviteSharing: false
+        })
+      }, 30000) // 30秒后自动重置
+    } else {
+      // 如果取消邀请分享，清除定时器
+      if (this.inviteSharingTimer) {
+        clearTimeout(this.inviteSharingTimer)
+        this.inviteSharingTimer = null
+      }
+    }
   }
 })
