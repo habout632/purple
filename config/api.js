@@ -45,6 +45,13 @@ const API_CONFIG = {
     API_KEY: 'b4d4aa9a-ed29-4f11-9a80-914404042765:d203f41e336e8ae8d5556c0bf02d7d41', // fal.ai API Key
     TIMEOUT: 60000, // 60秒超时
     
+    // LORA 模型通用配置
+    LORA_CONFIG: {
+      BASE_URL: 'https://fal.run/fal-ai/flux-kontext-lora',
+      DEFAULT_SCALE: 1.0, // 默认缩放比例
+      SUPPORTED_FORMATS: ['safetensors', 'json'] // 支持的文件格式
+    },
+    
     // 默认参数 - 根据最新 fal.ai Flux Kontext API 文档更新
     // 文档地址: https://fal.ai/models/fal-ai/flux-pro/kontext/api
     DEFAULT_PARAMS: {
@@ -1229,10 +1236,33 @@ const API_CONFIG = {
     },
     {
       id: 12,
-      name: '背头发型',
-      description: 'Slicked Back - 经典商务背头造型',
-      promptTemplate: 'keep character consistent; only change the haircut:Slicked-back, side part, {COLOR}, pomade styled, classic formal hairstyle',
-      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/slicked_back_hairstyle.jpg'
+      name: '栗子头',
+      description: 'Rounded Dome Shape - 栗子头造型',
+      promptTemplate: 'keep character consistent; only change the haircut: chestnut cut',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/栗子头.png',
+      useLora: true, // 标记此发型使用 LORA 模型
+      specialModel: 'flux-kontext-lora',
+      // 栗子头专用的 LORA 配置
+      loraConfig: {
+        modelName: 'chestnut-hairstyle-lora',
+        version: '1.0',
+        scale: 1.0, // LORA 缩放比例
+        description: '栗子头发型专用的 LORA 模型配置',
+        files: {
+          diffusers_lora_file: {
+            url: "https://v3.fal.media/files/kangaroo/klW6z-3kuQ7Qs2rIwI_vr_adapter_model.safetensors",
+            content_type: "application/octet-stream",
+            file_name: "adapter_model.safetensors",
+            file_size: 306596088
+          },
+          config_file: {
+            url: "https://v3.fal.media/files/lion/ve3PcHJD1SpKouaWkVmZ8_config_1312e646-5947-4330-87d1-900aebb87628.json",
+            content_type: "application/octet-stream",
+            file_name: "config_1312e646-5947-4330-87d1-900aebb87628.json",
+            file_size: 246
+          }
+        }
+      }
     },
     // 宝宝发型系列
     {
@@ -1300,10 +1330,10 @@ const API_CONFIG = {
     },
     {
       id: 22,
-      name: '栗子头',
-      description: 'Rounded Dome Shape - 栗子头造型',
-      promptTemplate: 'keep character consistent; only change the haircut: rounded dome shape, uniform length, clean neat cut, chestnut-like silhouette, no bangs, voluminous top, {COLOR}',
-      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/boy_hairstyle/栗子头.jpg'
+      name: '背头发型',
+      description: 'Slicked Back - 经典商务背头造型',
+      promptTemplate: 'keep character consistent; only change the haircut:Slicked-back, side part, {COLOR}, pomade styled, classic formal hairstyle',
+      image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/slicked_back_hairstyle.jpg'
     },
     {
       id: 23,
@@ -2413,6 +2443,111 @@ keep character consistent; only change the haircut: long flowing straight hair w
     
     // 开始模拟流式输出
     setTimeout(sendChunk, 100)
+  },
+
+  // 检查发型是否需要使用 LORA 模型
+  isLoraHairStyle(hairStyle) {
+    return hairStyle && hairStyle.useLora === true
+  },
+
+  // 获取发型生成 API 配置
+  getHairStyleAPIConfig(hairStyle) {
+    if (this.isLoraHairStyle(hairStyle)) {
+      // 检查发型是否有专门的 LORA 配置
+      const loraConfig = hairStyle.loraConfig
+      if (!loraConfig) {
+        this.debugError('❌ 发型标记使用LORA但未配置loraConfig:', hairStyle.name)
+        throw new Error(`发型 ${hairStyle.name} 缺少 loraConfig 配置`)
+      }
+      
+      return {
+        baseUrl: this.FAL_AI.LORA_CONFIG.BASE_URL,
+        useLora: true,
+        loraFiles: loraConfig.files,
+        loraScale: loraConfig.scale || this.FAL_AI.LORA_CONFIG.DEFAULT_SCALE,
+        modelType: 'flux-kontext-lora',
+        modelName: loraConfig.modelName,
+        version: loraConfig.version,
+        description: loraConfig.description
+      }
+    } else {
+      return {
+        baseUrl: this.FAL_AI.BASE_URL,
+        useLora: false,
+        modelType: 'flux-kontext-pro'
+      }
+    }
+  },
+
+  // 生成发型变换的 API 请求数据
+  generateHairStyleRequest(imageBase64, prompt, hairStyle) {
+    const apiConfig = this.getHairStyleAPIConfig(hairStyle)
+    
+    let requestData = {
+      ...this.FAL_AI.DEFAULT_PARAMS,
+      prompt: prompt,
+      image_url: imageBase64
+    }
+
+    // 详细的发型和模型选择日志
+    this.debugLog('=== 发型变换请求生成 ===')
+    this.debugLog('选择的发型:', hairStyle?.name || '未指定发型')
+    this.debugLog('发型ID:', hairStyle?.id || 'N/A')
+    this.debugLog('是否使用LORA:', apiConfig.useLora)
+    this.debugLog('模型类型:', apiConfig.modelType)
+
+    // 如果使用 LORA 模型，添加 LORA 配置和详细日志
+    if (apiConfig.useLora) {
+      // 根据 flux kontext lora API 文档，构建正确的 loras 参数
+      const loraUrl = apiConfig.loraFiles.diffusers_lora_file.url
+      const loraScale = apiConfig.loraScale || this.FAL_AI.LORA_CONFIG.DEFAULT_SCALE
+      
+      requestData.loras = [
+        {
+          path: loraUrl,
+          scale: loraScale
+        }
+      ]
+      
+      this.debugLog('🚀 === 使用 FLUX KONTEXT DEV + LORA 模型 ===')
+      this.debugLog('  发型名称:', hairStyle?.name || '未知发型')
+      this.debugLog('  LORA 模型:', apiConfig.modelName || '未知模型')
+      this.debugLog('  LORA 版本:', apiConfig.version || '未知版本')
+      this.debugLog('  LORA 描述:', apiConfig.description || '无描述')
+      this.debugLog('  LORA API 端点:', apiConfig.baseUrl)
+      this.debugLog('  LORA 参数格式 (API 标准):')
+      this.debugLog('    - loras 数组长度:', requestData.loras.length)
+      this.debugLog('    - LoRA 权重文件路径:', loraUrl.substring(0, 80) + '...')
+      this.debugLog('    - LoRA 缩放比例:', loraScale)
+      this.debugLog('  LORA 文件详细信息:')
+      this.debugLog('    - 适配器模型文件:', apiConfig.loraFiles.diffusers_lora_file.file_name)
+      this.debugLog('    - 适配器文件大小:', (apiConfig.loraFiles.diffusers_lora_file.file_size / 1024 / 1024).toFixed(2) + ' MB')
+      this.debugLog('    - 配置文件:', apiConfig.loraFiles.config_file.file_name)
+      this.debugLog('    - 配置文件大小:', apiConfig.loraFiles.config_file.file_size + ' bytes')
+      this.debugLog('  优化提示词:', prompt.includes('chestnut cut') ? '已优化为LORA专用提示词' : '使用标准提示词')
+      this.debugLog('  完整 loras 参数:', JSON.stringify(requestData.loras, null, 2))
+      this.debugLog('================================================')
+    } else {
+      this.debugLog('⚙️ === 使用标准 FLUX KONTEXT PRO 模型 ===')
+      this.debugLog('发型名称:', hairStyle?.name || '标准发型')
+      this.debugLog('标准 API 端点:', apiConfig.baseUrl)
+      this.debugLog('标准模型类型:', apiConfig.modelType)
+      this.debugLog('============================================')
+    }
+
+    // 通用请求参数日志
+    this.debugLog('📋 请求参数概览:')
+    this.debugLog('  - 提示词长度:', prompt.length)
+    this.debugLog('  - 图片Base64长度:', imageBase64.length)
+    this.debugLog('  - 指导强度:', requestData.guidance_scale)
+    this.debugLog('  - 安全容忍度:', requestData.safety_tolerance)
+    this.debugLog('  - 输出格式:', requestData.output_format)
+    this.debugLog('  - 同步模式:', requestData.sync_mode)
+
+    return {
+      apiConfig,
+      requestData
+    }
   }
 }
 

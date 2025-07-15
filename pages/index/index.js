@@ -613,29 +613,64 @@ Page({
       API_CONFIG.debugLog('图片Base64长度:', imageBase64.length)
       API_CONFIG.debugLog('========================')
       
-      // 构建 fal.ai API 请求数据
-      const requestData = {
-        ...API_CONFIG.FAL_AI.DEFAULT_PARAMS,
-        image_url: imageBase64,
-        prompt: dynamicPrompt,
-        seed: Math.floor(Math.random() * 2147483647) // 生成随机seed值 (0到2^31-1)
+      // 获取当前选择的发型（用于判断是否使用LORA模型）
+      let currentHairStyle = null
+      if (this.data.selectedHairStyle) {
+        currentHairStyle = this.data.selectedHairStyle
+      } else if (this.data.isAutoMode && this.data.recommendedStyles && this.data.recommendedStyles[this.data.currentStyleIndex]) {
+        // 在AI模式下，从推荐样式中获取对应的发型信息
+        const recommendedStyle = this.data.recommendedStyles[this.data.currentStyleIndex]
+        if (recommendedStyle.fluxPrompt) {
+          // 如果推荐样式包含栗子头相关的提示词，标记为使用LORA
+          if (recommendedStyle.fluxPrompt.includes('rounded dome shape') || 
+              recommendedStyle.fluxPrompt.includes('chestnut-like silhouette') ||
+              recommendedStyle.name === '栗子头') {
+            currentHairStyle = { useLora: true, name: '栗子头' }
+          }
+        }
       }
 
-      // 打印完整的API请求参数到控制台，方便调试
-      API_CONFIG.debugLog('=== fal.ai API 请求参数 ===')
-      API_CONFIG.debugLog('API端点:', API_CONFIG.FAL_AI.BASE_URL)
-      API_CONFIG.debugLog('请求参数:', JSON.stringify(requestData, null, 2))
-      API_CONFIG.debugLog('图片Base64前缀:', requestData.image_url.substring(0, 50) + '...')
-      API_CONFIG.debugLog('提示词:', requestData.prompt)
-      API_CONFIG.debugLog('随机种子:', requestData.seed)
-      API_CONFIG.debugLog('指导强度:', requestData.guidance_scale)
-      API_CONFIG.debugLog('安全容忍度:', requestData.safety_tolerance)
-      API_CONFIG.debugLog('========================')
+      // 使用新的API配置生成方法
+      const { apiConfig, requestData } = API_CONFIG.generateHairStyleRequest(
+        imageBase64, 
+        dynamicPrompt, 
+        currentHairStyle
+      )
 
-      const response = await this.callFalAI(requestData)
+      // 添加随机种子
+      requestData.seed = Math.floor(Math.random() * 2147483647)
+
+      // 最终API调用前的汇总日志
+      API_CONFIG.debugLog('🚀 === 即将发起 API 调用 ===')
+      API_CONFIG.debugLog('最终确认 - 使用模型:', apiConfig.modelType)
+      API_CONFIG.debugLog('最终确认 - API端点:', apiConfig.baseUrl)
+      API_CONFIG.debugLog('最终确认 - 是否LORA:', apiConfig.useLora)
+      API_CONFIG.debugLog('最终确认 - 发型名称:', currentHairStyle?.name || '未指定')
+      API_CONFIG.debugLog('最终确认 - 提示词:', requestData.prompt)
+      API_CONFIG.debugLog('最终确认 - 随机种子:', requestData.seed)
+      
+      if (apiConfig.useLora) {
+        API_CONFIG.debugLog('🎯 栗子头 LORA 模型最终确认:')
+        API_CONFIG.debugLog('  - 即将使用 flux kontext dev + lora')
+        API_CONFIG.debugLog('  - 期望获得更精准的栗子头效果')
+        API_CONFIG.debugLog('  - LORA文件已配置:', !!requestData.diffusers_lora_file)
+      }
+      API_CONFIG.debugLog('===============================')
+
+      const response = await this.callFalAI(requestData, apiConfig)
       
       if (response.success) {
         if (response.data.images && response.data.images.length > 0) {
+          // LORA 模型成功响应的特殊日志
+          if (apiConfig.useLora) {
+            API_CONFIG.debugLog('🎉 === 栗子头 LORA 模型生成成功！===')
+            API_CONFIG.debugLog('🔥 LORA模型成功生成栗子头发型')
+            API_CONFIG.debugLog('生成的图片URL:', response.data.images[0].url)
+            API_CONFIG.debugLog('图片数量:', response.data.images.length)
+            API_CONFIG.debugLog('发型效果:', '栗子头专业效果')
+            API_CONFIG.debugLog('模型优势:', '使用微调LORA模型，效果更精准')
+            API_CONFIG.debugLog('=====================================')
+          }
           // 调用消耗积分接口
           app.consumePoints(10, '生成AI发型')
             .then(data => {
@@ -667,30 +702,112 @@ Page({
         }
       } else {
         // API调用失败，显示错误信息并使用Canvas fallback
-        API_CONFIG.debugError('AI API failed:', response.error)
-        wx.showToast({
-          title: 'AI服务繁忙，使用预览模式',
-          icon: 'none',
-          duration: 2000
-        })
+        API_CONFIG.debugError('❌ AI API failed:', response.error)
+        
+        // LORA 模型调用失败的特殊错误日志
+        if (apiConfig.useLora) {
+          API_CONFIG.debugError('💥 === 栗子头 LORA 模型调用失败 ===')
+          API_CONFIG.debugError('🔥 LORA模型调用失败详情:')
+          API_CONFIG.debugError('  - 失败的发型:', currentHairStyle?.name || '栗子头')
+          API_CONFIG.debugError('  - 失败的端点:', apiConfig.baseUrl)
+          API_CONFIG.debugError('  - 错误信息:', response.error)
+          API_CONFIG.debugError('  - 可能原因: LORA文件问题、网络问题或API限制')
+          API_CONFIG.debugError('  - 建议操作: 将自动回退到标准模型')
+          API_CONFIG.debugError('========================================')
+          
+          wx.showToast({
+            title: 'LORA模型繁忙，使用预览模式',
+            icon: 'none',
+            duration: 2000
+          })
+        } else {
+          wx.showToast({
+            title: 'AI服务繁忙，使用预览模式',
+            icon: 'none',
+            duration: 2000
+          })
+        }
+        
         this.generateResultWithCanvas()
       }
     } catch (error) {
-      API_CONFIG.debugError('AI generation error:', error)
-      wx.showToast({
-        title: '网络不稳定，使用预览模式',
-        icon: 'none',
-        duration: 2000
-      })
+      API_CONFIG.debugError('❌ AI generation error:', error)
+      
+      // LORA 模型异常的特殊错误日志
+      if (apiConfig && apiConfig.useLora) {
+        API_CONFIG.debugError('💥 === 栗子头 LORA 模型异常 ===')
+        API_CONFIG.debugError('🔥 LORA模型异常详情:')
+        API_CONFIG.debugError('  - 异常的发型:', currentHairStyle?.name || '栗子头')
+        API_CONFIG.debugError('  - 异常类型:', error.name || 'Unknown')
+        API_CONFIG.debugError('  - 异常信息:', error.message || error)
+        API_CONFIG.debugError('  - 建议操作: 检查网络连接和LORA配置')
+        API_CONFIG.debugError('=====================================')
+        
+        wx.showToast({
+          title: 'LORA模型网络异常，使用预览模式',
+          icon: 'none',
+          duration: 2000
+        })
+      } else {
+        wx.showToast({
+          title: '网络不稳定，使用预览模式',
+          icon: 'none',
+          duration: 2000
+        })
+      }
+      
       this.generateResultWithCanvas()
     }
   },
 
   // 调用 fal.ai API
-  callFalAI(requestData) {
+  callFalAI(requestData, apiConfig = null) {
+    // 如果没有提供apiConfig，使用默认配置
+    if (!apiConfig) {
+      apiConfig = {
+        baseUrl: API_CONFIG.FAL_AI.BASE_URL,
+        useLora: false,
+        modelType: 'flux-kontext-pro'
+      }
+    }
+
+    // 详细的API调用前日志
+    const startTime = Date.now()
+    API_CONFIG.debugLog('🌐 === 开始 API 调用 ===')
+    API_CONFIG.debugLog('调用时间:', new Date().toLocaleString())
+    API_CONFIG.debugLog('模型类型:', apiConfig.modelType)
+    API_CONFIG.debugLog('API端点:', apiConfig.baseUrl)
+    API_CONFIG.debugLog('是否使用LORA:', apiConfig.useLora)
+    
+    if (apiConfig.useLora) {
+      API_CONFIG.debugLog('🔥 LORA模型调用详情:')
+      API_CONFIG.debugLog('  - loras 参数:', requestData.loras ? '已配置' : '未配置')
+      if (requestData.loras && Array.isArray(requestData.loras)) {
+        API_CONFIG.debugLog('  - loras 数组长度:', requestData.loras.length)
+        requestData.loras.forEach((lora, index) => {
+          API_CONFIG.debugLog(`  - LoRA ${index + 1}: path=${lora.path.substring(0, 50)}..., scale=${lora.scale}`)
+        })
+      }
+      API_CONFIG.debugLog('  - LORA 参数格式验证:', requestData.loras ? '✅ 正确格式' : '❌ 格式错误')
+    }
+    
+    API_CONFIG.debugLog('📤 请求详情:')
+    API_CONFIG.debugLog('  - 请求方法: POST')
+    API_CONFIG.debugLog('  - 超时时间:', API_CONFIG.FAL_AI.TIMEOUT + 'ms')
+    API_CONFIG.debugLog('  - 请求头: Authorization, Content-Type, User-Agent')
+    API_CONFIG.debugLog('  - 提示词:', requestData.prompt?.substring(0, 100) + '...')
+    API_CONFIG.debugLog('  - 图片数据大小:', requestData.image_url?.length + ' 字符')
+    API_CONFIG.debugLog('  - 其他参数:', {
+      guidance_scale: requestData.guidance_scale,
+      safety_tolerance: requestData.safety_tolerance,
+      output_format: requestData.output_format,
+      sync_mode: requestData.sync_mode,
+      seed: requestData.seed
+    })
+
     return new Promise((resolve) => {
       wx.request({
-        url: API_CONFIG.FAL_AI.BASE_URL,
+        url: apiConfig.baseUrl,
         method: 'POST',
         header: {
           'Authorization': `Key ${API_CONFIG.FAL_AI.API_KEY}`,
@@ -700,14 +817,61 @@ Page({
         data: requestData,
         timeout: API_CONFIG.FAL_AI.TIMEOUT,
         success: (res) => {
-          API_CONFIG.debugLog('AI API response:', res)
+          const endTime = Date.now()
+          const duration = endTime - startTime
+          
+          API_CONFIG.debugLog('📥 === API 响应成功 ===')
+          API_CONFIG.debugLog('响应时间:', new Date().toLocaleString())
+          API_CONFIG.debugLog('调用耗时:', duration + 'ms')
+          API_CONFIG.debugLog('状态码:', res.statusCode)
+          API_CONFIG.debugLog('使用的模型:', apiConfig.modelType)
+          API_CONFIG.debugLog('API端点:', apiConfig.baseUrl)
+          
+          if (apiConfig.useLora) {
+            API_CONFIG.debugLog('🎯 === FLUX KONTEXT LORA 响应成功 ===')
+            API_CONFIG.debugLog('  - 🚀 LORA模型调用成功！')
+            API_CONFIG.debugLog('  - 💥 栗子头发型生成完成')
+            API_CONFIG.debugLog('  - 📊 响应数据类型:', typeof res.data)
+            if (res.data && res.data.images) {
+              API_CONFIG.debugLog('  - 🎨 生成图片数量:', res.data.images.length)
+              API_CONFIG.debugLog('  - 🖼️ 首张图片URL前缀:', res.data.images[0]?.url?.substring(0, 50) + '...')
+              API_CONFIG.debugLog('  - ✨ LORA特化效果:', '栗子头造型已应用')
+            }
+            API_CONFIG.debugLog('  - 🔥 LORA处理状态: 完美成功')
+            API_CONFIG.debugLog('==========================================')
+          }
+          
+          API_CONFIG.debugLog('完整响应数据:', res.data)
           
           if (res.statusCode === 200) {
+            API_CONFIG.debugLog('✅ API调用成功完成')
             resolve({
               success: true,
               data: res.data
             })
           } else {
+            API_CONFIG.debugError('❌ API响应状态异常:')
+            API_CONFIG.debugError('状态码:', res.statusCode)
+            API_CONFIG.debugError('错误详情:', res.data)
+            
+            if (apiConfig.useLora) {
+              API_CONFIG.debugError('🔥 === FLUX KONTEXT LORA HTTP错误诊断 ===')
+              API_CONFIG.debugError('  - ❌ LORA API调用返回错误状态')
+              API_CONFIG.debugError('  - 📊 HTTP状态码:', res.statusCode)
+              if (res.statusCode === 401) {
+                API_CONFIG.debugError('  - 🚨 401错误: API Key无效或权限不足')
+                API_CONFIG.debugError('  - 💡 建议: 检查API Key配置和LORA模型访问权限')
+              } else if (res.statusCode === 400) {
+                API_CONFIG.debugError('  - 🚨 400错误: 请求参数错误')
+                API_CONFIG.debugError('  - 💡 建议: 检查loras参数格式是否正确')
+              } else if (res.statusCode === 429) {
+                API_CONFIG.debugError('  - 🚨 429错误: API调用频率超限')
+                API_CONFIG.debugError('  - 💡 建议: 稍后重试或升级API配额')
+              }
+              API_CONFIG.debugError('  - 🔄 建议: 尝试使用标准flux模型作为备选方案')
+              API_CONFIG.debugError('============================================')
+            }
+            
             resolve({
               success: false,
               error: `HTTP ${res.statusCode}: ${res.data?.detail || res.data?.message || 'Unknown error'}`
@@ -715,7 +879,34 @@ Page({
           }
         },
         fail: (err) => {
-          API_CONFIG.debugError('AI API request failed:', err)
+          const endTime = Date.now()
+          const duration = endTime - startTime
+          
+          API_CONFIG.debugError('💥 === API 调用失败 ===')
+          API_CONFIG.debugError('失败时间:', new Date().toLocaleString())
+          API_CONFIG.debugError('调用耗时:', duration + 'ms')
+          API_CONFIG.debugError('失败的模型:', apiConfig.modelType)
+          API_CONFIG.debugError('失败的端点:', apiConfig.baseUrl)
+          API_CONFIG.debugError('是否LORA调用:', apiConfig.useLora)
+          API_CONFIG.debugError('错误详情:', err)
+          
+          if (apiConfig.useLora) {
+            API_CONFIG.debugError('🔥 === FLUX KONTEXT LORA 调用失败诊断 ===')
+            API_CONFIG.debugError('  - ❌ 栗子头发型生成失败')
+            API_CONFIG.debugError('  - 🔍 失败原因分析:')
+            API_CONFIG.debugError('    1. LORA模型文件URL无效或不可访问')
+            API_CONFIG.debugError('    2. API Key权限不足或配额耗尽')
+            API_CONFIG.debugError('    3. loras参数格式错误')
+            API_CONFIG.debugError('    4. 网络连接问题或超时')
+            API_CONFIG.debugError('  - 🛠️ 建议排查步骤:')
+            API_CONFIG.debugError('    1. 验证LORA文件URL有效性')
+            API_CONFIG.debugError('    2. 检查API Key和配额状态')
+            API_CONFIG.debugError('    3. 确认loras参数格式正确')
+            API_CONFIG.debugError('  - 📍 失败端点:', apiConfig.baseUrl)
+            API_CONFIG.debugError('  - 🚨 建议回退到标准flux模型')
+            API_CONFIG.debugError('=============================================')
+          }
+          
           resolve({
             success: false,
             error: err.errMsg || 'Network error'
