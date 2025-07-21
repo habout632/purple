@@ -5,55 +5,7 @@ const { getInviteQrCode } = require('../../utils/invite.js')
 
 Page({
   data: {
-    step: 0, // 当前步骤：0-欢迎页面，1-选择发型，1.5-变化动画，2-展示结果
-    userAvatar: '', // 用户上传的头像
-    
-    // 模式相关
-    isAutoMode: false, // 是否启用自动模式
-    
-    // 界面控制
-    showPresetGroup: true, // 是否显示预设发型组（默认展开）
-    showCustomGroup: false, // 是否显示自定义发型组
-    
-    selectedGender: null, // 选中的性别
-    selectedHairLength: null, // 选中的发型长度
-    selectedBangsType: null, // 选中的刘海类型
-    selectedStyleType: null, // 选中的发型样式
-    selectedHairColor: null, // 选中的发型颜色
-    selectedDyeingType: null, // 选中的染发类型
-    selectedHairStyle: null, // 选中的发型
-    genderOptions: API_CONFIG.GENDER_OPTIONS, // 性别选项
-    hairLengths: API_CONFIG.HAIR_LENGTHS, // 发型长度选项
-    bangsTypes: API_CONFIG.BANGS_TYPES, // 刘海类型选项
-    styleTypes: API_CONFIG.HAIR_STYLES_TYPES, // 发型样式选项
-    hairColors: API_CONFIG.HAIR_COLORS, // 从配置文件获取颜色列表
-    dyeingTypes: API_CONFIG.DYEING_TYPES, // 染发类型选项
-    hairStyles: [], // 发型列表，根据性别动态加载
-    trendyHairStyles: [], // 潮流时尚发型列表
-    babyHairStyles: [], // 宝宝发型列表
-    specialHairStyles: [], // 特殊发型列表
-    resultImage: '', // 更换发型后的结果图
-    isProcessing: false, // 是否正在处理
-    progressWidth: 0, // 进度条宽度
-    progressText: '准备中...', // 进度文本
-    elapsedTime: '0.0', // 已用时间
-    aiStartTime: null, // 用于记录AI处理开始时间
-    transformStartTime: null, // 用于记录整个过程的开始时间
-    aiProcessing: false, // AI是否正在处理
-    aiCompleted: false, // AI是否已完成
-    
-    // AI分析相关
-    aiAnalysisStep: 0, // AI分析步骤：0-未开始，1-正在分析，2-分析完成
-    aiAnalysisContent: '', // AI分析的流式输出内容
-    finalFluxPrompt: '', // 最终生成的 FLUX 提示词
-    aiRecommendation: null, // AI推荐结果（用户友好的显示）
-    showDetailedAnalysis: false, // 是否显示详细分析报告
-    formattedAnalysisContent: '', // 格式化的分析内容
-    
-    // 五款推荐造型
-    recommendedStyles: [], // 解析出的五款推荐造型
-    currentStyleIndex: 0, // 当前选中的造型索引
-    specialRecommendationIndex: 0, // 特别推荐的造型索引
+    step: 0, // 当前步骤：0-欢迎页面（首页选择界面）
     
     // 单图滑动切换相关数据
     sliderPosition: 0, // 滑块位置 (0-100)，0为before，100为after
@@ -62,12 +14,6 @@ Page({
     currentDemoImage: '/images/before.jpg', // 当前显示的图片
     currentImageType: 'before', // 当前图片类型：before/after
     currentImageLabel: '变身前', // 当前图片标签
-    
-    // 滚动相关
-    scrollTop: 0, // AI分析内容滚动位置
-    
-    // LLM输出控制
-    llmOutputStarted: false, // 标记LLM是否已开始输出
     
     userInviteCode: '', // 用户的邀请码
     inviteQRCodeUrl:'', // 用户邀请二维码
@@ -156,42 +102,33 @@ Page({
     })
   },
 
-  // 上传头像
+  // 跳转到人物造型页面
   uploadAvatar() {
-    wx.showActionSheet({
-      itemList: ['从相册选择', '拍照'],
-      success: (res) => {
-        let sourceType = res.tapIndex === 0 ? ['album'] : ['camera']
-        
-    wx.chooseImage({
-      count: 1,
-      sizeType: ['compressed'],
-          sourceType: sourceType,
-      success: (res) => {
-            wx.showLoading({
-              title: '正在处理...',
-              mask: true
-            })
-            
-            setTimeout(() => {
-        this.setData({
-          userAvatar: res.tempFilePaths[0],
-          step: 1
-              })
-              wx.hideLoading()
-              wx.showToast({
-                title: '图片上传成功',
-                icon: 'success',
-                duration: 1500
-              })
-            }, 800)
-          },
-          fail: () => {
-            wx.showToast({
-              title: '取消上传',
-              icon: 'none'
-            })
-          }
+    // 检查用户是否已登录
+    if (!this.data.userInfo) {
+      wx.showToast({
+        title: '请先登录使用功能',
+        icon: 'none',
+        duration: 2000
+      })
+      return
+    }
+
+    wx.navigateTo({
+      url: '/pages/hairstyle/hairstyle',
+      success: () => {
+        wx.showToast({
+          title: '进入人物造型设计',
+          icon: 'success',
+          duration: 1000
+        })
+      },
+      fail: (err) => {
+        console.error('跳转失败：', err)
+        wx.showToast({
+          title: '页面跳转失败',
+          icon: 'none',
+          duration: 2000
         })
       }
     })
@@ -737,11 +674,11 @@ Page({
             duration: 2000
           })
         } else {
-          wx.showToast({
-            title: 'AI服务繁忙，使用预览模式',
-            icon: 'none',
-            duration: 2000
-          })
+        wx.showToast({
+          title: 'AI服务繁忙，使用预览模式',
+          icon: 'none',
+          duration: 2000
+        })
         }
         
         this.generateResultWithCanvas()
@@ -765,11 +702,11 @@ Page({
           duration: 2000
         })
       } else {
-        wx.showToast({
-          title: '网络不稳定，使用预览模式',
-          icon: 'none',
-          duration: 2000
-        })
+      wx.showToast({
+        title: '网络不稳定，使用预览模式',
+        icon: 'none',
+        duration: 2000
+      })
       }
       
       this.generateResultWithCanvas()
@@ -1281,95 +1218,203 @@ Page({
       mask: true
     })
 
-    console.log(`这是生成的发型图片: ${this.data.resultImage}`)
+    console.log(`🖼️ 开始生成分享图片，原图URL: ${this.data.resultImage}`)
+    
+    // 先进行图片预处理验证
+    this.preprocessImage(this.data.resultImage)
+      .then(validImagePath => {
+        console.log(`✅ 图片预处理成功: ${validImagePath}`)
+        
     // 如果是网络图片，先下载到本地
-    if (this.data.resultImage.startsWith('http')) {
-      wx.downloadFile({
-        url: this.data.resultImage,
-        success: (res) => {
-          if (res.statusCode === 200) {
-            this.createShareCanvas(res.tempFilePath)
-          } else {
-            wx.hideLoading()
-            wx.showToast({
-              title: '下载图片失败',
-              icon: 'none'
-            })
-          }
-        },
-        fail: () => {
-          wx.hideLoading()
-          wx.showToast({
-            title: '下载图片失败',
-            icon: 'none'
+        if (validImagePath.startsWith('http')) {
+          return this.downloadImageWithRetry(validImagePath, 3)
+        } else {
+          console.log(`📁 使用本地图片: ${validImagePath}`)
+          return Promise.resolve(validImagePath)
+        }
+      })
+      .then(localPath => {
+        console.log(`✅ 图片准备完成，本地路径: ${localPath}`)
+        this.createShareCanvas(localPath)
+      })
+      .catch(error => {
+        console.error('❌ 图片处理失败:', error)
+        wx.hideLoading()
+        
+        // 检查是否是域名配置问题
+        if (error.message && error.message.includes('domain list')) {
+          wx.showModal({
+            title: '域名配置问题',
+            content: `图片下载失败，这是因为微信小程序的域名配置问题。\n\n需要在微信小程序后台的"开发设置"中配置以下域名：\n• request合法域名：v3.fal.media\n• downloadFile合法域名：v3.fal.media\n\n您可以选择：`,
+            confirmText: '重新生成',
+            cancelText: '分享邀请码',
+            success: (res) => {
+              if (res.confirm) {
+                // 重新生成发型
+                this.generateResultWithAI()
+              } else if (res.cancel) {
+                // 分享邀请码
+                this.triggerShare()
+              }
+            }
+          })
+        } else {
+          // 显示错误详情和备用方案
+          wx.showModal({
+            title: '图片处理失败',
+            content: `处理图片时出错: ${error.message || '未知错误'}\n\n您可以选择：\n1. 重试处理\n2. 分享邀请码`,
+            confirmText: '重试',
+            cancelText: '分享邀请码',
+            success: (res) => {
+              if (res.confirm) {
+                // 重试处理
+                this.generateShareImage()
+              } else if (res.cancel) {
+                // 分享邀请码
+                this.triggerShare()
+              }
+            }
           })
         }
       })
-    } else {
-      this.createShareCanvas(this.data.resultImage)
+  },
+
+  // 带重试机制的图片下载
+  downloadImageWithRetry(url, retryCount = 3) {
+    return new Promise((resolve, reject) => {
+      const attemptDownload = (attempt) => {
+        console.log(`📥 尝试下载图片 (第${attempt}次尝试): ${url}`)
+        
+      wx.downloadFile({
+          url: url,
+          header: {
+            'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X) AppleWebKit/605.1.15'
+          },
+        success: (res) => {
+            console.log(`📋 下载响应状态: ${res.statusCode}`)
+            
+          if (res.statusCode === 200) {
+              // 验证下载的图片是否有效
+              wx.getImageInfo({
+                src: res.tempFilePath,
+                success: (imageInfo) => {
+                  console.log(`✅ 图片验证成功: ${imageInfo.width}x${imageInfo.height}`)
+                  resolve(res.tempFilePath)
+                },
+                fail: (imageError) => {
+                  console.error(`❌ 图片验证失败:`, imageError)
+                  if (attempt < retryCount) {
+                    console.log(`🔄 图片验证失败，准备重试 (${attempt + 1}/${retryCount})`)
+                    setTimeout(() => attemptDownload(attempt + 1), 1000 * attempt)
+          } else {
+                    reject(new Error(`图片验证失败: ${imageError.errMsg}`))
+                  }
+                }
+              })
+            } else {
+              console.error(`❌ 下载失败，状态码: ${res.statusCode}`)
+              if (attempt < retryCount) {
+                console.log(`🔄 下载失败，准备重试 (${attempt + 1}/${retryCount})`)
+                setTimeout(() => attemptDownload(attempt + 1), 1000 * attempt)
+              } else {
+                reject(new Error(`下载失败，状态码: ${res.statusCode}`))
+              }
+          }
+        },
+          fail: (downloadError) => {
+            console.error(`❌ 下载请求失败:`, downloadError)
+            
+            // 检查是否是域名配置问题
+            if (downloadError.errMsg && downloadError.errMsg.includes('domain list')) {
+              console.error(`🚨 域名配置问题: ${downloadError.errMsg}`)
+              reject(new Error(`域名配置问题: 请在微信小程序后台的"开发设置"中，将 ${this.extractDomainFromUrl(url)} 添加到 downloadFile 合法域名列表中`))
+              return
+            }
+            
+            if (attempt < retryCount) {
+              console.log(`🔄 下载请求失败，准备重试 (${attempt + 1}/${retryCount})`)
+              setTimeout(() => attemptDownload(attempt + 1), 1000 * attempt)
+            } else {
+              reject(new Error(`下载请求失败: ${downloadError.errMsg}`))
+            }
+          }
+        })
+      }
+      
+      attemptDownload(1)
+    })
+  },
+
+  // 从URL中提取域名
+  extractDomainFromUrl(url) {
+    try {
+      const matches = url.match(/^https?:\/\/([^\/?#]+)(?:[\/?#]|$)/i)
+      return matches ? matches[1] : url
+    } catch (error) {
+      return url
     }
+  },
+
+
+
+  // 图片预处理和优化
+  preprocessImage(imagePath) {
+    return new Promise((resolve, reject) => {
+      // 如果是本地图片，直接返回
+      if (!imagePath.startsWith('http')) {
+        resolve(imagePath)
+        return
+      }
+
+      // 检查是否是已知的可信域名（fal.ai），跳过验证直接返回
+      const trustedDomains = ['fal.media', 'v3.fal.media', 'storage.googleapis.com']
+      const isTrustedDomain = trustedDomains.some(domain => imagePath.includes(domain))
+      
+      if (isTrustedDomain) {
+        console.log(`📋 跳过可信域名验证: ${imagePath}`)
+        resolve(imagePath)
+        return
+      }
+
+      // 对于其他域名，尝试进行HEAD请求验证
+      wx.request({
+        url: imagePath,
+        method: 'HEAD',
+        success: (res) => {
+          if (res.statusCode >= 200 && res.statusCode < 300) {
+            resolve(imagePath)
+          } else {
+            console.warn(`⚠️ 图片HEAD请求失败，状态码: ${res.statusCode}，但继续尝试使用`)
+            resolve(imagePath) // 即使HEAD失败，也尝试使用该URL
+          }
+        },
+        fail: (error) => {
+          console.warn(`⚠️ 图片URL验证失败: ${error.errMsg}，但继续尝试使用`)
+          // 如果是域名配置问题，不要直接拒绝，而是尝试继续使用
+          if (error.errMsg && error.errMsg.includes('domain list')) {
+            console.log(`📋 域名配置问题，跳过验证继续使用: ${imagePath}`)
+            resolve(imagePath)
+          } else {
+            resolve(imagePath) // 其他错误也尝试继续使用
+          }
+        }
+      })
+    })
   },
 
   // 创建分享画布
   createShareCanvas(imagePath) {
-    // 先下载邀请码图片
-    const app = getApp()
-    if (!this.data.inviteQRCodeUrl) {
-      wx.showToast({
-        title: '邀请码未生成',
-        icon: 'none'
-      })
-      return
-    }
-
     // 首先获取图片信息以计算宽高比
     wx.getImageInfo({
       src: imagePath,
       success: (imageInfo) => {
-        // 下载邀请码图片
-        wx.downloadFile({
-          url: this.data.inviteQRCodeUrl,
-          success: (qrRes) => {
-            if (qrRes.statusCode === 200) {
-              this.drawShareCanvasWithQRCode(imagePath, imageInfo, qrRes.tempFilePath)
-            } else {
-              wx.showToast({
-                title: '二维码下载失败',
-                icon: 'none'
-              })
-            }
-          },
-          fail: (err) => {
-            console.error('下载二维码失败：', err)
-            wx.showToast({
-              title: '二维码下载失败',
-              icon: 'none'
-            })
-          }
-        })
+        // 直接使用带小程序二维码的分享画布（不再区分是否有邀请码）
+        this.drawShareCanvasWithQRCode(imagePath, imageInfo)
       },
       fail: () => {
         // 如果获取图片信息失败，使用默认尺寸
-        wx.downloadFile({
-          url: this.data.inviteQRCodeUrl,
-          success: (qrRes) => {
-            if (qrRes.statusCode === 200) {
-              this.drawShareCanvasWithQRCode(imagePath, { width: 500, height: 500 }, qrRes.tempFilePath)
-            } else {
-              wx.showToast({
-                title: '二维码下载失败',
-                icon: 'none'
-              })
-            }
-          },
-          fail: (err) => {
-            console.error('下载二维码失败：', err)
-            wx.showToast({
-              title: '二维码下载失败',
-              icon: 'none'
-            })
-          }
-        })
+        const defaultImageInfo = { width: 500, height: 500 }
+        this.drawShareCanvasWithQRCode(imagePath, defaultImageInfo)
       }
     })
   },
@@ -1407,8 +1452,8 @@ Page({
   //   })
   // },
 
-  // 使用下载的二维码绘制分享画布
-  drawShareCanvasWithQRCode(imagePath, imageInfo, qrCodePath) {
+  // 绘制带小程序二维码的分享画布
+  drawShareCanvasWithQRCode(imagePath, imageInfo) {
     const ctx = wx.createCanvasContext('shareCanvas', this)
     
     // 设置画布尺寸为手机屏幕比例 (9:16，全屏效果)
@@ -1449,64 +1494,176 @@ Page({
     ctx.fillText('AI魔法变身 · 完美蜕变', canvasWidth / 2, 130)
     ctx.setGlobalAlpha(1)
     
-    // 智能计算主图片区域尺寸，保持宽高比（撑满中间区域）
-    const availableWidth = 720 // 继续增大可用宽度
-    const maxImageHeight = 850 // 继续增大最大图片高度
+    // Before/After 对比图片布局
+    const maxImageHeight = 650 // 最大图片高度
+    const imageSpacing = 20 // 图片之间的间距
+    const maxSingleImageWidth = 320 // 最大单张图片宽度
+    const imageY = 220 // 与顶部文字留出更多空白，为标签预留空间
+    
+    // 计算等比例缩放后的图片尺寸
     const imageAspectRatio = imageInfo.width / imageInfo.height
+    let singleImageWidth, singleImageHeight
     
-    let finalImageWidth, finalImageHeight
-    
-    // 根据图片宽高比智能调整尺寸
     if (imageAspectRatio >= 1) {
       // 横图或正方形：以宽度为基准
-      finalImageWidth = availableWidth
-      finalImageHeight = availableWidth / imageAspectRatio
-      
-      // 如果高度超出限制，以高度为基准重新计算
-      if (finalImageHeight > maxImageHeight) {
-        finalImageHeight = maxImageHeight
-        finalImageWidth = maxImageHeight * imageAspectRatio
-      }
+      singleImageWidth = Math.min(maxSingleImageWidth, maxImageHeight * imageAspectRatio)
+      singleImageHeight = singleImageWidth / imageAspectRatio
     } else {
       // 竖图：以高度为基准
-      finalImageHeight = Math.min(maxImageHeight, availableWidth / imageAspectRatio)
-      finalImageWidth = finalImageHeight * imageAspectRatio
+      singleImageHeight = maxImageHeight
+      singleImageWidth = singleImageHeight * imageAspectRatio
       
-      // 确保宽度不会太小，但提高最小宽度
-      if (finalImageWidth < 480) {
-        finalImageWidth = 480
-        finalImageHeight = 480 / imageAspectRatio
+      // 如果宽度超出限制，重新以宽度为基准计算
+      if (singleImageWidth > maxSingleImageWidth) {
+        singleImageWidth = maxSingleImageWidth
+        singleImageHeight = singleImageWidth / imageAspectRatio
       }
     }
     
-    // 计算图片居中位置，与顶部文字留出更多空白
-    const imageX = (canvasWidth - finalImageWidth) / 2
-    const imageY = 180 // 与顶部文字留出适当空白间距
+    // 计算左右图片的位置
+    const leftImageX = (canvasWidth - singleImageWidth * 2 - imageSpacing) / 2
+    const rightImageX = leftImageX + singleImageWidth + imageSpacing
     
-    // 为主图片添加发光边框效果
+    // 绘制标签文字（在图片上方）
+    ctx.setFillStyle('#ffffff')
+    ctx.setFontSize(36)
+    ctx.setTextAlign('center')
+    ctx.setGlobalAlpha(0.95)
+    
+    // 变身前标签
+    ctx.fillText('变身前', leftImageX + singleImageWidth / 2, imageY - 30)
+    
+    // 变身后标签
+    ctx.fillText('变身后', rightImageX + singleImageWidth / 2, imageY - 30)
+    
+    ctx.setGlobalAlpha(1)
+    
+    // 为图片添加发光边框效果
     ctx.shadowColor = '#ffffff'
-    ctx.shadowBlur = 35 // 继续增强发光效果
+    ctx.shadowBlur = 25
     ctx.shadowOffsetX = 0
     ctx.shadowOffsetY = 0
     
-    // 绘制主图片背景圆角矩形
-    const cornerRadius = 45 // 继续增大圆角
-    const padding = 30 // 继续增大内边距
+    const cornerRadius = 25
+    const padding = 15
+    
+    // 绘制左侧图片背景（变身前）
     ctx.setFillStyle('#ffffff')
-    ctx.setGlobalAlpha(0.25) // 继续增加背景透明度
-    this.drawRoundRect(ctx, imageX - padding, imageY - padding, finalImageWidth + padding * 2, finalImageHeight + padding * 2, cornerRadius)
+    ctx.setGlobalAlpha(0.25)
+    this.drawRoundRect(ctx, leftImageX - padding, imageY - padding, singleImageWidth + padding * 2, singleImageHeight + padding * 2, cornerRadius)
+    ctx.fill()
+    
+    // 绘制右侧图片背景（变身后）
+    this.drawRoundRect(ctx, rightImageX - padding, imageY - padding, singleImageWidth + padding * 2, singleImageHeight + padding * 2, cornerRadius)
     ctx.fill()
     ctx.setGlobalAlpha(1)
     
-    // 绘制结果图片 - 保持原始宽高比
-    ctx.drawImage(imagePath, imageX, imageY, finalImageWidth, finalImageHeight)
+    // 绘制变身前图片（原始头像）- 等比例缩放到容器内
+    if (this.data.userAvatar) {
+      // 获取原始图片信息并等比例缩放
+      wx.getImageInfo({
+        src: this.data.userAvatar,
+        success: (originalImageInfo) => {
+          const originalAspectRatio = originalImageInfo.width / originalImageInfo.height
+          let leftImageWidth, leftImageHeight, leftImageDrawX, leftImageDrawY
+          
+          if (originalAspectRatio > singleImageWidth / singleImageHeight) {
+            // 原图较宽，以宽度为基准
+            leftImageWidth = singleImageWidth
+            leftImageHeight = singleImageWidth / originalAspectRatio
+            leftImageDrawX = leftImageX
+            leftImageDrawY = imageY + (singleImageHeight - leftImageHeight) / 2
+          } else {
+            // 原图较高，以高度为基准
+            leftImageHeight = singleImageHeight
+            leftImageWidth = singleImageHeight * originalAspectRatio
+            leftImageDrawX = leftImageX + (singleImageWidth - leftImageWidth) / 2
+            leftImageDrawY = imageY
+          }
+          
+          ctx.drawImage(this.data.userAvatar, leftImageDrawX, leftImageDrawY, leftImageWidth, leftImageHeight)
+          
+          // 绘制变身后图片（换发型后的结果）- 等比例缩放到容器内
+          const resultAspectRatio = imageInfo.width / imageInfo.height
+          let rightImageWidth, rightImageHeight, rightImageDrawX, rightImageDrawY
+          
+          if (resultAspectRatio > singleImageWidth / singleImageHeight) {
+            // 结果图较宽，以宽度为基准
+            rightImageWidth = singleImageWidth
+            rightImageHeight = singleImageWidth / resultAspectRatio
+            rightImageDrawX = rightImageX
+            rightImageDrawY = imageY + (singleImageHeight - rightImageHeight) / 2
+          } else {
+            // 结果图较高，以高度为基准
+            rightImageHeight = singleImageHeight
+            rightImageWidth = singleImageHeight * resultAspectRatio
+            rightImageDrawX = rightImageX + (singleImageWidth - rightImageWidth) / 2
+            rightImageDrawY = imageY
+          }
+          
+          ctx.drawImage(imagePath, rightImageDrawX, rightImageDrawY, rightImageWidth, rightImageHeight)
+          
+          // 继续后续的绘制逻辑...
+          this.finishShareCanvasDrawing(ctx, canvasWidth, canvasHeight, imageY, singleImageHeight)
+        },
+        fail: () => {
+          // 如果获取原始图片信息失败，使用默认缩放
+          ctx.drawImage(this.data.userAvatar, leftImageX, imageY, singleImageWidth, singleImageHeight)
+          
+          // 绘制结果图片
+          const resultAspectRatio = imageInfo.width / imageInfo.height
+          let rightImageWidth, rightImageHeight, rightImageDrawX, rightImageDrawY
+          
+          if (resultAspectRatio > singleImageWidth / singleImageHeight) {
+            rightImageWidth = singleImageWidth
+            rightImageHeight = singleImageWidth / resultAspectRatio
+            rightImageDrawX = rightImageX
+            rightImageDrawY = imageY + (singleImageHeight - rightImageHeight) / 2
+          } else {
+            rightImageHeight = singleImageHeight
+            rightImageWidth = singleImageHeight * resultAspectRatio
+            rightImageDrawX = rightImageX + (singleImageWidth - rightImageWidth) / 2
+            rightImageDrawY = imageY
+          }
+          
+          ctx.drawImage(imagePath, rightImageDrawX, rightImageDrawY, rightImageWidth, rightImageHeight)
+          
+          // 继续后续的绘制逻辑...
+          this.finishShareCanvasDrawing(ctx, canvasWidth, canvasHeight, imageY, singleImageHeight)
+        }
+      })
+    } else {
+      // 如果没有原始图片，只绘制结果图片
+      const resultAspectRatio = imageInfo.width / imageInfo.height
+      let rightImageWidth, rightImageHeight, rightImageDrawX, rightImageDrawY
+      
+      if (resultAspectRatio > singleImageWidth / singleImageHeight) {
+        rightImageWidth = singleImageWidth
+        rightImageHeight = singleImageWidth / resultAspectRatio
+        rightImageDrawX = rightImageX
+        rightImageDrawY = imageY + (singleImageHeight - rightImageHeight) / 2
+      } else {
+        rightImageHeight = singleImageHeight
+        rightImageWidth = singleImageHeight * resultAspectRatio
+        rightImageDrawX = rightImageX + (singleImageWidth - rightImageWidth) / 2
+        rightImageDrawY = imageY
+      }
+      
+      ctx.drawImage(imagePath, rightImageDrawX, rightImageDrawY, rightImageWidth, rightImageHeight)
+      
+      // 继续后续的绘制逻辑...
+      this.finishShareCanvasDrawing(ctx, canvasWidth, canvasHeight, imageY, singleImageHeight)
+    }
     
     // 重置阴影
     ctx.shadowColor = 'transparent'
     ctx.shadowBlur = 0
-    
-    // 底部装饰文字（向下移动更多）
-    const bottomTextY = imageY + finalImageHeight + 120 // 增大图片与文字间距
+  },
+
+  // 完成分享画布的绘制（底部文字、二维码等）
+  finishShareCanvasDrawing(ctx, canvasWidth, canvasHeight, imageY, singleImageHeight) {
+    // 底部装饰文字（减少图片与文字间距）
+    const bottomTextY = imageY + singleImageHeight + 60 // 减少图片与文字间距
     ctx.setFillStyle('#ffffff')
     ctx.setFontSize(40) // 增大字体，更醒目
     ctx.setTextAlign('center')
@@ -1514,27 +1671,27 @@ Page({
     ctx.fillText('🎭 你也想要同款造型吗？', canvasWidth / 2, bottomTextY)
     ctx.setFontSize(32) // 增大字体
     ctx.setGlobalAlpha(0.9)
-    ctx.fillText('扫码立即体验AI魔法变身', canvasWidth / 2, bottomTextY + 60) // 继续增大行间距
+    ctx.fillText('扫码立即体验AI魔法变身', canvasWidth / 2, bottomTextY + 50) // 减少行间距
     ctx.setGlobalAlpha(1)
     
-    // 绘制小程序二维码在右下角
-    const qrSize = 120
-    const qrX = canvasWidth - qrSize - 30
-    const qrY = canvasHeight - qrSize - 30
+    // 绘制小程序二维码在底部中间
+    const qrSize = 160 // 增大二维码尺寸
+    const qrX = (canvasWidth - qrSize) / 2 // 水平居中
+    const qrY = bottomTextY + 100 // 在文字下方，减少间距
     
     // 二维码背景圆角矩形
     ctx.setFillStyle('rgba(255, 255, 255, 0.95)')
-    this.drawRoundRect(ctx, qrX - 10, qrY - 10, qrSize + 20, qrSize + 20, 15)
+    this.drawRoundRect(ctx, qrX - 15, qrY - 15, qrSize + 30, qrSize + 30, 20)
     ctx.fill()
     
-    // 绘制用户专属邀请码
-    ctx.drawImage(qrCodePath, qrX, qrY, qrSize, qrSize)
+    // 绘制小程序二维码
+    ctx.drawImage('/images/applet_qrcode_12cm.jpg', qrX, qrY, qrSize, qrSize)
     
     // 二维码说明文字
     ctx.setFillStyle('#000000')
-    ctx.setFontSize(20)
+    ctx.setFontSize(24) // 增大说明文字
     ctx.setTextAlign('center')
-    ctx.fillText('扫码体验', qrX + qrSize/2, qrY + qrSize + 25)
+    ctx.fillText('扫码体验', qrX + qrSize/2, qrY + qrSize + 35)
     
     ctx.draw(false, () => {
       setTimeout(() => {
@@ -1564,6 +1721,8 @@ Page({
     })
   },
 
+
+
   // 绘制圆角矩形的辅助方法
   drawRoundRect(ctx, x, y, width, height, radius) {
     ctx.beginPath()
@@ -1583,10 +1742,10 @@ Page({
   onShareAppMessage() {
     // 检查是否是邀请分享
     if (this.data.isInviteSharing) {
-      return {
+    return {
         title: `🎭 超神奇的AI造型师！邀请码：${this.data.userInviteCode}，快来体验AI魔法变身吧！`,
         path: `/pages/index/index?inviteCode=${this.data.userInviteCode}`,
-        imageUrl: this.data.inviteQRCodeUrl || '/images/share-invite.png'
+        imageUrl: '/images/applet_qrcode_12cm.jpg'
       }
     }
     
@@ -1594,7 +1753,7 @@ Page({
     return {
       title: `🎭 超神奇的AI造型师！邀请码：${this.data.userInviteCode}，快来体验AI魔法变身吧！`,
       path: `/pages/index/index?inviteCode=${this.data.userInviteCode}`,
-      imageUrl: this.data.inviteQRCodeUrl || '/images/share-invite.png'
+      imageUrl: '/images/applet_qrcode_12cm.jpg'
     }
   },
 
@@ -1602,16 +1761,16 @@ Page({
   onShareTimeline() {
     // 检查是否是邀请分享
     if (this.data.isInviteSharing) {
-      return {
+    return {
         title: `🎭 超神奇的AI造型师！邀请码：${this.data.userInviteCode}，快来体验AI魔法变身吧！`,
-        imageUrl: '/images/share-invite.png'
+        imageUrl: '/images/applet_qrcode_12cm.jpg'
       }
     }
     
     // 默认分享结果
     return {
       title: `🎭 超神奇的AI造型师！邀请码：${this.data.userInviteCode}，快来体验AI魔法变身吧！`,
-      imageUrl: '/images/share-invite.png'
+      imageUrl: '/images/applet_qrcode_12cm.jpg'
     }
   },
 
@@ -3051,8 +3210,8 @@ Page({
             duration: 1500
           })
         } else {
-          wx.showToast({
-            title: '登录失败，请重试',
+        wx.showToast({
+          title: '登录失败，请重试',
             icon: 'none',
             duration: 2000
           })
@@ -3279,8 +3438,8 @@ Page({
           wx.hideLoading()
           wx.showToast({
             title: '下载邀请码图片失败',
-            icon: 'none'
-          })
+          icon: 'none'
+        })
         }
       },
       fail: () => {
@@ -3437,5 +3596,43 @@ Page({
         this.inviteSharingTimer = null
       }
     }
+  },
+
+  // 在新架构下，首页不需要backToHome功能（已移至hairstyle页面）
+  backToHome() {
+    // 在新架构下此方法不再需要，仅保留以防兼容性问题
+    console.log('backToHome called on homepage - no action needed in new architecture')
+  },
+
+  // 跳转到造型设计页面
+  navigateToStyling() {
+    // 检查用户是否已登录
+    if (!this.data.userInfo) {
+      wx.showToast({
+        title: '请先登录使用功能',
+        icon: 'none',
+        duration: 2000
+      })
+      return
+    }
+
+    wx.navigateTo({
+      url: '/pages/styling/styling',
+      success: () => {
+        wx.showToast({
+          title: '进入造型设计',
+          icon: 'success',
+          duration: 1000
+        })
+      },
+      fail: (err) => {
+        console.error('跳转失败：', err)
+        wx.showToast({
+          title: '页面跳转失败',
+          icon: 'none',
+          duration: 2000
+        })
+      }
+    })
   }
 })

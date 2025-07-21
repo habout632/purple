@@ -1,0 +1,240 @@
+<view class="container">
+  <!-- 用户信息横条 -->
+  <view class="user-info-bar" wx:if="{{userInfo}}">
+    <view class="user-info-content">
+      <view class="user-avatar-section">
+        <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+        <text class="user-nickname">{{userInfo.nickName}}</text>
+      </view>
+      <view class="user-stats">
+        <view class="stat-item">
+          <text class="stat-icon">💎</text>
+          <text class="stat-label">积分</text>
+          <text class="stat-value">{{points}}</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-icon">🎨</text>
+          <text class="stat-label">设计</text>
+          <text class="stat-value">{{designCount}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 宠物造型欢迎区域 -->
+  <view class="styling-welcome" wx:if="{{step === 0}}">
+    <view class="welcome-content">
+      <view class="hero-title-container">
+        <text class="app-icon">🐕</text>
+        <text class="hero-title">AI宠物造型师</text>
+      </view>
+      <text class="hero-subtitle">为您的萌宠设计专属可爱造型</text>
+      
+      <!-- 功能展示卡片 -->
+      <view class="feature-showcase">
+        <view class="feature-card">
+          <view class="feature-icon">✂️</view>
+          <text class="feature-title">专业美容</text>
+          <text class="feature-desc">各种萌宠美容造型设计</text>
+        </view>
+        <view class="feature-card">
+          <view class="feature-icon">🎀</view>
+          <text class="feature-title">配饰搭配</text>
+          <text class="feature-desc">个性配饰让萌宠更可爱</text>
+        </view>
+      </view>
+      
+      <!-- 快速开始按钮 -->
+      <button class="quick-start-btn primary-btn" bindtap="uploadAvatar">
+        <text class="btn-icon">📸</text>
+        开始宠物造型设计
+      </button>
+    </view>
+  </view>
+
+  <!-- 宠物图片上传和造型选择区域 -->
+  <view class="upload-section card" wx:if="{{step === 1}}">
+    <view class="section-header">
+      <text class="section-icon">🐕</text>
+      <text class="section-title">上传宠物图片</text>
+    </view>
+    
+    <view class="upload-area">
+      <view class="avatar-container-large" wx:if="{{petAvatar}}">
+        <image src="{{petAvatar}}" mode="aspectFill" class="avatar-preview-large"></image>
+        <view class="avatar-mask" bindtap="uploadAvatar">
+          <text class="change-text">点击更换</text>
+        </view>
+      </view>
+      <view class="upload-placeholder-large" wx:else bindtap="uploadAvatar">
+        <text class="upload-icon">🐕</text>
+        <text class="upload-text">点击上传宠物图片</text>
+      </view>
+      <button class="upload-btn {{petAvatar ? 'secondary-btn' : 'primary-btn'}}" bindtap="uploadAvatar">
+        {{petAvatar ? '重新上传' : '选择照片'}}
+      </button>
+    </view>
+    
+        <!-- 宠物造型选择界面 -->
+    <view wx:if="{{petAvatar}}">
+      <!-- 萌宠造型选择 -->
+      <view class="pet-styles-section">
+        <view class="section-header">
+          <text class="section-icon">✨</text>
+          <text class="section-title">萌宠造型</text>
+        </view>
+        
+        <!-- 造型横向滚动列表 -->
+        <scroll-view class="pet-styles-scroll" scroll-x="true" show-scrollbar="false">
+          <view class="pet-styles-horizontal-list">
+            <view class="pet-style-item-large {{selectedPetStyle && selectedPetStyle.id === item.id ? 'selected' : ''}}" 
+                  wx:for="{{petStyles}}" wx:key="id" bindtap="selectPetStyle" data-id="{{item.id}}">
+              <view class="pet-style-image-container-large">
+                <image src="{{item.image}}" mode="aspectFill" class="pet-style-image-large"></image>
+                <view class="pet-style-overlay-large" wx:if="{{selectedPetStyle && selectedPetStyle.id === item.id}}">
+                  <text class="check-icon-large">✓</text>
+                </view>
+              </view>
+              <text class="pet-style-name-large">{{item.name}}</text>
+              <text class="pet-style-description">{{item.description}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 生成按钮区域 -->
+      <view class="generate-section">
+        <view class="section-header">
+          <text class="section-icon">✨</text>
+          <text class="section-title">开始AI宠物造型设计</text>
+        </view>
+        <view class="generate-hint">
+          <text class="hint-text">请选择一个萌宠造型，然后开始生成让AI为你的宠物创造惊喜造型！<text style="color: #8b5cf6; font-weight: 600;">（需要10积分）</text></text>
+        </view>
+        <button class="generate-btn primary-btn" bindtap="startGeneration">
+          <text class="btn-icon">🐾</text>
+          开始生成宠物造型
+        </button>
+      </view>
+    </view>
+  </view>
+
+
+
+  <!-- 设计进行中 -->
+  <view class="designing-section" wx:if="{{step === 1.5}}">
+    <view class="section-header">
+      <text class="section-icon">🐾</text>
+      <text class="section-title">AI正在设计宠物造型...</text>
+    </view>
+    
+    <view class="designing-container">
+      <view class="designing-avatar">
+        <image src="{{petAvatar}}" mode="aspectFill" class="design-image"></image>
+        
+        <!-- 设计特效 -->
+        <view class="design-effects">
+          <view class="effect-particle effect-1">✨</view>
+          <view class="effect-particle effect-2">🎨</view>
+          <view class="effect-particle effect-3">⭐</view>
+          <view class="effect-particle effect-4">💫</view>
+          <view class="effect-particle effect-5">🌟</view>
+        </view>
+        
+        <!-- 设计波纹 -->
+        <view class="design-ripple ripple-1"></view>
+        <view class="design-ripple ripple-2"></view>
+        <view class="design-ripple ripple-3"></view>
+      </view>
+      
+      <view class="designing-text">
+        <text class="design-title">{{designTitle}}</text>
+        <text class="design-subtitle">正在为您精心设计专属造型...</text>
+        
+        <!-- 进度条 -->
+        <view class="progress-container">
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{progressWidth}}%"></view>
+            <view class="progress-percentage">{{progressWidth}}%</view>
+          </view>
+          <text class="progress-text">{{progressText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 设计结果展示 -->
+  <view class="result-section card" wx:if="{{step === 2}}">
+    <view class="section-header">
+      <text class="section-icon">🎉</text>
+      <text class="section-title">萌宠专属造型</text>
+    </view>
+    
+    <view class="result-container">
+      <!-- 对比展示 -->
+      <view class="result-comparison">
+        <view class="comparison-item">
+          <view class="comparison-image-container">
+            <image src="{{petAvatar}}" mode="aspectFit" class="comparison-image"></image>
+            <view class="comparison-label">原始照片</view>
+          </view>
+        </view>
+        
+        <view class="comparison-arrow">
+          <text class="arrow-icon">→</text>
+        </view>
+        
+        <view class="comparison-item">
+          <view class="comparison-image-container highlight">
+            <canvas canvas-id="resultCanvas" class="hidden-canvas"></canvas>
+            <canvas canvas-id="shareCanvas" class="hidden-canvas" style="width: 750px; height: 1334px;"></canvas>
+            <image src="{{resultImage}}" mode="aspectFit" class="comparison-image"></image>
+            <view class="comparison-label highlight">宠物造型</view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 大图预览区域 -->
+      <view class="result-large-preview" bindtap="previewResult">
+        <view class="large-preview-container">
+          <image src="{{resultImage}}" mode="aspectFit" class="result-image-large"></image>
+          <view class="result-badge-large">
+            <text class="badge-text-large">{{selectedPetStyle.name}}</text>
+          </view>
+          <view class="preview-overlay">
+            <text class="preview-text">点击查看大图</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 操作按钮 -->
+    <view class="action-buttons">
+      <button class="regenerate-btn" bindtap="regenerateResult">
+        <view class="btn-content">
+          <view class="btn-line-1">
+            <text class="btn-icon">🎲</text>
+            <text class="btn-text">不满意重新生成</text>
+          </view>
+          <view class="btn-line-2">
+            <text class="btn-credits">(10积分)</text>
+          </view>
+        </view>
+      </button>
+      <view class="other-buttons">
+        <button class="secondary-btn result-action-btn" bindtap="reDesign">
+          <text class="btn-icon">🔄</text>
+          <text class="btn-text">重新设计</text>
+        </button>
+        <button class="primary-btn result-action-btn" bindtap="saveResult">
+          <text class="btn-icon">💾</text>
+          <text class="btn-text">保存作品</text>
+        </button>
+        <button class="secondary-btn result-action-btn" bindtap="shareResult">
+          <text class="btn-icon">📤</text>
+          <text class="btn-text">分享给朋友</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</view> 

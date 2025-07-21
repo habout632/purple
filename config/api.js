@@ -1196,7 +1196,7 @@ const API_CONFIG = {
       id: 6,
       name: '偏分发型',
       description: 'Comb Over - 优雅商务偏分造型',
-      promptTemplate: 'keep character consistent; only change the hair style: classic side part, slicked back,  wet look, {COLOR}',
+      promptTemplate: 'keep character consistent; only change the haircut: classic side part, slicked back,  wet look, {COLOR}',
       image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/comb_over_hairstyle.jpg'
     },
     {
@@ -1231,7 +1231,7 @@ const API_CONFIG = {
       id: 11,
       name: '脏辫发型',
       description: 'Dreadlocks - 嘻哈风脏辫造型',
-      promptTemplate: 'keep character consistent; only change the hair style: {COLOR}, dreadlocks hairstyle;',
+      promptTemplate: 'keep character consistent; only change the haircut: {COLOR}, dreadlocks hairstyle;',
       image: 'cloud://cloudbase-4gd3fd27776a1757.636c-cloudbase-4gd3fd27776a1757-1363155185/images/male/dreadlocks_haristyle.jpg'
     },
     {
@@ -1579,13 +1579,18 @@ const API_CONFIG = {
       return 'keep character consistent; only change the hair style: grey color, buzz cut;'
     }
     
-    // 如果没有选择颜色，使用默认颜色
-    if (!hairColor) {
-      // 从配置中找一个默认颜色（自然黑色）
-      hairColor = this.HAIR_COLORS.find(color => color.name === '自然黑') || this.HAIR_COLORS[0] // 按名称查找自然黑色，如果没有就用第一个
-    }
+    // 如果没有选择颜色，{COLOR} 替换为空字符串
+    const colorValue = hairColor ? hairColor.promptValue : ''
     
-    let prompt = hairStyle.promptTemplate.replace('{COLOR}', hairColor.promptValue)
+    let prompt = hairStyle.promptTemplate.replace('{COLOR}', colorValue)
+    
+    // 清理可能的多余逗号和空格（当颜色为空时）
+    prompt = prompt.replace(/:\s*,\s*/g, ': ')          // 清理 ": , " 格式
+    prompt = prompt.replace(/,\s*,/g, ',')              // 清理连续逗号
+    prompt = prompt.replace(/,\s*;/g, ';')              // 清理结尾多余逗号
+    prompt = prompt.replace(/:\s+hair,\s*/g, ': ')      // 清理 ": hair, " 格式
+    prompt = prompt.replace(/\s+hair\s+/g, ' ')         // 清理多余的 "hair" 词
+    prompt = prompt.replace(/:\s+/g, ': ')              // 清理冒号后的多余空格
     
     // 构建额外的发型特征数组
     const features = []
@@ -1662,12 +1667,13 @@ const API_CONFIG = {
   
   // 生成针对 Flux Kontext 优化的提示词
   generateKontextPrompt(hairStyle, hairColor, enhanceContext = true) {
-    if (!hairStyle || !hairColor) {
+    if (!hairStyle) {
       return this.generatePrompt(hairStyle, hairColor)
     }
     
     // Flux Kontext 更适合自然语言描述
-    const naturalPrompt = `Change the hairstyle to a ${hairColor.name.toLowerCase()} ${hairStyle.name.toLowerCase()} hairstyle`
+    const colorPart = hairColor ? `${hairColor.name.toLowerCase()} ` : ''
+    const naturalPrompt = `Change the hairstyle to a ${colorPart}${hairStyle.name.toLowerCase()} hairstyle`
     
     if (enhanceContext) {
       return naturalPrompt + ', keeping everything else about the person unchanged, maintaining their natural facial features and expression'

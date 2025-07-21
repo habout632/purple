@@ -1,6 +1,8 @@
 {
   "pages": [
-    "pages/index/index"
+    "pages/index/index",
+    "pages/hairstyle/hairstyle",
+    "pages/styling/styling"
   ],
   "window": {
     "backgroundTextStyle": "light",
