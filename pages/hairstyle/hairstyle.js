@@ -1,21 +1,23 @@
 // 获取应用实例和配置
 const app = getApp()
 const API_CONFIG = require('../../config/api.js')
-const { getInviteQrCode } = require('../../utils/invite.js')
+const {
+  getInviteQrCode
+} = require('../../utils/invite.js')
 
 Page({
   data: {
     step: 0, // 当前步骤：0-欢迎页面，1-选择发型，1.5-变化动画，2-展示结果
     userAvatar: '', // 用户上传的头像
     statusBarHeight: 0, // 状态栏高度
-    
+
     // 模式相关
     isAutoMode: false, // 是否启用自动模式
-    
+
     // 界面控制
     showPresetGroup: true, // 是否显示预设发型组（默认展开）
     showCustomGroup: false, // 是否显示自定义发型组
-    
+
     selectedGender: null, // 选中的性别
     selectedHairLength: null, // 选中的发型长度
     selectedBangsType: null, // 选中的刘海类型
@@ -42,7 +44,7 @@ Page({
     transformStartTime: null, // 用于记录整个过程的开始时间
     aiProcessing: false, // AI是否正在处理
     aiCompleted: false, // AI是否已完成
-    
+
     // AI分析相关
     aiAnalysisStep: 0, // AI分析步骤：0-未开始，1-正在分析，2-分析完成
     aiAnalysisContent: '', // AI分析的流式输出内容
@@ -50,12 +52,12 @@ Page({
     aiRecommendation: null, // AI推荐结果（用户友好的显示）
     showDetailedAnalysis: false, // 是否显示详细分析报告
     formattedAnalysisContent: '', // 格式化的分析内容
-    
+
     // 五款推荐造型
     recommendedStyles: [], // 解析出的五款推荐造型
     currentStyleIndex: 0, // 当前选中的造型索引
     specialRecommendationIndex: 0, // 特别推荐的造型索引
-    
+
     // 单图滑动切换相关数据
     sliderPosition: 0, // 滑块位置 (0-100)，0为before，100为after
     userInteracted: false, // 用户是否已交互
@@ -63,20 +65,20 @@ Page({
     currentDemoImage: '/images/before.jpg', // 当前显示的图片
     currentImageType: 'before', // 当前图片类型：before/after
     currentImageLabel: '变身前', // 当前图片标签
-    
+
     // 滚动相关
     scrollTop: 0, // AI分析内容滚动位置
-    
+
     // LLM输出控制
     llmOutputStarted: false, // 标记LLM是否已开始输出
-    
+
     userInviteCode: '', // 用户的邀请码
-    inviteQRCodeUrl:'', // 用户邀请二维码
-    inviterCode: '',     // 邀请人的邀请码
+    inviteQRCodeUrl: '', // 用户邀请二维码
+    inviterCode: '', // 邀请人的邀请码
     userInfo: null,
     points: 0,
     generateCount: 0,
-    
+
     // 登录相关
     hasShownLoginModal: false, // 是否已经显示过登录弹窗
     isLoggingIn: false, // 是否正在登录中
@@ -89,22 +91,22 @@ Page({
       title: '正在加载人物造型...',
       mask: true
     })
-    
+
     // 检查API配置
     if (!API_CONFIG.FAL_AI.API_KEY) {
       API_CONFIG.debugWarn('AI API Key not configured, will use fallback mode')
     }
-    
+
     // 获取系统信息，设置状态栏高度
     const systemInfo = wx.getSystemInfoSync()
     this.setData({
-      step: 0,  // 从介绍页面开始
+      step: 0, // 从介绍页面开始
       statusBarHeight: systemInfo.statusBarHeight || 20
     })
-    
+
     setTimeout(() => {
       wx.hideLoading()
-      
+
       // 页面加载完成后，自动弹出微信授权登录弹窗
       this.autoShowLoginModal()
     }, 1000)
@@ -135,7 +137,7 @@ Page({
   // 预加载demo展示图片
   preloadDemoImages() {
     const demoImages = ['/images/before.jpg', '/images/after.jpg']
-    
+
     demoImages.forEach(imagePath => {
       wx.getImageInfo({
         src: imagePath,
@@ -208,21 +210,21 @@ Page({
       itemList: ['从相册选择', '拍照'],
       success: (res) => {
         let sourceType = res.tapIndex === 0 ? ['album'] : ['camera']
-        
-    wx.chooseImage({
-      count: 1,
-      sizeType: ['compressed'],
+
+        wx.chooseImage({
+          count: 1,
+          sizeType: ['compressed'],
           sourceType: sourceType,
-      success: (res) => {
+          success: (res) => {
             wx.showLoading({
               title: '正在处理...',
               mask: true
             })
-            
+
             setTimeout(() => {
-        this.setData({
-          userAvatar: res.tempFilePaths[0],
-          step: 1
+              this.setData({
+                userAvatar: res.tempFilePaths[0],
+                step: 1
               })
               wx.hideLoading()
               wx.showToast({
@@ -247,13 +249,13 @@ Page({
   selectGender(e) {
     const genderId = e.currentTarget.dataset.id
     const selectedGender = this.data.genderOptions.find(gender => gender.id === genderId)
-    
+
     // 根据性别加载对应的发型列表
     const hairStylesList = API_CONFIG.getHairStylesByGender(genderId)
     const trendyHairStylesList = API_CONFIG.getTrendyHairstylesByGender(genderId)
     const babyHairStylesList = API_CONFIG.getBabyHairstylesByGender(genderId)
     const specialHairStylesList = API_CONFIG.getSpecialHairstylesByGender(genderId)
-    
+
     this.setData({
       selectedGender: selectedGender,
       hairStyles: hairStylesList,
@@ -265,14 +267,14 @@ Page({
       selectedStyleType: null, // 重置样式选择
       selectedHairColor: null, // 重置颜色选择
       selectedDyeingType: null, // 重置染发类型选择
-      selectedHairStyle: null,  // 重置发型选择
+      selectedHairStyle: null, // 重置发型选择
       showPresetGroup: true, // 重置预设发型组状态（默认展开）
       showCustomGroup: false // 重置自定义发型组状态
     })
 
     // 提供触觉反馈
     wx.vibrateShort()
-    
+
     wx.showToast({
       title: `已选择${selectedGender.name}发型`,
       icon: 'success',
@@ -284,14 +286,14 @@ Page({
   selectHairLength(e) {
     const lengthId = parseInt(e.currentTarget.dataset.id)
     const selectedLength = this.data.hairLengths.find(length => length.id === lengthId)
-    
+
     this.setData({
       selectedHairLength: selectedLength
     })
 
     // 提供触觉反馈
     wx.vibrateShort()
-    
+
     wx.showToast({
       title: `已选择${selectedLength.name}`,
       icon: 'success',
@@ -303,14 +305,14 @@ Page({
   selectBangsType(e) {
     const bangsId = parseInt(e.currentTarget.dataset.id)
     const selectedBangs = this.data.bangsTypes.find(bangs => bangs.id === bangsId)
-    
+
     this.setData({
       selectedBangsType: selectedBangs
     })
 
     // 提供触觉反馈
     wx.vibrateShort()
-    
+
     wx.showToast({
       title: `已选择${selectedBangs.name}`,
       icon: 'success',
@@ -322,14 +324,14 @@ Page({
   selectStyleType(e) {
     const styleId = parseInt(e.currentTarget.dataset.id)
     const selectedStyle = this.data.styleTypes.find(style => style.id === styleId)
-    
+
     this.setData({
       selectedStyleType: selectedStyle
     })
 
     // 提供触觉反馈
     wx.vibrateShort()
-    
+
     wx.showToast({
       title: `已选择${selectedStyle.name}`,
       icon: 'success',
@@ -341,14 +343,14 @@ Page({
   selectHairColor(e) {
     const colorId = parseInt(e.currentTarget.dataset.id)
     const selectedColor = this.data.hairColors.find(color => color.id === colorId)
-    
+
     this.setData({
       selectedHairColor: selectedColor
     })
 
     // 提供触觉反馈
     wx.vibrateShort()
-    
+
     wx.showToast({
       title: `已选择${selectedColor.name}`,
       icon: 'success',
@@ -360,14 +362,14 @@ Page({
   selectDyeingType(e) {
     const dyeingId = parseInt(e.currentTarget.dataset.id)
     const selectedDyeing = this.data.dyeingTypes.find(dyeing => dyeing.id === dyeingId)
-    
+
     this.setData({
       selectedDyeingType: selectedDyeing
     })
 
     // 提供触觉反馈
     wx.vibrateShort()
-    
+
     wx.showToast({
       title: `已选择${selectedDyeing.name}`,
       icon: 'success',
@@ -383,7 +385,7 @@ Page({
 
     // 提供触觉反馈
     wx.vibrateShort()
-    
+
     if (this.data.showPresetGroup) {
       wx.showToast({
         title: '展开预设发型',
@@ -401,7 +403,7 @@ Page({
 
     // 提供触觉反馈
     wx.vibrateShort()
-    
+
     if (this.data.showCustomGroup) {
       wx.showToast({
         title: '展开自定义选项',
@@ -438,11 +440,11 @@ Page({
 
     // 检查是否需要选择具体发型
     const hasSpecificStyle = this.data.selectedHairStyle
-    const hasAnyCustomization = this.data.selectedHairLength || 
-                                this.data.selectedBangsType || 
-                                this.data.selectedStyleType || 
-                                this.data.selectedHairColor || 
-                                this.data.selectedDyeingType
+    const hasAnyCustomization = this.data.selectedHairLength ||
+      this.data.selectedBangsType ||
+      this.data.selectedStyleType ||
+      this.data.selectedHairColor ||
+      this.data.selectedDyeingType
 
     // 如果用户没有选择具体发型也没有任何定制选项，提示至少选择一个选项
     if (!hasSpecificStyle && !hasAnyCustomization) {
@@ -457,22 +459,22 @@ Page({
     // 确保有发型数据可用（即使用户没有选择具体发型）
     if (!this.data.hairStyles || this.data.hairStyles.length === 0) {
       const hairStylesList = API_CONFIG.getHairStylesByGender(this.data.selectedGender.id)
-    this.setData({
-        hairStyles: hairStylesList
-    })
-    }
-    
-    // 设置处理状态并开始生成
       this.setData({
-      isProcessing: true,
-        step: 1.5, // 进入变化动画阶段
-        progressWidth: 0,
-        progressText: '正在连接AI服务...'
+        hairStyles: hairStylesList
       })
-      
+    }
+
+    // 设置处理状态并开始生成
+    this.setData({
+      isProcessing: true,
+      step: 1.5, // 进入变化动画阶段
+      progressWidth: 0,
+      progressText: '正在连接AI服务...'
+    })
+
     // 提供触觉反馈
     wx.vibrateShort()
-    
+
     wx.showToast({
       title: '开始AI魔法变身',
       icon: 'success',
@@ -489,7 +491,7 @@ Page({
   selectHairStyle(e) {
     const styleId = parseInt(e.currentTarget.dataset.id)
     const selectedStyle = this.data.hairStyles.find(style => style.id === styleId)
-    
+
     // 只设置选中状态，不直接开始生成
     this.setData({
       selectedHairStyle: selectedStyle
@@ -497,7 +499,7 @@ Page({
 
     // 提供触觉反馈
     wx.vibrateShort()
-    
+
     wx.showToast({
       title: `已选择${selectedStyle.name}`,
       icon: 'success',
@@ -508,16 +510,51 @@ Page({
   // 开始变化动画和进度模拟
   startTransformationAnimation() {
     // 重新设计进度步骤，前端动画和后台AI处理并行进行
-    const progressSteps = [
-      { width: 10, text: '🔍 正在分析用户图片特征...', delay: 600 },
-      { width: 20, text: '👤 识别面部轮廓和比例...', delay: 700 },
-      { width: 30, text: '🎨 解析选定的发型颜色...', delay: 600 },
-      { width: 40, text: '💇‍♀️ 加载发型模板数据...', delay: 500 },
-      { width: 50, text: '🤖 启动AI智能引擎...', delay: 800 },
-      { width: 60, text: '⚡ AI正在理解发型需求...', delay: 900 },
-      { width: 70, text: '🎭 生成个性化发型方案...', delay: 1000 },
-      { width: 80, text: '✨ 调整发型与脸型匹配度...', delay: 800 },
-      { width: 90, text: '🔧 精细优化发型细节...', delay: 700 }
+    const progressSteps = [{
+        width: 10,
+        text: '🔍 正在分析用户图片特征...',
+        delay: 600
+      },
+      {
+        width: 20,
+        text: '👤 识别面部轮廓和比例...',
+        delay: 700
+      },
+      {
+        width: 30,
+        text: '🎨 解析选定的发型颜色...',
+        delay: 600
+      },
+      {
+        width: 40,
+        text: '💇‍♀️ 加载发型模板数据...',
+        delay: 500
+      },
+      {
+        width: 50,
+        text: '🤖 启动AI智能引擎...',
+        delay: 800
+      },
+      {
+        width: 60,
+        text: '⚡ AI正在理解发型需求...',
+        delay: 900
+      },
+      {
+        width: 70,
+        text: '🎭 生成个性化发型方案...',
+        delay: 1000
+      },
+      {
+        width: 80,
+        text: '✨ 调整发型与脸型匹配度...',
+        delay: 800
+      },
+      {
+        width: 90,
+        text: '🔧 精细优化发型细节...',
+        delay: 700
+      }
     ]
 
     let currentStep = 0
@@ -541,7 +578,7 @@ Page({
       if (currentStep < progressSteps.length) {
         const step = progressSteps[currentStep]
         const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(1)
-        
+
         this.setData({
           progressWidth: step.width,
           progressText: step.text,
@@ -579,7 +616,7 @@ Page({
           progressWidth: 100,
           progressText: '🎉 魔法变身大功告成！'
         })
-        
+
         // 短暂延迟后显示结果
         setTimeout(() => {
           this.setData({
@@ -626,7 +663,7 @@ Page({
     try {
       // 首先将图片转换为base64
       const imageBase64 = await this.convertImageToBase64(this.data.userAvatar)
-      
+
       // 根据模式选择提示词
       let dynamicPrompt
       if (this.data.isAutoMode && this.data.finalFluxPrompt) {
@@ -648,21 +685,21 @@ Page({
           API_CONFIG.debugLog('使用自定义特征的提示词:', dynamicPrompt)
         }
       }
-      
+
       // 打印调试信息
       API_CONFIG.debugLog('=== AI 请求调试信息 ===')
       API_CONFIG.debugLog('当前模式:', this.data.isAutoMode ? 'AI自动模式' : '自由探索模式')
-      
+
       if (this.data.isAutoMode) {
         API_CONFIG.debugLog('AI分析推荐:', this.data.aiRecommendation)
       } else {
-        API_CONFIG.debugLog('选择的发型:', this.data.selectedHairStyle?.name || '未选择')
-        API_CONFIG.debugLog('选择的长度:', this.data.selectedHairLength?.name || '未选择')
-        API_CONFIG.debugLog('选择的刘海:', this.data.selectedBangsType?.name || '未选择')
-        API_CONFIG.debugLog('选择的样式:', this.data.selectedStyleType?.name || '未选择')
-        API_CONFIG.debugLog('选择的颜色:', this.data.selectedHairColor?.name || '未选择')
-        API_CONFIG.debugLog('选择的染发类型:', this.data.selectedDyeingType?.name || '未选择')
-        
+        API_CONFIG.debugLog('选择的发型:', this.data.selectedHairStyle ? .name || '未选择')
+        API_CONFIG.debugLog('选择的长度:', this.data.selectedHairLength ? .name || '未选择')
+        API_CONFIG.debugLog('选择的刘海:', this.data.selectedBangsType ? .name || '未选择')
+        API_CONFIG.debugLog('选择的样式:', this.data.selectedStyleType ? .name || '未选择')
+        API_CONFIG.debugLog('选择的颜色:', this.data.selectedHairColor ? .name || '未选择')
+        API_CONFIG.debugLog('选择的染发类型:', this.data.selectedDyeingType ? .name || '未选择')
+
         // 显示提示词生成策略
         if (this.data.selectedHairStyle) {
           API_CONFIG.debugLog('📍 提示词生成策略: 基于具体发型模板 + 用户定制选项')
@@ -670,11 +707,11 @@ Page({
           API_CONFIG.debugLog('📍 提示词生成策略: 纯用户定制选项（无具体发型约束）')
         }
       }
-      
+
       API_CONFIG.debugLog('动态生成的提示词:', dynamicPrompt)
       API_CONFIG.debugLog('图片Base64长度:', imageBase64.length)
       API_CONFIG.debugLog('========================')
-      
+
       // 获取当前选择的发型（用于判断是否使用LORA模型）
       let currentHairStyle = null
       if (this.data.selectedHairStyle) {
@@ -684,18 +721,24 @@ Page({
         const recommendedStyle = this.data.recommendedStyles[this.data.currentStyleIndex]
         if (recommendedStyle.fluxPrompt) {
           // 如果推荐样式包含栗子头相关的提示词，标记为使用LORA
-          if (recommendedStyle.fluxPrompt.includes('rounded dome shape') || 
-              recommendedStyle.fluxPrompt.includes('chestnut-like silhouette') ||
-              recommendedStyle.name === '栗子头') {
-            currentHairStyle = { useLora: true, name: '栗子头' }
+          if (recommendedStyle.fluxPrompt.includes('rounded dome shape') ||
+            recommendedStyle.fluxPrompt.includes('chestnut-like silhouette') ||
+            recommendedStyle.name === '栗子头') {
+            currentHairStyle = {
+              useLora: true,
+              name: '栗子头'
+            }
           }
         }
       }
 
       // 使用新的API配置生成方法
-      const { apiConfig, requestData } = API_CONFIG.generateHairStyleRequest(
-        imageBase64, 
-        dynamicPrompt, 
+      const {
+        apiConfig,
+        requestData
+      } = API_CONFIG.generateHairStyleRequest(
+        imageBase64,
+        dynamicPrompt,
         currentHairStyle
       )
 
@@ -707,10 +750,10 @@ Page({
       API_CONFIG.debugLog('最终确认 - 使用模型:', apiConfig.modelType)
       API_CONFIG.debugLog('最终确认 - API端点:', apiConfig.baseUrl)
       API_CONFIG.debugLog('最终确认 - 是否LORA:', apiConfig.useLora)
-      API_CONFIG.debugLog('最终确认 - 发型名称:', currentHairStyle?.name || '未指定')
+      API_CONFIG.debugLog('最终确认 - 发型名称:', currentHairStyle ? .name || '未指定')
       API_CONFIG.debugLog('最终确认 - 提示词:', requestData.prompt)
       API_CONFIG.debugLog('最终确认 - 随机种子:', requestData.seed)
-      
+
       if (apiConfig.useLora) {
         API_CONFIG.debugLog('🎯 栗子头 LORA 模型最终确认:')
         API_CONFIG.debugLog('  - 即将使用 flux kontext dev + lora')
@@ -720,7 +763,7 @@ Page({
       API_CONFIG.debugLog('===============================')
 
       const response = await this.callFalAI(requestData, apiConfig)
-      
+
       if (response.success) {
         if (response.data.images && response.data.images.length > 0) {
           // LORA 模型成功响应的特殊日志
@@ -751,7 +794,7 @@ Page({
             aiCompleted: true,
             aiProcessing: false
           })
-          
+
           wx.showToast({
             title: '✨ AI魔法完成！',
             icon: 'success',
@@ -765,59 +808,59 @@ Page({
       } else {
         // API调用失败，显示错误信息并使用Canvas fallback
         API_CONFIG.debugError('❌ AI API failed:', response.error)
-        
+
         // LORA 模型调用失败的特殊错误日志
         if (apiConfig.useLora) {
           API_CONFIG.debugError('💥 === 栗子头 LORA 模型调用失败 ===')
           API_CONFIG.debugError('🔥 LORA模型调用失败详情:')
-          API_CONFIG.debugError('  - 失败的发型:', currentHairStyle?.name || '栗子头')
+          API_CONFIG.debugError('  - 失败的发型:', currentHairStyle ? .name || '栗子头')
           API_CONFIG.debugError('  - 失败的端点:', apiConfig.baseUrl)
           API_CONFIG.debugError('  - 错误信息:', response.error)
           API_CONFIG.debugError('  - 可能原因: LORA文件问题、网络问题或API限制')
           API_CONFIG.debugError('  - 建议操作: 将自动回退到标准模型')
           API_CONFIG.debugError('========================================')
-          
+
           wx.showToast({
             title: 'LORA模型繁忙，使用预览模式',
             icon: 'none',
             duration: 2000
           })
         } else {
-        wx.showToast({
-          title: 'AI服务繁忙，使用预览模式',
-          icon: 'none',
-          duration: 2000
-        })
+          wx.showToast({
+            title: 'AI服务繁忙，使用预览模式',
+            icon: 'none',
+            duration: 2000
+          })
         }
-        
+
         this.generateResultWithCanvas()
       }
     } catch (error) {
       API_CONFIG.debugError('❌ AI generation error:', error)
-      
+
       // LORA 模型异常的特殊错误日志
       if (apiConfig && apiConfig.useLora) {
         API_CONFIG.debugError('💥 === 栗子头 LORA 模型异常 ===')
         API_CONFIG.debugError('🔥 LORA模型异常详情:')
-        API_CONFIG.debugError('  - 异常的发型:', currentHairStyle?.name || '栗子头')
+        API_CONFIG.debugError('  - 异常的发型:', currentHairStyle ? .name || '栗子头')
         API_CONFIG.debugError('  - 异常类型:', error.name || 'Unknown')
         API_CONFIG.debugError('  - 异常信息:', error.message || error)
         API_CONFIG.debugError('  - 建议操作: 检查网络连接和LORA配置')
         API_CONFIG.debugError('=====================================')
-        
+
         wx.showToast({
           title: 'LORA模型网络异常，使用预览模式',
           icon: 'none',
           duration: 2000
         })
       } else {
-      wx.showToast({
-        title: '网络不稳定，使用预览模式',
-        icon: 'none',
-        duration: 2000
-      })
+        wx.showToast({
+          title: '网络不稳定，使用预览模式',
+          icon: 'none',
+          duration: 2000
+        })
       }
-      
+
       this.generateResultWithCanvas()
     }
   },
@@ -840,7 +883,7 @@ Page({
     API_CONFIG.debugLog('模型类型:', apiConfig.modelType)
     API_CONFIG.debugLog('API端点:', apiConfig.baseUrl)
     API_CONFIG.debugLog('是否使用LORA:', apiConfig.useLora)
-    
+
     if (apiConfig.useLora) {
       API_CONFIG.debugLog('🔥 LORA模型调用详情:')
       API_CONFIG.debugLog('  - loras 参数:', requestData.loras ? '已配置' : '未配置')
@@ -852,13 +895,13 @@ Page({
       }
       API_CONFIG.debugLog('  - LORA 参数格式验证:', requestData.loras ? '✅ 正确格式' : '❌ 格式错误')
     }
-    
+
     API_CONFIG.debugLog('📤 请求详情:')
     API_CONFIG.debugLog('  - 请求方法: POST')
     API_CONFIG.debugLog('  - 超时时间:', API_CONFIG.FAL_AI.TIMEOUT + 'ms')
     API_CONFIG.debugLog('  - 请求头: Authorization, Content-Type, User-Agent')
-    API_CONFIG.debugLog('  - 提示词:', requestData.prompt?.substring(0, 100) + '...')
-    API_CONFIG.debugLog('  - 图片数据大小:', requestData.image_url?.length + ' 字符')
+    API_CONFIG.debugLog('  - 提示词:', requestData.prompt ? .substring(0, 100) + '...')
+    API_CONFIG.debugLog('  - 图片数据大小:', requestData.image_url ? .length + ' 字符')
     API_CONFIG.debugLog('  - 其他参数:', {
       guidance_scale: requestData.guidance_scale,
       safety_tolerance: requestData.safety_tolerance,
@@ -881,14 +924,14 @@ Page({
         success: (res) => {
           const endTime = Date.now()
           const duration = endTime - startTime
-          
+
           API_CONFIG.debugLog('📥 === API 响应成功 ===')
           API_CONFIG.debugLog('响应时间:', new Date().toLocaleString())
           API_CONFIG.debugLog('调用耗时:', duration + 'ms')
           API_CONFIG.debugLog('状态码:', res.statusCode)
           API_CONFIG.debugLog('使用的模型:', apiConfig.modelType)
           API_CONFIG.debugLog('API端点:', apiConfig.baseUrl)
-          
+
           if (apiConfig.useLora) {
             API_CONFIG.debugLog('🎯 === FLUX KONTEXT LORA 响应成功 ===')
             API_CONFIG.debugLog('  - 🚀 LORA模型调用成功！')
@@ -896,15 +939,15 @@ Page({
             API_CONFIG.debugLog('  - 📊 响应数据类型:', typeof res.data)
             if (res.data && res.data.images) {
               API_CONFIG.debugLog('  - 🎨 生成图片数量:', res.data.images.length)
-              API_CONFIG.debugLog('  - 🖼️ 首张图片URL前缀:', res.data.images[0]?.url?.substring(0, 50) + '...')
+              API_CONFIG.debugLog('  - 🖼️ 首张图片URL前缀:', res.data.images[0] ? .url ? .substring(0, 50) + '...')
               API_CONFIG.debugLog('  - ✨ LORA特化效果:', '栗子头造型已应用')
             }
             API_CONFIG.debugLog('  - 🔥 LORA处理状态: 完美成功')
             API_CONFIG.debugLog('==========================================')
           }
-          
+
           API_CONFIG.debugLog('完整响应数据:', res.data)
-          
+
           if (res.statusCode === 200) {
             API_CONFIG.debugLog('✅ API调用成功完成')
             resolve({
@@ -915,7 +958,7 @@ Page({
             API_CONFIG.debugError('❌ API响应状态异常:')
             API_CONFIG.debugError('状态码:', res.statusCode)
             API_CONFIG.debugError('错误详情:', res.data)
-            
+
             if (apiConfig.useLora) {
               API_CONFIG.debugError('🔥 === FLUX KONTEXT LORA HTTP错误诊断 ===')
               API_CONFIG.debugError('  - ❌ LORA API调用返回错误状态')
@@ -933,7 +976,7 @@ Page({
               API_CONFIG.debugError('  - 🔄 建议: 尝试使用标准flux模型作为备选方案')
               API_CONFIG.debugError('============================================')
             }
-            
+
             resolve({
               success: false,
               error: `HTTP ${res.statusCode}: ${res.data?.detail || res.data?.message || 'Unknown error'}`
@@ -943,7 +986,7 @@ Page({
         fail: (err) => {
           const endTime = Date.now()
           const duration = endTime - startTime
-          
+
           API_CONFIG.debugError('💥 === API 调用失败 ===')
           API_CONFIG.debugError('失败时间:', new Date().toLocaleString())
           API_CONFIG.debugError('调用耗时:', duration + 'ms')
@@ -951,7 +994,7 @@ Page({
           API_CONFIG.debugError('失败的端点:', apiConfig.baseUrl)
           API_CONFIG.debugError('是否LORA调用:', apiConfig.useLora)
           API_CONFIG.debugError('错误详情:', err)
-          
+
           if (apiConfig.useLora) {
             API_CONFIG.debugError('🔥 === FLUX KONTEXT LORA 调用失败诊断 ===')
             API_CONFIG.debugError('  - ❌ 栗子头发型生成失败')
@@ -968,7 +1011,7 @@ Page({
             API_CONFIG.debugError('  - 🚨 建议回退到标准flux模型')
             API_CONFIG.debugError('=============================================')
           }
-          
+
           resolve({
             success: false,
             error: err.errMsg || 'Network error'
@@ -987,13 +1030,13 @@ Page({
         success: (res) => {
           // 检测图片格式
           let mimeType = 'image/jpeg'
-          
+
           if (imagePath.toLowerCase().includes('.png')) {
             mimeType = 'image/png'
           } else if (imagePath.toLowerCase().includes('.webp')) {
             mimeType = 'image/webp'
           }
-          
+
           const base64Data = `data:${mimeType};base64,${res.data}`
           resolve(base64Data)
         },
@@ -1020,17 +1063,17 @@ Page({
 
     // 使用Canvas生成合成图像
     const ctx = wx.createCanvasContext('resultCanvas', this)
-    
+
     // 先绘制用户头像
     ctx.drawImage(this.data.userAvatar, 0, 0, 300, 300)
-    
+
     // 再绘制发型参考图（如果有的话）
     if (this.data.selectedHairStyle && this.data.selectedHairStyle.image) {
       ctx.globalAlpha = 0.3 // 设置透明度以显示叠加效果
       ctx.drawImage(this.data.selectedHairStyle.image, 0, 0, 300, 300)
       ctx.globalAlpha = 1.0 // 恢复透明度
     }
-    
+
     ctx.draw(false, () => {
       setTimeout(() => {
         wx.canvasToTempFilePath({
@@ -1103,7 +1146,7 @@ Page({
 
           // 提供触觉反馈
           wx.vibrateShort()
-          
+
           wx.showToast({
             title: '开始重新生成',
             icon: 'success',
@@ -1300,7 +1343,7 @@ Page({
             withShareTicket: true,
             menus: ['shareAppMessage', 'shareTimeline']
           })
-          
+
           // 给用户一个视觉提示，指向右上角
           wx.showToast({
             title: '请点击右上角【···】分享',
@@ -1328,13 +1371,13 @@ Page({
     })
 
     console.log(`🖼️ 开始生成分享图片，原图URL: ${this.data.resultImage}`)
-    
+
     // 先进行图片预处理验证
     this.preprocessImage(this.data.resultImage)
       .then(validImagePath => {
         console.log(`✅ 图片预处理成功: ${validImagePath}`)
-        
-    // 如果是网络图片，先下载到本地
+
+        // 如果是网络图片，先下载到本地
         if (validImagePath.startsWith('http')) {
           return this.downloadImageWithRetry(validImagePath, 3)
         } else {
@@ -1349,7 +1392,7 @@ Page({
       .catch(error => {
         console.error('❌ 图片处理失败:', error)
         wx.hideLoading()
-        
+
         // 检查是否是域名配置问题
         if (error.message && error.message.includes('domain list')) {
           wx.showModal({
@@ -1393,16 +1436,16 @@ Page({
     return new Promise((resolve, reject) => {
       const attemptDownload = (attempt) => {
         console.log(`📥 尝试下载图片 (第${attempt}次尝试): ${url}`)
-        
-      wx.downloadFile({
+
+        wx.downloadFile({
           url: url,
           header: {
             'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X) AppleWebKit/605.1.15'
           },
-        success: (res) => {
+          success: (res) => {
             console.log(`📋 下载响应状态: ${res.statusCode}`)
-            
-          if (res.statusCode === 200) {
+
+            if (res.statusCode === 200) {
               // 验证下载的图片是否有效
               wx.getImageInfo({
                 src: res.tempFilePath,
@@ -1415,7 +1458,7 @@ Page({
                   if (attempt < retryCount) {
                     console.log(`🔄 图片验证失败，准备重试 (${attempt + 1}/${retryCount})`)
                     setTimeout(() => attemptDownload(attempt + 1), 1000 * attempt)
-          } else {
+                  } else {
                     reject(new Error(`图片验证失败: ${imageError.errMsg}`))
                   }
                 }
@@ -1428,18 +1471,18 @@ Page({
               } else {
                 reject(new Error(`下载失败，状态码: ${res.statusCode}`))
               }
-          }
-        },
+            }
+          },
           fail: (downloadError) => {
             console.error(`❌ 下载请求失败:`, downloadError)
-            
+
             // 检查是否是域名配置问题
             if (downloadError.errMsg && downloadError.errMsg.includes('domain list')) {
               console.error(`🚨 域名配置问题: ${downloadError.errMsg}`)
               reject(new Error(`域名配置问题: 请在微信小程序后台的"开发设置"中，将 ${this.extractDomainFromUrl(url)} 添加到 downloadFile 合法域名列表中`))
               return
             }
-            
+
             if (attempt < retryCount) {
               console.log(`🔄 下载请求失败，准备重试 (${attempt + 1}/${retryCount})`)
               setTimeout(() => attemptDownload(attempt + 1), 1000 * attempt)
@@ -1449,7 +1492,7 @@ Page({
           }
         })
       }
-      
+
       attemptDownload(1)
     })
   },
@@ -1478,7 +1521,7 @@ Page({
       // 检查是否是已知的可信域名（fal.ai），跳过验证直接返回
       const trustedDomains = ['fal.media', 'v3.fal.media', 'storage.googleapis.com']
       const isTrustedDomain = trustedDomains.some(domain => imagePath.includes(domain))
-      
+
       if (isTrustedDomain) {
         console.log(`📋 跳过可信域名验证: ${imagePath}`)
         resolve(imagePath)
@@ -1522,7 +1565,10 @@ Page({
       },
       fail: () => {
         // 如果获取图片信息失败，使用默认尺寸
-        const defaultImageInfo = { width: 500, height: 500 }
+        const defaultImageInfo = {
+          width: 500,
+          height: 500
+        }
         this.drawShareCanvasWithQRCode(imagePath, defaultImageInfo)
       }
     })
@@ -1564,11 +1610,11 @@ Page({
   // 绘制带小程序二维码的分享画布
   drawShareCanvasWithQRCode(imagePath, imageInfo) {
     const ctx = wx.createCanvasContext('shareCanvas', this)
-    
+
     // 设置画布尺寸为手机屏幕比例 (9:16，全屏效果)
     const canvasWidth = 750
     const canvasHeight = 1334 // iPhone 6/7/8比例
-    
+
     // 创建强烈的渐变背景 - 从深紫到亮紫再到金色
     const gradient = ctx.createLinearGradient(0, 0, canvasWidth, canvasHeight)
     gradient.addColorStop(0, '#4c1d95') // 深紫色
@@ -1577,7 +1623,7 @@ Page({
     gradient.addColorStop(1, '#f59e0b') // 金色
     ctx.setFillStyle(gradient)
     ctx.fillRect(0, 0, canvasWidth, canvasHeight)
-    
+
     // 添加装饰性几何图形增强视觉效果
     ctx.setGlobalAlpha(0.1)
     ctx.setFillStyle('#ffffff')
@@ -1590,29 +1636,29 @@ Page({
     ctx.arc(canvasWidth * 0.2, canvasHeight * 0.8, 120, 0, 2 * Math.PI)
     ctx.fill()
     ctx.setGlobalAlpha(1)
-    
+
     // 顶部标题区域 - 大胆的设计
     ctx.setFillStyle('#ffffff')
     ctx.setFontSize(56)
     ctx.setTextAlign('center')
     ctx.setGlobalAlpha(0.95)
     ctx.fillText('✨ 紫色AI造型师', canvasWidth / 2, 80)
-    
+
     ctx.setFontSize(32)
     ctx.setGlobalAlpha(0.9)
     ctx.fillText('AI魔法变身 · 完美蜕变', canvasWidth / 2, 130)
     ctx.setGlobalAlpha(1)
-    
+
     // Before/After 对比图片布局
     const maxImageHeight = 650 // 最大图片高度
     const imageSpacing = 20 // 图片之间的间距
     const maxSingleImageWidth = 320 // 最大单张图片宽度
     const imageY = 220 // 与顶部文字留出更多空白，为标签预留空间
-    
+
     // 计算等比例缩放后的图片尺寸
     const imageAspectRatio = imageInfo.width / imageInfo.height
     let singleImageWidth, singleImageHeight
-    
+
     if (imageAspectRatio >= 1) {
       // 横图或正方形：以宽度为基准
       singleImageWidth = Math.min(maxSingleImageWidth, maxImageHeight * imageAspectRatio)
@@ -1621,52 +1667,52 @@ Page({
       // 竖图：以高度为基准
       singleImageHeight = maxImageHeight
       singleImageWidth = singleImageHeight * imageAspectRatio
-      
+
       // 如果宽度超出限制，重新以宽度为基准计算
       if (singleImageWidth > maxSingleImageWidth) {
         singleImageWidth = maxSingleImageWidth
         singleImageHeight = singleImageWidth / imageAspectRatio
       }
     }
-    
+
     // 计算左右图片的位置
     const leftImageX = (canvasWidth - singleImageWidth * 2 - imageSpacing) / 2
     const rightImageX = leftImageX + singleImageWidth + imageSpacing
-    
+
     // 绘制标签文字（在图片上方）
     ctx.setFillStyle('#ffffff')
     ctx.setFontSize(36)
     ctx.setTextAlign('center')
     ctx.setGlobalAlpha(0.95)
-    
+
     // 变身前标签
     ctx.fillText('变身前', leftImageX + singleImageWidth / 2, imageY - 30)
-    
+
     // 变身后标签
     ctx.fillText('变身后', rightImageX + singleImageWidth / 2, imageY - 30)
-    
+
     ctx.setGlobalAlpha(1)
-    
+
     // 为图片添加发光边框效果
     ctx.shadowColor = '#ffffff'
     ctx.shadowBlur = 25
     ctx.shadowOffsetX = 0
     ctx.shadowOffsetY = 0
-    
+
     const cornerRadius = 25
     const padding = 15
-    
+
     // 绘制左侧图片背景（变身前）
     ctx.setFillStyle('#ffffff')
     ctx.setGlobalAlpha(0.25)
     this.drawRoundRect(ctx, leftImageX - padding, imageY - padding, singleImageWidth + padding * 2, singleImageHeight + padding * 2, cornerRadius)
     ctx.fill()
-    
+
     // 绘制右侧图片背景（变身后）
     this.drawRoundRect(ctx, rightImageX - padding, imageY - padding, singleImageWidth + padding * 2, singleImageHeight + padding * 2, cornerRadius)
     ctx.fill()
     ctx.setGlobalAlpha(1)
-    
+
     // 绘制变身前图片（原始头像）- 等比例缩放到容器内
     if (this.data.userAvatar) {
       // 获取原始图片信息并等比例缩放
@@ -1675,7 +1721,7 @@ Page({
         success: (originalImageInfo) => {
           const originalAspectRatio = originalImageInfo.width / originalImageInfo.height
           let leftImageWidth, leftImageHeight, leftImageDrawX, leftImageDrawY
-          
+
           if (originalAspectRatio > singleImageWidth / singleImageHeight) {
             // 原图较宽，以宽度为基准
             leftImageWidth = singleImageWidth
@@ -1689,13 +1735,13 @@ Page({
             leftImageDrawX = leftImageX + (singleImageWidth - leftImageWidth) / 2
             leftImageDrawY = imageY
           }
-          
+
           ctx.drawImage(this.data.userAvatar, leftImageDrawX, leftImageDrawY, leftImageWidth, leftImageHeight)
-          
+
           // 绘制变身后图片（换发型后的结果）- 等比例缩放到容器内
           const resultAspectRatio = imageInfo.width / imageInfo.height
           let rightImageWidth, rightImageHeight, rightImageDrawX, rightImageDrawY
-          
+
           if (resultAspectRatio > singleImageWidth / singleImageHeight) {
             // 结果图较宽，以宽度为基准
             rightImageWidth = singleImageWidth
@@ -1709,20 +1755,20 @@ Page({
             rightImageDrawX = rightImageX + (singleImageWidth - rightImageWidth) / 2
             rightImageDrawY = imageY
           }
-          
+
           ctx.drawImage(imagePath, rightImageDrawX, rightImageDrawY, rightImageWidth, rightImageHeight)
-          
+
           // 继续后续的绘制逻辑...
           this.finishShareCanvasDrawing(ctx, canvasWidth, canvasHeight, imageY, singleImageHeight)
         },
         fail: () => {
           // 如果获取原始图片信息失败，使用默认缩放
           ctx.drawImage(this.data.userAvatar, leftImageX, imageY, singleImageWidth, singleImageHeight)
-          
+
           // 绘制结果图片
           const resultAspectRatio = imageInfo.width / imageInfo.height
           let rightImageWidth, rightImageHeight, rightImageDrawX, rightImageDrawY
-          
+
           if (resultAspectRatio > singleImageWidth / singleImageHeight) {
             rightImageWidth = singleImageWidth
             rightImageHeight = singleImageWidth / resultAspectRatio
@@ -1734,9 +1780,9 @@ Page({
             rightImageDrawX = rightImageX + (singleImageWidth - rightImageWidth) / 2
             rightImageDrawY = imageY
           }
-          
+
           ctx.drawImage(imagePath, rightImageDrawX, rightImageDrawY, rightImageWidth, rightImageHeight)
-          
+
           // 继续后续的绘制逻辑...
           this.finishShareCanvasDrawing(ctx, canvasWidth, canvasHeight, imageY, singleImageHeight)
         }
@@ -1745,7 +1791,7 @@ Page({
       // 如果没有原始图片，只绘制结果图片
       const resultAspectRatio = imageInfo.width / imageInfo.height
       let rightImageWidth, rightImageHeight, rightImageDrawX, rightImageDrawY
-      
+
       if (resultAspectRatio > singleImageWidth / singleImageHeight) {
         rightImageWidth = singleImageWidth
         rightImageHeight = singleImageWidth / resultAspectRatio
@@ -1757,13 +1803,13 @@ Page({
         rightImageDrawX = rightImageX + (singleImageWidth - rightImageWidth) / 2
         rightImageDrawY = imageY
       }
-      
+
       ctx.drawImage(imagePath, rightImageDrawX, rightImageDrawY, rightImageWidth, rightImageHeight)
-      
+
       // 继续后续的绘制逻辑...
       this.finishShareCanvasDrawing(ctx, canvasWidth, canvasHeight, imageY, singleImageHeight)
     }
-    
+
     // 重置阴影
     ctx.shadowColor = 'transparent'
     ctx.shadowBlur = 0
@@ -1782,26 +1828,26 @@ Page({
     ctx.setGlobalAlpha(0.9)
     ctx.fillText('扫码立即体验AI魔法变身', canvasWidth / 2, bottomTextY + 50) // 减少行间距
     ctx.setGlobalAlpha(1)
-    
+
     // 绘制小程序二维码在底部中间
     const qrSize = 160 // 增大二维码尺寸
     const qrX = (canvasWidth - qrSize) / 2 // 水平居中
     const qrY = bottomTextY + 100 // 在文字下方，减少间距
-    
+
     // 二维码背景圆角矩形
     ctx.setFillStyle('rgba(255, 255, 255, 0.95)')
     this.drawRoundRect(ctx, qrX - 15, qrY - 15, qrSize + 30, qrSize + 30, 20)
     ctx.fill()
-    
+
     // 绘制小程序二维码
     ctx.drawImage('/images/applet_qrcode_12cm.jpg', qrX, qrY, qrSize, qrSize)
-    
+
     // 二维码说明文字
     ctx.setFillStyle('#000000')
     ctx.setFontSize(24) // 增大说明文字
     ctx.setTextAlign('center')
-    ctx.fillText('扫码体验', qrX + qrSize/2, qrY + qrSize + 35)
-    
+    ctx.fillText('扫码体验', qrX + qrSize / 2, qrY + qrSize + 35)
+
     ctx.draw(false, () => {
       setTimeout(() => {
         wx.canvasToTempFilePath({
@@ -1851,13 +1897,13 @@ Page({
   onShareAppMessage() {
     // 检查是否是邀请分享
     if (this.data.isInviteSharing) {
-    return {
+      return {
         title: `🎭 超神奇的AI造型师！邀请码：${this.data.userInviteCode}，快来体验AI魔法变身吧！`,
         path: `/pages/index/index?inviteCode=${this.data.userInviteCode}`,
         imageUrl: '/images/applet_qrcode_12cm.jpg'
       }
     }
-    
+
     // 默认分享结果
     return {
       title: `🎭 超神奇的AI造型师！邀请码：${this.data.userInviteCode}，快来体验AI魔法变身吧！`,
@@ -1870,12 +1916,12 @@ Page({
   onShareTimeline() {
     // 检查是否是邀请分享
     if (this.data.isInviteSharing) {
-    return {
+      return {
         title: `🎭 超神奇的AI造型师！邀请码：${this.data.userInviteCode}，快来体验AI魔法变身吧！`,
         imageUrl: '/images/applet_qrcode_12cm.jpg'
       }
     }
-    
+
     // 默认分享结果
     return {
       title: `🎭 超神奇的AI造型师！邀请码：${this.data.userInviteCode}，快来体验AI魔法变身吧！`,
@@ -1902,18 +1948,18 @@ Page({
   // 启动自动滑动演示
   startAutoSlideDemo() {
     if (this.data.userInteracted) return
-    
+
     let direction = 1 // 1为向右(变身后)，-1为向左(变身前)
     let currentPosition = this.data.sliderPosition
-    
+
     this.data.autoSlideTimer = setInterval(() => {
       if (this.data.userInteracted) {
         clearInterval(this.data.autoSlideTimer)
         return
       }
-      
+
       currentPosition += direction * 3 // 每次移动3%，更快的速度
-      
+
       // 到达边界时改变方向，并在边界停留一会
       if (currentPosition >= 100) {
         direction = -1
@@ -1926,7 +1972,7 @@ Page({
         // 在变身前图片停留更短时间
         setTimeout(() => {}, 400)
       }
-      
+
       // 更新滑块位置和图片
       this.updateSliderPosition(currentPosition)
     }, 60) // 每60ms更新一次，更快的动画效果
@@ -1936,7 +1982,7 @@ Page({
   updateSliderPosition(position) {
     // 限制范围
     position = Math.max(0, Math.min(100, position))
-    
+
     // 根据位置决定显示哪张图片（50%为分界点）
     let imageData = {}
     if (position < 50) {
@@ -1952,7 +1998,7 @@ Page({
         currentImageLabel: '变身后'
       }
     }
-    
+
     this.setData({
       sliderPosition: position,
       ...imageData
@@ -1973,18 +2019,18 @@ Page({
   // 滑块触摸开始
   onSliderTouchStart(e) {
     this.stopAutoSlideDemo()
-    
+
     // 记录触摸开始的位置
     this.touchStartX = e.touches[0].clientX
     this.containerWidth = 0
-    
+
     // 获取滑动条宽度
     wx.createSelectorQuery().in(this).select('.slider-track').boundingClientRect((rect) => {
       if (rect) {
         this.containerWidth = rect.width
       }
     }).exec()
-    
+
     // 提供触觉反馈
     wx.vibrateShort()
   },
@@ -1992,16 +2038,16 @@ Page({
   // 滑块触摸移动
   onSliderTouchMove(e) {
     if (!this.containerWidth || this.containerWidth === 0) return
-    
+
     const currentX = e.touches[0].clientX
     const deltaX = currentX - this.touchStartX
     const deltaPercent = (deltaX / this.containerWidth) * 100
-    
+
     let newPosition = this.data.sliderPosition + deltaPercent
-    
+
     // 更新位置和图片
     this.updateSliderPosition(newPosition)
-    
+
     // 更新触摸起始点，实现连续滑动
     this.touchStartX = currentX
   },
@@ -2010,9 +2056,9 @@ Page({
   onSliderTouchEnd(e) {
     // 可以在这里添加一些结束时的逻辑
     // 比如自动吸附到0%或100%位置
-    
+
     const currentPosition = this.data.sliderPosition
-    
+
     // 如果接近边界，自动吸附
     if (currentPosition < 20) {
       this.updateSliderPosition(0)
@@ -2125,7 +2171,7 @@ Page({
 
     // 开始显示模拟分析步骤
     this.showSimulatedAnalysisSteps()
-    
+
     // 延迟1秒后开始真正的LLM分析
     setTimeout(() => {
       this.callLLMAnalysis()
@@ -2144,18 +2190,18 @@ Page({
       '🧠 正在匹配最佳发型...',
       '🎯 正在生成个性化建议...'
     ]
-    
+
     let currentStep = 0
-    
+
     const showNextStep = () => {
       // 检查是否还在分析步骤1，并且LLM还没有开始输出
-      if (currentStep < steps.length && 
-          this.data.aiAnalysisStep === 1 && 
-          !this.data.llmOutputStarted) {
-        
+      if (currentStep < steps.length &&
+        this.data.aiAnalysisStep === 1 &&
+        !this.data.llmOutputStarted) {
+
         const currentText = steps[currentStep]
         const formattedText = this.formatAnalysisContent(currentText)
-        
+
         // 只有当LLM还没开始输出时才更新模拟内容
         if (!this.data.llmOutputStarted) {
           this.setData({
@@ -2163,9 +2209,9 @@ Page({
             formattedAnalysisContent: formattedText
           })
         }
-        
+
         currentStep++
-        
+
         // 每600ms显示下一步，但要检查是否被LLM输出打断
         setTimeout(() => {
           // 如果LLM已经开始输出，则停止模拟步骤
@@ -2177,7 +2223,7 @@ Page({
         }, 600)
       }
     }
-    
+
     // 开始显示第一步
     showNextStep()
   },
@@ -2187,7 +2233,7 @@ Page({
     try {
       // 首先将图片转换为base64
       const imageBase64 = await this.convertImageToBase64(this.data.userAvatar)
-      
+
       // 记录开始时间
       const startTime = Date.now()
       this.setData({
@@ -2222,10 +2268,10 @@ Page({
         aiAnalysisStep: 2,
         isProcessing: false // 重要：设置处理完成状态
       })
-      
+
       // 解析最终的FLUX提示词
       this.extractFluxPrompt()
-      
+
       wx.showToast({
         title: '✨ AI分析完成！',
         icon: 'success',
@@ -2234,7 +2280,7 @@ Page({
     } else {
       // 继续接收流式内容
       let currentContent
-      
+
       if (!this.data.llmOutputStarted) {
         // 第一次接收到LLM真实输出，替换所有模拟内容
         currentContent = content
@@ -2246,10 +2292,10 @@ Page({
         // 后续内容，累加
         currentContent = this.data.aiAnalysisContent + content
       }
-      
+
       // 实时格式化内容以便在分析过程中正确显示
       const formattedContent = this.formatAnalysisContent(currentContent)
-      
+
       this.setData({
         aiAnalysisContent: currentContent,
         formattedAnalysisContent: formattedContent
@@ -2292,10 +2338,10 @@ Page({
   // 从分析结果中提取FLUX提示词和用户友好的推荐
   extractFluxPrompt() {
     const content = this.data.aiAnalysisContent
-    
+
     // 从"最终建议"部分提取标准格式的英文指令
     let fluxPrompt = ''
-    
+
     // 尝试多种匹配模式，优先匹配新的标准格式
     const patterns = [
       // 新的标准格式：keep character consistent; only change the haircut:
@@ -2308,7 +2354,7 @@ Page({
       /change the hairstyle to ([^[\n*]+)/i,
       /change hair[^[\n*]*/gi
     ]
-    
+
     for (const pattern of patterns) {
       const match = content.match(pattern)
       if (match) {
@@ -2342,14 +2388,14 @@ Page({
 
     // 提取用户友好的推荐信息
     const recommendation = this.extractUserFriendlyRecommendation(content)
-    
+
     // 格式化分析内容
     const formattedContent = this.formatAnalysisContent(content)
 
     // 解析五款推荐造型
     const recommendedStyles = this.parseRecommendedStyles(content)
     const specialIndex = this.findSpecialRecommendationIndex(content, recommendedStyles)
-    
+
     // 将特别推荐移到第一位
     const sortedStyles = this.sortStylesWithSpecialFirst(recommendedStyles, specialIndex)
 
@@ -2367,7 +2413,7 @@ Page({
   extractUserFriendlyRecommendation(content) {
     API_CONFIG.debugLog('=== 开始提取AI推荐信息 ===')
     API_CONFIG.debugLog('原始内容:', content)
-    
+
     const recommendation = {
       faceShape: '',
       recommendedStyle: '',
@@ -2388,7 +2434,7 @@ Page({
       // 英文格式
       /(round|square|oval|heart|diamond|oblong)\s*(face|shaped)/i
     ]
-    
+
     for (const pattern of faceShapePatterns) {
       const match = content.match(pattern)
       if (match) {
@@ -2400,7 +2446,7 @@ Page({
         else if (faceShape.toLowerCase().includes('heart')) faceShape = '心形脸'
         else if (faceShape.toLowerCase().includes('diamond')) faceShape = '菱形脸'
         else if (faceShape.toLowerCase().includes('oblong')) faceShape = '长形脸'
-        
+
         recommendation.faceShape = faceShape
         API_CONFIG.debugLog('提取到脸型:', faceShape)
         break
@@ -2422,7 +2468,7 @@ Page({
       // 英文格式
       /(layered|bob|pixie|waves|curls|bangs|short|long)\s*(hair|hairstyle|cut)/i
     ]
-    
+
     for (const pattern of stylePatterns) {
       const match = content.match(pattern)
       if (match) {
@@ -2449,7 +2495,7 @@ Page({
       // 英文格式
       /(brown|black|blonde|honey|caramel|chocolate|silver|grey|auburn)\s*(color|hair)/i
     ]
-    
+
     for (const pattern of colorPatterns) {
       const match = content.match(pattern)
       if (match) {
@@ -2462,7 +2508,7 @@ Page({
         else if (color.toLowerCase().includes('caramel')) color = '焦糖色'
         else if (color.toLowerCase().includes('chocolate')) color = '巧克力色'
         else if (color.toLowerCase().includes('silver') || color.toLowerCase().includes('grey')) color = '银灰色'
-        
+
         // 清理格式标记
         color = color.replace(/[*`"]/g, '').trim()
         recommendation.recommendedColor = color
@@ -2485,7 +2531,7 @@ Page({
       // 通用描述
       /这.*?(发型|颜色|搭配).*?(适合|修饰|平衡)[^。]*([^。\n*]+[。]?)/i
     ]
-    
+
     for (const pattern of reasonPatterns) {
       const match = content.match(pattern)
       if (match) {
@@ -2508,14 +2554,14 @@ Page({
 
     API_CONFIG.debugLog('最终推荐结果:', recommendation)
     API_CONFIG.debugLog('=== AI推荐信息提取完成 ===')
-    
+
     return recommendation
   },
 
   // 从内容中智能推断推荐信息
   inferRecommendationFromContent(content, recommendation) {
     API_CONFIG.debugLog('=== 开始智能推断 ===')
-    
+
     // 检测脸型关键词 - 扩展关键词库
     if (!recommendation.faceShape) {
       const faceShapeKeywords = {
@@ -2609,7 +2655,7 @@ Page({
     // 如果仍然没有推荐理由，生成通用理由
     if (!recommendation.reason) {
       let reasonParts = []
-      
+
       if (recommendation.faceShape) {
         if (recommendation.faceShape.includes('圆形')) {
           reasonParts.push('能够拉长脸型，显得更加立体')
@@ -2623,17 +2669,17 @@ Page({
           reasonParts.push('完美修饰脸型')
         }
       }
-      
+
       if (recommendation.recommendedColor) {
         reasonParts.push('颜色与肤色协调，提升整体气质')
       }
-      
+
       if (reasonParts.length > 0) {
         recommendation.reason = reasonParts.join('，') + '，展现您的独特魅力'
       } else {
         recommendation.reason = '根据您的脸型特征和五官比例，这个搭配能够很好地修饰脸型，展现您的气质'
       }
-      
+
       API_CONFIG.debugLog('生成通用理由:', recommendation.reason)
     }
 
@@ -2642,12 +2688,12 @@ Page({
       recommendation.faceShape = '椭圆形脸'
       API_CONFIG.debugLog('设置默认脸型:', recommendation.faceShape)
     }
-    
+
     if (!recommendation.recommendedStyle) {
       recommendation.recommendedStyle = '层次发型'
       API_CONFIG.debugLog('设置默认发型:', recommendation.recommendedStyle)
     }
-    
+
     if (!recommendation.recommendedColor) {
       recommendation.recommendedColor = '自然棕色'
       API_CONFIG.debugLog('设置默认颜色:', recommendation.recommendedColor)
@@ -2660,48 +2706,48 @@ Page({
   parseRecommendedStyles(content) {
     API_CONFIG.debugLog('=== 开始解析五款推荐造型 ===')
     API_CONFIG.debugLog('原始内容:', content)
-    
+
     const styles = []
-    
+
     // 匹配方案格式：**方案一：[风格名称] - [个性标签]**
     // 改进正则表达式，更好地处理各种格式和空白字符
     const solutionPattern = /\*\*方案([一二三四五])[:：]([^*]+?)\*\*\s*\n?([\s\S]*?)(?=\*\*方案[一二三四五]|###\s*💫\s*特别推荐|$)/gi
     let match
-    
+
     API_CONFIG.debugLog('原始内容长度:', content.length)
     API_CONFIG.debugLog('开始匹配方案...')
-    
+
     while ((match = solutionPattern.exec(content)) !== null) {
       const solutionNumber = match[1]
       const titleAndTag = match[2].trim()
       const solutionContent = match[3].trim()
-      
+
       API_CONFIG.debugLog(`=== 解析方案${solutionNumber} ===`)
       API_CONFIG.debugLog('标题和标签:', titleAndTag)
       API_CONFIG.debugLog('方案内容长度:', solutionContent.length)
       API_CONFIG.debugLog('方案内容前200字符:', solutionContent.substring(0, 200))
-      
+
       // 解析标题和标签
       const titleMatch = titleAndTag.match(/(.+?)\s*[-—]\s*(.+)/)
       const styleName = titleMatch ? titleMatch[1].trim() : titleAndTag
       const personalityTag = titleMatch ? titleMatch[2].trim() : ''
-      
+
       API_CONFIG.debugLog('解析后的造型名称:', styleName)
       API_CONFIG.debugLog('解析后的个性标签:', personalityTag)
-      
+
       // 提取各项信息
       const styleInfo = this.extractStyleInfo(solutionContent)
-      
+
       // 提取FLUX指令 - 保留完整的指令格式
       const fluxMatch = solutionContent.match(/keep character consistent; only change the haircut:\s*([^`\n]+)/i)
       const fluxPrompt = fluxMatch ? 'keep character consistent; only change the haircut: ' + fluxMatch[1].trim() : 'keep character consistent; only change the haircut: modern stylish hairstyle'
-      
+
       API_CONFIG.debugLog(`方案${solutionNumber} - 匹配结果:`, fluxMatch ? '成功' : '失败')
       if (fluxMatch) {
         API_CONFIG.debugLog(`方案${solutionNumber} - 匹配到的内容:`, fluxMatch[1].trim())
       }
       API_CONFIG.debugLog(`方案${solutionNumber} - 最终FLUX指令:`, fluxPrompt)
-      
+
       const style = {
         id: solutionNumber,
         name: styleName,
@@ -2713,34 +2759,34 @@ Page({
         fluxPrompt: fluxPrompt,
         isSpecial: false // 稍后会设置特别推荐
       }
-      
+
       styles.push(style)
       API_CONFIG.debugLog(`解析方案${solutionNumber}:`, style)
       API_CONFIG.debugLog(`方案${solutionNumber} FLUX指令:`, fluxPrompt)
     }
-    
+
     API_CONFIG.debugLog('主正则表达式匹配结果:', styles.length, '款造型')
-    
+
     // 如果匹配到的方案少于5个，尝试其他格式
     if (styles.length < 5) {
       API_CONFIG.debugLog('匹配到的方案数量少于5个，尝试补充解析')
-      
+
       // 检查是否有遗漏的方案
       const chineseNumbers = ['一', '二', '三', '四', '五']
       const foundNumbers = styles.map(s => s.id)
       const missingNumbers = chineseNumbers.filter(num => !foundNumbers.includes(num))
-      
+
       API_CONFIG.debugLog('已找到的方案:', foundNumbers)
       API_CONFIG.debugLog('遗漏的方案:', missingNumbers)
-      
+
       // 尝试更宽松的匹配
       for (const num of missingNumbers) {
         const loosePattern = new RegExp(`方案${num}[：:]([^\\n]+)`, 'gi')
         const looseMatch = content.match(loosePattern)
-        
+
         if (looseMatch) {
           API_CONFIG.debugLog(`找到遗漏的方案${num}:`, looseMatch[0])
-          
+
           // 创建默认的方案信息
           const defaultStyle = {
             id: num,
@@ -2753,77 +2799,82 @@ Page({
             fluxPrompt: 'keep character consistent; only change the haircut: modern stylish hairstyle with trendy colors',
             isSpecial: false
           }
-          
+
           styles.push(defaultStyle)
           API_CONFIG.debugLog(`补充添加方案${num}`)
         }
       }
     }
-    
+
     // 确保至少有5个方案
     if (styles.length < 5) {
       API_CONFIG.debugLog('仍然少于5个方案，使用备用解析方式补充')
       const alternativeStyles = this.parseStylesAlternative(content)
-      
+
       // 只添加缺失的方案
       const neededCount = 5 - styles.length
       const additionalStyles = alternativeStyles.slice(0, neededCount)
-      
+
       styles.push(...additionalStyles)
       API_CONFIG.debugLog('添加备用方案', additionalStyles.length, '个')
     }
-    
+
     // 按照中文数字顺序排序
-    const orderMap = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5 }
+    const orderMap = {
+      '一': 1,
+      '二': 2,
+      '三': 3,
+      '四': 4,
+      '五': 5
+    }
     styles.sort((a, b) => (orderMap[a.id] || 0) - (orderMap[b.id] || 0))
-    
+
     API_CONFIG.debugLog('最终解析完成，共', styles.length, '款造型')
     styles.forEach((style, index) => {
       API_CONFIG.debugLog(`方案${index + 1}:`, style.name, '|', style.personalityTag, '| FLUX:', style.fluxPrompt.substring(0, 100) + '...')
     })
-    
+
     return styles
   },
 
   // 提取造型详细信息
   extractStyleInfo(content) {
     const info = {}
-    
+
     // 提取造型描述
     const descMatch = content.match(/造型描述[:：]\s*([^\n]+)/i)
     if (descMatch) {
       info.description = descMatch[1].trim()
     }
-    
+
     // 提取颜色亮点
     const colorMatch = content.match(/颜色亮点[:：]\s*([^\n]+)/i)
     if (colorMatch) {
       info.colorHighlight = colorMatch[1].trim()
     }
-    
+
     // 提取时尚指数
     const fashionMatch = content.match(/时尚指数[:：]\s*(⭐+|\d+)/i)
     if (fashionMatch) {
       const stars = fashionMatch[1]
       info.fashionIndex = stars.includes('⭐') ? stars.length : parseInt(stars) || 5
     }
-    
+
     // 提取适合场合
     const occasionMatch = content.match(/适合场合[:：]\s*([^\n]+)/i)
     if (occasionMatch) {
       info.suitableOccasion = occasionMatch[1].trim()
     }
-    
+
     return info
   },
 
   // 备用解析方式
   parseStylesAlternative(content) {
     API_CONFIG.debugLog('使用备用解析方式')
-    
+
     // 生成默认的五款造型
-    const defaultStyles = [
-      {
+    const defaultStyles = [{
         id: '一',
         name: '时尚经典',
         personalityTag: '优雅知性',
@@ -2879,14 +2930,14 @@ Page({
         isSpecial: false
       }
     ]
-    
+
     return defaultStyles
   },
 
   // 找到特别推荐的造型索引
   findSpecialRecommendationIndex(content, styles) {
     API_CONFIG.debugLog('=== 查找特别推荐造型 ===')
-    
+
     // 查找"今日最佳选择"或"特别推荐"
     const specialPatterns = [
       /\*\*今日最佳选择\*\*[:：]\s*([^[\n*]+)/i,
@@ -2896,15 +2947,21 @@ Page({
       /最推荐的.*?方案([一二三四五])/i,
       /推荐.*?选择.*?方案([一二三四五])/i
     ]
-    
+
     for (const pattern of specialPatterns) {
       const match = content.match(pattern)
       if (match) {
         const recommendation = match[1].toLowerCase()
-        
+
         // 查找对应的方案
-        const numberMap = { '一': 0, '二': 1, '三': 2, '四': 3, '五': 4 }
-        
+        const numberMap = {
+          '一': 0,
+          '二': 1,
+          '三': 2,
+          '四': 3,
+          '五': 4
+        }
+
         for (const [chinese, index] of Object.entries(numberMap)) {
           if (recommendation.includes(chinese) || recommendation.includes(`方案${chinese}`)) {
             API_CONFIG.debugLog('找到特别推荐:', `方案${chinese}`, '索引:', index)
@@ -2914,7 +2971,7 @@ Page({
             return index
           }
         }
-        
+
         // 查找方案名称匹配
         for (let i = 0; i < styles.length; i++) {
           if (styles[i].name && recommendation.includes(styles[i].name.toLowerCase())) {
@@ -2925,14 +2982,14 @@ Page({
         }
       }
     }
-    
+
     // 如果没有找到特别推荐，默认第一个为特别推荐
     if (styles.length > 0) {
       styles[0].isSpecial = true
       API_CONFIG.debugLog('使用默认特别推荐: 方案一')
       return 0
     }
-    
+
     return 0
   },
 
@@ -2944,25 +3001,25 @@ Page({
 
     API_CONFIG.debugLog('=== 排序推荐造型，特别推荐优先 ===')
     API_CONFIG.debugLog('原始特别推荐索引:', specialIndex)
-    
+
     // 创建新数组，将特别推荐放在第一位
     const sortedStyles = [...styles]
     const specialStyle = sortedStyles[specialIndex]
-    
+
     // 移除原位置的特别推荐
     sortedStyles.splice(specialIndex, 1)
-    
+
     // 将特别推荐插入到第一位
     sortedStyles.unshift(specialStyle)
-    
+
     // 更新所有项的isSpecial标记
     sortedStyles.forEach((style, index) => {
       style.isSpecial = (index === 0) // 只有第一个是特别推荐
     })
-    
+
     API_CONFIG.debugLog('排序后的造型列表:', sortedStyles.map(s => s.name))
     API_CONFIG.debugLog('特别推荐:', sortedStyles[0].name)
-    
+
     return sortedStyles
   },
 
@@ -3006,7 +3063,7 @@ Page({
     API_CONFIG.debugLog('=== 生成选中的推荐造型 ===')
     API_CONFIG.debugLog('选中造型:', selectedStyle.name)
     API_CONFIG.debugLog('完整FLUX指令:', selectedStyle.fluxPrompt)
-    
+
     this.setData({
       finalFluxPrompt: selectedStyle.fluxPrompt,
       step: 1.5, // 进入变化动画阶段
@@ -3034,68 +3091,68 @@ Page({
   // 格式化分析内容为富文本
   formatAnalysisContent(content) {
     if (!content) return '<div style="color: #9ca3af; font-style: italic;">思考中...</div>'
-    
+
     let formatted = content
-    
+
     // 记录原始内容长度（用于调试）
     const originalLength = formatted.length
-    
+
     // 首先移除FLUX提示词相关内容（前端隐藏，但后台仍然可以获取）
     // 移除所有包含FLUX指令的行
     formatted = formatted.replace(/keep character consistent; only change the haircut:[^\n]*/gi, '')
     formatted = formatted.replace(/keep character consistent; only change the hair style:[^\n]*/gi, '')
     formatted = formatted.replace(/change the hairstyle to[^\n]*/gi, '')
     formatted = formatted.replace(/change hair[^\n]*/gi, '')
-    
+
     // 移除包含FLUX指令的整个段落或代码块
     formatted = formatted.replace(/```[^`]*keep character consistent[^`]*```/gi, '')
     formatted = formatted.replace(/`[^`]*keep character consistent[^`]*`/gi, '')
-    
+
     // 移除可能包含技术指令的行（但保留用户友好的描述）
     formatted = formatted.replace(/^.*?keep character consistent.*$/gmi, '')
     formatted = formatted.replace(/^.*?change the haircut.*$/gmi, '')
     formatted = formatted.replace(/^.*?change hair.*$/gmi, '')
-    
+
     // 记录过滤后的内容长度（用于调试）
     const filteredLength = formatted.length
     if (originalLength !== filteredLength) {
       API_CONFIG.debugLog('FLUX提示词过滤:', `原始长度${originalLength} -> 过滤后长度${filteredLength}`)
     }
-    
+
     // 处理代码块（避免被其他规则影响）
     const codeBlocks = []
     formatted = formatted.replace(/```[\s\S]*?```/g, (match, index) => {
       codeBlocks.push(match)
       return `__CODE_BLOCK_${codeBlocks.length - 1}__`
     })
-    
+
     // 处理Markdown标题 - 改进样式
     formatted = formatted.replace(/## (.*?)$/gm, '<div style="color: #8b5cf6; margin: 15px 0 10px 0; font-size: 1.2em; font-weight: 600; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">$1</div>')
     formatted = formatted.replace(/### (.*?)$/gm, '<div style="color: #059669; margin: 12px 0 8px 0; font-size: 1.1em; font-weight: 600;">$1</div>')
-    
+
     // 处理粗体文本
     formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<span style="color: #6b21a8; font-weight: 600;">$1</span>')
-    
+
     // 处理关键信息高亮
     formatted = formatted.replace(/(脸型[:：]\s*[^，。\n]+)/g, '<span style="background: linear-gradient(135deg, #fef3c7, #fcd34d); padding: 2px 6px; border-radius: 4px; font-weight: 500;">$1</span>')
     formatted = formatted.replace(/(推荐发型[:：]\s*[^，。\n]+)/g, '<span style="background: linear-gradient(135deg, #ddd6fe, #c4b5fd); padding: 2px 6px; border-radius: 4px; font-weight: 500;">$1</span>')
     formatted = formatted.replace(/(建议发色[:：]\s*[^，。\n]+)/g, '<span style="background: linear-gradient(135deg, #fed7d7, #fbb6ce); padding: 2px 6px; border-radius: 4px; font-weight: 500;">$1</span>')
-    
+
     // 处理列表项
     formatted = formatted.replace(/^[-•]\s*(.*?)$/gm, '<div style="margin: 8px 0; padding-left: 15px; position: relative;"><span style="position: absolute; left: 0; color: #8b5cf6;">•</span>$1</div>')
-    
+
     // 处理emoji标题
     formatted = formatted.replace(/^(📸|💇‍♀️|✨|🎯|🎨|💡)\s*(.*?)$/gm, '<div style="margin: 15px 0 10px 0; font-size: 1.1em; font-weight: 600; color: #374151;"><span style="font-size: 1.3em; margin-right: 8px;">$1</span>$2</div>')
-    
+
     // 处理普通段落
     formatted = formatted.replace(/^([^<\n].+)$/gm, '<div style="margin: 8px 0; line-height: 1.6;">$1</div>')
-    
+
     // 恢复代码块（但过滤掉包含FLUX指令的代码块）
     codeBlocks.forEach((block, index) => {
       // 检查代码块是否包含FLUX指令，如果包含则不显示
-      if (block.toLowerCase().includes('keep character consistent') || 
-          block.toLowerCase().includes('change the haircut') ||
-          block.toLowerCase().includes('change hair')) {
+      if (block.toLowerCase().includes('keep character consistent') ||
+        block.toLowerCase().includes('change the haircut') ||
+        block.toLowerCase().includes('change hair')) {
         // 如果包含FLUX指令，用空字符串替换
         formatted = formatted.replace(`__CODE_BLOCK_${index}__`, '')
       } else {
@@ -3107,21 +3164,21 @@ Page({
         formatted = formatted.replace(`__CODE_BLOCK_${index}__`, codeContent)
       }
     })
-    
+
     // 清理多余的空行和格式
     formatted = formatted.replace(/\n+/g, '')
     formatted = formatted.replace(/<\/div>\s*<div/g, '</div><div')
-    
+
     // 清理因移除FLUX指令而产生的多余空白div
     formatted = formatted.replace(/<div[^>]*>\s*<\/div>/g, '')
     formatted = formatted.replace(/<div[^>]*style="[^"]*">\s*<\/div>/g, '')
-    
+
     // 清理连续的空白内容
     formatted = formatted.replace(/(<\/div>)\s*(<div[^>]*>\s*<\/div>)/g, '$1')
-    
+
     // 包装在容器中，确保良好的显示效果
     formatted = `<div style="color: #374151; font-size: 13px; line-height: 1.6; word-break: break-word; overflow-wrap: break-word;">${formatted}</div>`
-    
+
     return formatted
   },
 
@@ -3156,7 +3213,7 @@ Page({
     API_CONFIG.debugLog('finalFluxPrompt:', this.data.finalFluxPrompt)
     API_CONFIG.debugLog('isProcessing:', this.data.isProcessing)
     API_CONFIG.debugLog('aiAnalysisStep:', this.data.aiAnalysisStep)
-    
+
     if (!this.data.finalFluxPrompt) {
       wx.showToast({
         title: '没有可用的AI分析结果',
@@ -3200,7 +3257,7 @@ Page({
     })
 
     API_CONFIG.debugLog('状态设置完成，开始变化动画')
-    
+
     // 开始变化动画
     this.startTransformationAnimation()
   },
@@ -3230,7 +3287,7 @@ Page({
   },
 
   // 处理邀请逻辑
-  handleInvitation: function() {
+  handleInvitation: function () {
     if (this.data.inviterCode) {
       // 这里可以添加奖励逻辑
       console.log('通过邀请码进入：', this.data.inviterCode)
@@ -3239,7 +3296,7 @@ Page({
   },
 
   // 生成并显示邀请二维码
-  generateQrCode: function() {
+  generateQrCode: function () {
     getInviteQrCode()
       .then(qrCodeData => {
         // 处理二维码数据，可以展示或保存
@@ -3297,7 +3354,7 @@ Page({
           generateCount: app.globalData.generateCount,
           isLoggingIn: false
         })
-        
+
         // 登录成功提示
         wx.showToast({
           title: '登录成功',
@@ -3310,7 +3367,7 @@ Page({
         this.setData({
           isLoggingIn: false
         })
-        
+
         // 如果是用户取消授权，不显示错误提示
         if (err.errMsg && err.errMsg.includes('cancel')) {
           wx.showToast({
@@ -3319,8 +3376,8 @@ Page({
             duration: 1500
           })
         } else {
-        wx.showToast({
-          title: '登录失败，请重试',
+          wx.showToast({
+            title: '登录失败，请重试',
             icon: 'none',
             duration: 2000
           })
@@ -3340,7 +3397,7 @@ Page({
     //   this.setData({
     //     hasShownLoginModal: true
     //   })
-      
+
     //   // 显示友好的提示
     //   wx.showModal({
     //     title: '欢迎使用紫色AI造型师',
@@ -3405,13 +3462,13 @@ Page({
         if (res.confirm) {
           // 设置邀请分享状态
           this.setInviteSharing(true)
-          
+
           // 直接触发微信自带的分享弹窗
           wx.showShareMenu({
             withShareTicket: true,
             menus: ['shareAppMessage', 'shareTimeline']
           })
-          
+
           // 给用户一个视觉提示
           wx.showToast({
             title: '请点击右上角【···】分享',
@@ -3445,13 +3502,13 @@ Page({
         if (res.confirm) {
           // 设置邀请分享状态
           this.setInviteSharing(true)
-          
+
           // 直接触发微信自带的分享弹窗
           wx.showShareMenu({
             withShareTicket: true,
             menus: ['shareAppMessage', 'shareTimeline']
           })
-          
+
           // 给用户一个视觉提示
           wx.showToast({
             title: '请点击右上角【···】分享',
@@ -3487,7 +3544,7 @@ Page({
   shareInviteToFriend() {
     // 设置邀请分享状态
     this.setInviteSharing(true)
-    
+
     wx.showModal({
       title: '分享邀请码',
       content: `点击右上角的【···】按钮，选择【发送给朋友】即可分享您的邀请码给好友！\n\n您的邀请码：${this.data.userInviteCode}`,
@@ -3501,7 +3558,7 @@ Page({
             withShareTicket: true,
             menus: ['shareAppMessage', 'shareTimeline']
           })
-          
+
           // 给用户一个视觉提示，指向右上角
           wx.showToast({
             title: '请点击右上角【···】分享',
@@ -3547,8 +3604,8 @@ Page({
           wx.hideLoading()
           wx.showToast({
             title: '下载邀请码图片失败',
-          icon: 'none'
-        })
+            icon: 'none'
+          })
         }
       },
       fail: () => {
@@ -3583,19 +3640,19 @@ Page({
     ctx.setFontSize(48)
     ctx.setTextAlign('center')
     ctx.fillText('紫色AI造型师', canvasWidth / 2, 120)
-    
+
     ctx.setFontSize(32)
     ctx.fillText('邀请好友获得积分', canvasWidth / 2, 180)
 
     // 绘制邀请码区域
     ctx.setFillStyle('#ffffff')
     ctx.fillRect(50, 250, canvasWidth - 100, 200)
-    
+
     ctx.setFillStyle('#333333')
     ctx.setFontSize(36)
     ctx.setTextAlign('center')
     ctx.fillText('您的邀请码', canvasWidth / 2, 320)
-    
+
     ctx.setFillStyle('#667eea')
     ctx.setFontSize(48)
     ctx.setFontWeight('bold')
@@ -3605,11 +3662,11 @@ Page({
     const qrSize = 300
     const qrX = (canvasWidth - qrSize) / 2
     const qrY = 500
-    
+
     // 绘制二维码背景
     ctx.setFillStyle('#f8f9fa')
     ctx.fillRect(qrX - 20, qrY - 20, qrSize + 40, qrSize + 40)
-    
+
     // 绘制二维码图片
     ctx.drawImage(qrCodePath, qrX, qrY, qrSize, qrSize)
 
@@ -3618,7 +3675,7 @@ Page({
     ctx.setFontSize(28)
     ctx.setTextAlign('center')
     ctx.fillText('扫描二维码或使用邀请码注册', canvasWidth / 2, qrY + qrSize + 60)
-    
+
     ctx.setFontSize(24)
     ctx.fillText('邀请1位好友可获得5积分奖励', canvasWidth / 2, qrY + qrSize + 100)
 
@@ -3633,7 +3690,7 @@ Page({
     // 绘制画布
     ctx.draw(false, () => {
       wx.hideLoading()
-      
+
       // 保存图片到相册
       wx.canvasToTempFilePath({
         canvasId: 'shareCanvas',
@@ -3687,7 +3744,7 @@ Page({
     this.setData({
       isInviteSharing: isInviteSharing
     })
-    
+
     // 如果是邀请分享，设置定时器在30秒后自动重置状态
     if (isInviteSharing) {
       if (this.inviteSharingTimer) {
