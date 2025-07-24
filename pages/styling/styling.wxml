@@ -1,25 +1,12 @@
 <view class="container">
   <!-- 用户信息横条 -->
-  <view class="user-info-bar" wx:if="{{userInfo}}">
-    <view class="user-info-content">
-      <view class="user-avatar-section">
-        <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
-        <text class="user-nickname">{{userInfo.nickName}}</text>
-      </view>
-      <view class="user-stats">
-        <view class="stat-item">
-          <text class="stat-icon">💎</text>
-          <text class="stat-label">积分</text>
-          <text class="stat-value">{{points}}</text>
-        </view>
-        <view class="stat-item">
-          <text class="stat-icon">🎨</text>
-          <text class="stat-label">设计</text>
-          <text class="stat-value">{{designCount}}</text>
-        </view>
-      </view>
-    </view>
-  </view>
+  <user-info-bar
+    wx:if="{{userInfo}}"
+    userInfo="{{userInfo}}"
+    points="{{points}}"
+    generateCount="{{designCount}}"
+    countLabel="设计"
+  />
 
   <!-- 宠物造型欢迎区域 -->
   <view class="styling-welcome" wx:if="{{step === 0}}">

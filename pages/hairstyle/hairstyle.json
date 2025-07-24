@@ -1,5 +1,7 @@
 {
-  "usingComponents": {},
+  "usingComponents": {
+    "user-info-bar": "/components/user-info-bar/index"
+  },
   "navigationStyle": "custom",
   "backgroundColor": "#8b5cf6",
   "backgroundTextStyle": "light"
