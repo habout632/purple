@@ -60,6 +60,11 @@ App({
     })
   },
 
+  // 登录方法的别名，保持兼容性
+  login() {
+    return this.getUserProfile()
+  },
+
   loginUser(userInfo, code) {
     return new Promise((resolve, reject) => {
       wx.request({

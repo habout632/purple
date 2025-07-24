@@ -77,8 +77,7 @@ Page({
     points: 0,
     generateCount: 0,
     
-    // 登录相关
-    hasShownLoginModal: false, // 是否已经显示过登录弹窗
+    // 登录相关 - 完全可选登录
     isLoggingIn: false, // 是否正在登录中
     isInviteSharing: false // 是否是邀请分享
   },
@@ -104,9 +103,6 @@ Page({
     
     setTimeout(() => {
       wx.hideLoading()
-      
-      // 页面加载完成后，自动弹出微信授权登录弹窗
-      this.autoShowLoginModal()
     }, 1000)
 
     // 监听用户信息变化
@@ -188,17 +184,7 @@ Page({
 
   // 开始人物造型设计
   startHairstyleDesign() {
-    // 检查用户是否已登录
-    if (!this.data.userInfo) {
-      wx.showToast({
-        title: '请先登录使用功能',
-        icon: 'none',
-        duration: 2000
-      })
-      return
-    }
-
-    // 直接弹出照片选择
+    // 直接弹出照片选择，无需登录检查
     this.uploadAvatar()
   },
 
@@ -421,9 +407,31 @@ Page({
       return
     }
 
-    // 检查用户积分是否足够（需要10积分）
+    // 检查用户是否登录以及积分是否足够（需要10积分）
+    if (!this.data.userInfo) {
+      // 用户未登录，提示登录获取免费积分
+      wx.showModal({
+        title: '需要登录体验',
+        content: '🎁 登录即可获得免费积分！\n\n• 登录获得50免费积分\n• 生成人物造型需消耗10积分\n• 每次生成都是独特的AI魔法✨',
+        confirmText: '立即登录',
+        cancelText: '稍后再说',
+        success: (res) => {
+          if (res.confirm) {
+            this.handleLogin()
+          }
+        }
+      })
+      return
+    }
+
     if (this.data.points < 10) {
-      this.showInviteModal()
+      // 用户已登录但积分不足
+      wx.showModal({
+        title: '积分不足',
+        content: '🎭 生成人物造型需要10积分\n\n当前积分：' + this.data.points + '\n需要积分：10\n\n💡 你可以通过以下方式获得积分：\n• 邀请好友注册\n• 分享作品到朋友圈',
+        confirmText: '知道了',
+        showCancel: false
+      })
       return
     }
 
@@ -1074,9 +1082,31 @@ Page({
       return
     }
 
-    // 检查用户积分是否足够（需要10积分）
+    // 检查用户是否登录以及积分是否足够（需要10积分）
+    if (!this.data.userInfo) {
+      // 用户未登录，提示登录获取免费积分
+      wx.showModal({
+        title: '需要登录体验',
+        content: '🎁 登录即可获得免费积分！\n\n• 登录获得50免费积分\n• 重新生成人物造型需消耗10积分\n• 每次生成都是独特的AI魔法✨',
+        confirmText: '立即登录',
+        cancelText: '稍后再说',
+        success: (res) => {
+          if (res.confirm) {
+            this.handleLogin()
+          }
+        }
+      })
+      return
+    }
+
     if (this.data.points < 10) {
-      this.showInviteModal()
+      // 用户已登录但积分不足
+      wx.showModal({
+        title: '积分不足',
+        content: '🎭 重新生成人物造型需要10积分\n\n当前积分：' + this.data.points + '\n需要积分：10\n\n💡 你可以通过以下方式获得积分：\n• 邀请好友注册\n• 分享作品到朋友圈',
+        confirmText: '知道了',
+        showCancel: false
+      })
       return
     }
 
@@ -2987,9 +3017,31 @@ Page({
       return
     }
 
-    // 检查用户积分是否足够（需要10积分）
+    // 检查用户是否登录以及积分是否足够（需要10积分）
+    if (!this.data.userInfo) {
+      // 用户未登录，提示登录获取免费积分
+      wx.showModal({
+        title: '需要登录体验',
+        content: '🎁 登录即可获得免费积分！\n\n• 登录获得50免费积分\n• 生成AI推荐造型需消耗10积分\n• 每次生成都是独特的AI魔法✨',
+        confirmText: '立即登录',
+        cancelText: '稍后再说',
+        success: (res) => {
+          if (res.confirm) {
+            this.handleLogin()
+          }
+        }
+      })
+      return
+    }
+
     if (this.data.points < 10) {
-      this.showInviteModal()
+      // 用户已登录但积分不足
+      wx.showModal({
+        title: '积分不足',
+        content: '🎭 生成AI推荐造型需要10积分\n\n当前积分：' + this.data.points + '\n需要积分：10\n\n💡 你可以通过以下方式获得积分：\n• 邀请好友注册\n• 分享作品到朋友圈',
+        confirmText: '知道了',
+        showCancel: false
+      })
       return
     }
 
@@ -3173,9 +3225,31 @@ Page({
       return
     }
 
-    // 检查用户积分是否足够（需要10积分）
+    // 检查用户是否登录以及积分是否足够（需要10积分）
+    if (!this.data.userInfo) {
+      // 用户未登录，提示登录获取免费积分
+      wx.showModal({
+        title: '需要登录体验',
+        content: '🎁 登录即可获得免费积分！\n\n• 登录获得50免费积分\n• 生成AI分析造型需消耗10积分\n• 每次生成都是独特的AI魔法✨',
+        confirmText: '立即登录',
+        cancelText: '稍后再说',
+        success: (res) => {
+          if (res.confirm) {
+            this.handleLogin()
+          }
+        }
+      })
+      return
+    }
+
     if (this.data.points < 10) {
-      this.showInviteModal()
+      // 用户已登录但积分不足
+      wx.showModal({
+        title: '积分不足',
+        content: '🎭 生成AI分析造型需要10积分\n\n当前积分：' + this.data.points + '\n需要积分：10\n\n💡 你可以通过以下方式获得积分：\n• 邀请好友注册\n• 分享作品到朋友圈',
+        confirmText: '知道了',
+        showCancel: false
+      })
       return
     }
 
@@ -3328,38 +3402,7 @@ Page({
       })
   },
 
-  // 页面加载完成后，自动弹出微信授权登录弹窗
-  autoShowLoginModal() {
-    // 如果已经显示过登录弹窗或者用户已经登录，则不显示
-    if (this.data.hasShownLoginModal || this.data.userInfo) {
-      return
-    }
 
-    // 延迟一点时间，让页面完全加载后再显示登录弹窗
-    // setTimeout(() => {
-    //   this.setData({
-    //     hasShownLoginModal: true
-    //   })
-      
-    //   // 显示友好的提示
-    //   wx.showModal({
-    //     title: '欢迎使用紫色AI造型师',
-    //     content: '为了给您提供更好的个性化服务，我们需要获取您的微信头像和昵称信息。',
-    //     confirmText: '立即登录',
-    //     cancelText: '稍后再说',
-    //     success: (res) => {
-    //       if (res.confirm) {
-    //         this.handleLogin()
-    //       } else {
-    //         // 用户选择稍后再说，重置标记以便下次可以再次显示
-    //         this.setData({
-    //           hasShownLoginModal: false
-    //         })
-    //       }
-    //     }
-    //   })
-    // }, 1500)
-  },
 
   // 手动刷新用户信息
   refreshUserInfo() {

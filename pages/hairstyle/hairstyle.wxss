@@ -1,3 +1,12 @@
+/* ===== 导航栏间距修复 - 最高优先级 ===== */
+.welcome-section {
+  margin-top: 160rpx !important; /* 避免遮挡导航栏 */
+}
+
+.upload-section {
+  margin-top: 160rpx !important; /* 避免遮挡导航栏 */
+}
+
 /* ===== 增强视觉效果的辅助样式 ===== */
 .glass-effect {
   backdrop-filter: blur(20rpx);
@@ -87,7 +96,8 @@
 
 /* ===== 欢迎界面样式 ===== */
 .welcome-section {
-  /* padding: 40rpx 0; */
+  padding: 40rpx 0;
+  margin-top: 160rpx; /* 避免遮挡导航栏 */
   text-align: center;
   width: 100%;
   box-sizing: border-box;
@@ -325,7 +335,7 @@
 
 /* ===== 上传区域样式 ===== */
 .upload-section {
-  margin: 20rpx auto;
+  margin: 160rpx auto 20rpx auto; /* 上边距160rpx避免遮挡导航栏 */
   width: calc(100% - 40rpx);
   max-width: 700rpx;
   box-sizing: border-box;

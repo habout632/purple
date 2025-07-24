@@ -15,21 +15,7 @@
     </view>
   </view>
 
-  <!-- 登录遮罩层 -->
-  <view class="login-mask" wx:if="{{!userInfo}}">
-    <view class="login-container">
-      <view class="login-welcome">
-        <text class="welcome-text">欢迎使用紫色AI造型师</text>
-        <text class="login-desc">请授权登录以开始您的AI造型之旅</text>
-      </view>
-      <button class="login-btn {{isLoggingIn ? 'loading' : ''}}" bindtap="handleLogin" disabled="{{isLoggingIn}}">
-        <text wx:if="{{!isLoggingIn}}" class="btn-icon">🔐</text>
-        <text wx:if="{{isLoggingIn}}" class="loading-icon">⏳</text>
-        {{isLoggingIn ? '登录中...' : '微信授权登录'}}
-      </button>
-      <text class="login-tip">登录后可获得积分奖励和更多功能</text>
-    </view>
-  </view>
+
 
   <!-- 用户信息横条 -->
   <view class="user-info-bar" wx:if="{{userInfo}}">

@@ -160,12 +160,30 @@ Page({
       return
     }
 
-    // 检查用户积分是否足够（需要10积分）
+    // 检查用户是否登录以及积分是否足够（需要10积分）
+    if (!this.data.userInfo) {
+      // 用户未登录，提示登录获取免费积分
+      wx.showModal({
+        title: '需要登录体验',
+        content: '🎁 登录即可获得免费积分！\n\n• 登录获得50免费积分\n• 生成宠物造型需消耗10积分\n• 每次生成都是独特的AI魔法✨',
+        confirmText: '立即登录',
+        cancelText: '稍后再说',
+        success: (res) => {
+          if (res.confirm) {
+            this.handleLogin()
+          }
+        }
+      })
+      return
+    }
+
     if (this.data.points < 10) {
-      wx.showToast({
-        title: '积分不足，需要10积分',
-        icon: 'none',
-        duration: 2000
+      // 用户已登录但积分不足
+      wx.showModal({
+        title: '积分不足',
+        content: '🐕 生成宠物造型需要10积分\n\n当前积分：' + this.data.points + '\n需要积分：10\n\n💡 你可以通过以下方式获得积分：\n• 邀请好友注册\n• 分享作品到朋友圈',
+        confirmText: '知道了',
+        showCancel: false
       })
       return
     }
@@ -258,6 +276,78 @@ Page({
 
     // 开始进度动画
     updateProgress()
+  },
+
+  // 处理用户登录
+  handleLogin() {
+    wx.showLoading({
+      title: '登录中...',
+      mask: true
+    })
+
+    // 调用全局app的登录方法
+    app.login()
+      .then(data => {
+        wx.hideLoading()
+        
+        // 更新页面数据，从app.globalData获取最新信息
+        this.setData({
+          userInfo: app.globalData.userInfo,
+          points: app.globalData.points,
+          designCount: app.globalData.designCount || 0
+        })
+
+        wx.showToast({
+          title: '🎉 登录成功！获得50积分',
+          icon: 'success',
+          duration: 2000
+        })
+
+        // 登录成功后，检查是否可以开始生成
+        setTimeout(() => {
+          if (this.data.points >= 10) {
+            wx.showModal({
+              title: '登录成功',
+              content: '🎁 恭喜获得50免费积分！\n\n现在可以开始生成专属宠物造型了，每次生成消耗10积分。',
+              confirmText: '开始生成',
+              cancelText: '稍后生成',
+              success: (modalRes) => {
+                if (modalRes.confirm) {
+                  // 自动开始生成流程
+                  this.startGeneration()
+                }
+              }
+            })
+          }
+        }, 1000)
+      })
+      .catch(err => {
+        wx.hideLoading()
+        console.error('登录失败：', err)
+        
+        // 更友好的错误处理
+        if (err.message && err.message.includes('getUserProfile')) {
+          wx.showModal({
+            title: '登录方式说明',
+            content: '由于微信政策更新，请通过首页的登录按钮进行登录，或者在个人中心页面登录。\n\n登录后即可获得50免费积分！',
+            confirmText: '去首页登录',
+            cancelText: '稍后再说',
+            success: (res) => {
+              if (res.confirm) {
+                wx.switchTab({
+                  url: '/pages/index/index'
+                })
+              }
+            }
+          })
+        } else {
+          wx.showToast({
+            title: '登录失败，请重试',
+            icon: 'none',
+            duration: 2000
+          })
+        }
+      })
   },
 
   // 检查AI完成状态
@@ -816,12 +906,30 @@ Page({
       return
     }
 
-    // 检查用户积分是否足够（需要10积分）
+    // 检查用户是否登录以及积分是否足够（需要10积分）
+    if (!this.data.userInfo) {
+      // 用户未登录，提示登录获取免费积分
+      wx.showModal({
+        title: '需要登录体验',
+        content: '🎁 登录即可获得免费积分！\n\n• 登录获得50免费积分\n• 重新生成宠物造型需消耗10积分\n• 每次生成都是独特的AI魔法✨',
+        confirmText: '立即登录',
+        cancelText: '稍后再说',
+        success: (res) => {
+          if (res.confirm) {
+            this.handleLogin()
+          }
+        }
+      })
+      return
+    }
+
     if (this.data.points < 10) {
-      wx.showToast({
-        title: '积分不足，需要10积分重新生成',
-        icon: 'none',
-        duration: 2000
+      // 用户已登录但积分不足
+      wx.showModal({
+        title: '积分不足',
+        content: '🐕 重新生成宠物造型需要10积分\n\n当前积分：' + this.data.points + '\n需要积分：10\n\n💡 你可以通过以下方式获得积分：\n• 邀请好友注册\n• 分享作品到朋友圈',
+        confirmText: '知道了',
+        showCancel: false
       })
       return
     }

@@ -22,8 +22,7 @@ Page({
     points: 0,
     generateCount: 0,
     
-    // 登录相关
-    hasShownLoginModal: false, // 是否已经显示过登录弹窗
+    // 登录相关 - 完全可选登录
     isLoggingIn: false, // 是否正在登录中
     isInviteSharing: false // 是否是邀请分享
   },
@@ -48,9 +47,6 @@ Page({
     
     setTimeout(() => {
       wx.hideLoading()
-      
-      // 页面加载完成后，自动弹出微信授权登录弹窗
-      this.autoShowLoginModal()
     }, 1000)
 
     // 获取全局存储的邀请人码
@@ -104,16 +100,7 @@ Page({
 
   // 跳转到人物造型页面
   uploadAvatar() {
-    // 检查用户是否已登录
-    if (!this.data.userInfo) {
-      wx.showToast({
-        title: '请先登录使用功能',
-        icon: 'none',
-        duration: 2000
-      })
-      return
-    }
-
+    // 允许未登录用户进入，在生成时再提示登录
     wx.navigateTo({
       url: '/pages/hairstyle/hairstyle',
       success: () => {
@@ -3219,38 +3206,9 @@ Page({
       })
   },
 
-  // 页面加载完成后，自动弹出微信授权登录弹窗
-  autoShowLoginModal() {
-    // 如果已经显示过登录弹窗或者用户已经登录，则不显示
-    if (this.data.hasShownLoginModal || this.data.userInfo) {
-      return
-    }
 
-    // 延迟一点时间，让页面完全加载后再显示登录弹窗
-    // setTimeout(() => {
-    //   this.setData({
-    //     hasShownLoginModal: true
-    //   })
-      
-    //   // 显示友好的提示
-    //   wx.showModal({
-    //     title: '欢迎使用紫色AI造型师',
-    //     content: '为了给您提供更好的个性化服务，我们需要获取您的微信头像和昵称信息。',
-    //     confirmText: '立即登录',
-    //     cancelText: '稍后再说',
-    //     success: (res) => {
-    //       if (res.confirm) {
-    //         this.handleLogin()
-    //       } else {
-    //         // 用户选择稍后再说，重置标记以便下次可以再次显示
-    //         this.setData({
-    //           hasShownLoginModal: false
-    //         })
-    //       }
-    //     }
-    //   })
-    // }, 1500)
-  },
+
+
 
   // 手动刷新用户信息
   refreshUserInfo() {
@@ -3606,21 +3564,12 @@ Page({
 
   // 跳转到造型设计页面
   navigateToStyling() {
-    // 检查用户是否已登录
-    if (!this.data.userInfo) {
-      wx.showToast({
-        title: '请先登录使用功能',
-        icon: 'none',
-        duration: 2000
-      })
-      return
-    }
-
+    // 允许未登录用户进入，在生成时再提示登录
     wx.navigateTo({
       url: '/pages/styling/styling',
       success: () => {
         wx.showToast({
-          title: '进入造型设计',
+          title: '进入宠物造型设计',
           icon: 'success',
           duration: 1000
         })
