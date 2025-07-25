@@ -1,6 +1,6 @@
 <view class="container">
   <!-- 自定义导航栏 -->
-  <view class="custom-nav-bar" wx:if="{{userInfo}}">
+  <view class="custom-nav-bar">
     <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
     <view class="nav-content">
       <view class="nav-left" bindtap="handleBackPress">

@@ -3361,9 +3361,17 @@ Page({
       isLoggingIn: true
     })
 
+    // 显示登录Loading
+    wx.showLoading({
+      title: '登录中...',
+      mask: true
+    })
+
     const app = getApp()
-    app.getUserProfile()
+    app.login()
       .then(() => {
+        wx.hideLoading()
+        
         // 更新页面显示
         this.setData({
           userInfo: app.globalData.userInfo,
@@ -3374,12 +3382,40 @@ Page({
         
         // 登录成功提示
         wx.showToast({
-          title: '登录成功',
+          title: '🎉 登录成功！获得50积分',
           icon: 'success',
-          duration: 1500
+          duration: 2000
         })
+
+        // 登录成功后，检查是否可以开始生成
+        setTimeout(() => {
+          if (app.globalData.points >= 10) {
+            wx.showModal({
+              title: '登录成功',
+              content: '🎁 恭喜获得50免费积分！\n\n现在可以开始生成专属人物造型了，每次生成消耗10积分。',
+              confirmText: '开始造型',
+              cancelText: '稍后生成',
+              success: (modalRes) => {
+                if (modalRes.confirm) {
+                  // 如果已经有头像，可以直接开始生成
+                  if (this.data.userAvatar && this.data.selectedGender) {
+                    this.startGeneration()
+                  } else {
+                    // 否则提示用户上传头像或选择造型
+                    wx.showToast({
+                      title: '请先上传照片并选择造型类型',
+                      icon: 'none',
+                      duration: 2000
+                    })
+                  }
+                }
+              }
+            })
+          }
+        }, 1000)
       })
       .catch(err => {
+        wx.hideLoading()
         console.error('登录失败：', err)
         this.setData({
           isLoggingIn: false
@@ -3393,8 +3429,8 @@ Page({
             duration: 1500
           })
         } else {
-        wx.showToast({
-          title: '登录失败，请重试',
+          wx.showToast({
+            title: '登录失败，请重试',
             icon: 'none',
             duration: 2000
           })
