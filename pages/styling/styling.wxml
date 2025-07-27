@@ -84,22 +84,59 @@
           <text class="section-title">萌宠造型</text>
         </view>
         
-        <!-- 造型横向滚动列表 -->
-        <scroll-view class="pet-styles-scroll" scroll-x="true" show-scrollbar="false">
-          <view class="pet-styles-horizontal-list">
-            <view class="pet-style-item-large {{selectedPetStyle && selectedPetStyle.id === item.id ? 'selected' : ''}}" 
-                  wx:for="{{petStyles}}" wx:key="id" bindtap="selectPetStyle" data-id="{{item.id}}">
-              <view class="pet-style-image-container-large">
-                <image src="{{item.image}}" mode="aspectFill" class="pet-style-image-large"></image>
-                <view class="pet-style-overlay-large" wx:if="{{selectedPetStyle && selectedPetStyle.id === item.id}}">
-                  <text class="check-icon-large">✓</text>
-                </view>
-              </view>
-              <text class="pet-style-name-large">{{item.name}}</text>
-              <text class="pet-style-description">{{item.description}}</text>
-            </view>
+        <!-- 造型分类标签 -->
+        <view class="style-tabs">
+          <view class="tab-item {{currentTab === 'chinese' ? 'active' : ''}}" 
+                bindtap="switchTab" data-tab="chinese">
+            <text class="tab-icon">🏮</text>
+            <text class="tab-text">中国特色造型</text>
+            <text class="tab-count">({{chineseStyles.length}}种)</text>
           </view>
-        </scroll-view>
+          <view class="tab-item {{currentTab === 'international' ? 'active' : ''}}" 
+                bindtap="switchTab" data-tab="international">
+            <text class="tab-icon">🌍</text>
+            <text class="tab-text">国外经典造型</text>
+            <text class="tab-count">({{internationalStyles.length}}种)</text>
+          </view>
+        </view>
+        
+        <!-- 中国特色造型列表 -->
+        <view class="style-content" wx:if="{{currentTab === 'chinese'}}">
+          <scroll-view class="pet-styles-scroll" scroll-x="true" show-scrollbar="false">
+            <view class="pet-styles-horizontal-list">
+              <view class="pet-style-item-large {{selectedPetStyle && selectedPetStyle.id === item.id ? 'selected' : ''}}" 
+                    wx:for="{{chineseStyles}}" wx:key="id" bindtap="selectPetStyle" data-id="{{item.id}}">
+                <view class="pet-style-image-container-large">
+                  <image src="{{item.image}}" mode="aspectFill" class="pet-style-image-large"></image>
+                  <view class="pet-style-overlay-large" wx:if="{{selectedPetStyle && selectedPetStyle.id === item.id}}">
+                    <text class="check-icon-large">✓</text>
+                  </view>
+                </view>
+                <text class="pet-style-name-large">{{item.name}}</text>
+                <text class="pet-style-description">{{item.description}}</text>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+        
+        <!-- 国外经典造型列表 -->
+        <view class="style-content" wx:if="{{currentTab === 'international'}}">
+          <scroll-view class="pet-styles-scroll" scroll-x="true" show-scrollbar="false">
+            <view class="pet-styles-horizontal-list">
+              <view class="pet-style-item-large {{selectedPetStyle && selectedPetStyle.id === item.id ? 'selected' : ''}}" 
+                    wx:for="{{internationalStyles}}" wx:key="id" bindtap="selectPetStyle" data-id="{{item.id}}">
+                <view class="pet-style-image-container-large">
+                  <image src="{{item.image}}" mode="aspectFill" class="pet-style-image-large"></image>
+                  <view class="pet-style-overlay-large" wx:if="{{selectedPetStyle && selectedPetStyle.id === item.id}}">
+                    <text class="check-icon-large">✓</text>
+                  </view>
+                </view>
+                <text class="pet-style-name-large">{{item.name}}</text>
+                <text class="pet-style-description">{{item.description}}</text>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
       </view>
 
       <!-- 生成按钮区域 -->

@@ -13,6 +13,9 @@ Page({
     
     // 萌宠造型选项
     petStyles: PET_CONFIG.PET_STYLES,
+    chineseStyles: [], // 中国特色造型
+    internationalStyles: [], // 国外经典造型
+    currentTab: 'chinese', // 当前选中的标签：'chinese' 或 'international'
     
     resultImage: '', // 造型结果图
     isProcessing: false, // 是否正在处理
@@ -80,9 +83,20 @@ Page({
 
   // 加载宠物造型数据
   loadPetStyles() {
+    // 按模型分组造型
+    const chineseStyles = PET_CONFIG.PET_STYLES.filter(style => style.model === 'seededit')
+    const internationalStyles = PET_CONFIG.PET_STYLES.filter(style => style.model === 'flux_kontext_pro')
+    
+    this.setData({
+      chineseStyles: chineseStyles,
+      internationalStyles: internationalStyles
+    })
+    
     // 验证宠物造型数据已加载
     PET_CONFIG.debugLog('宠物造型数据加载完成', {
-      totalStyles: this.data.petStyles.length
+      totalStyles: this.data.petStyles.length,
+      chineseStyles: chineseStyles.length,
+      internationalStyles: internationalStyles.length
     })
   },
 
@@ -125,6 +139,17 @@ Page({
         })
       }
     })
+  },
+
+  // 切换造型标签
+  switchTab(e) {
+    const tab = e.currentTarget.dataset.tab
+    this.setData({
+      currentTab: tab
+    })
+    
+    // 提供触觉反馈
+    wx.vibrateShort()
   },
 
   // 选择宠物造型
@@ -399,7 +424,7 @@ Page({
     })
 
     // 检查API配置
-    if (!API_CONFIG.FAL_AI.API_KEY) {
+    if (!PET_CONFIG.API_KEY) {
       wx.showToast({
         title: 'AI服务暂不可用',
         icon: 'none',
@@ -423,23 +448,50 @@ Page({
       API_CONFIG.debugLog('图片Base64长度:', imageBase64.length)
       API_CONFIG.debugLog('==================================')
       
-      // 使用通用API配置生成方法（不使用LORA）
-      const { apiConfig, requestData } = API_CONFIG.generateHairStyleRequest(
-        imageBase64, 
-        dynamicPrompt, 
-        null // 宠物造型不使用LORA
-      )
-
-      // 应用宠物造型专用参数（覆盖默认参数）
-      const petAPIParams = PET_CONFIG.getPetAPIParams()
-      Object.assign(requestData, petAPIParams)
+      // 根据宠物造型的模型配置选择正确的API配置
+      const selectedModel = this.data.selectedPetStyle.model || PET_CONFIG.DEFAULT_MODEL
+      const modelConfig = PET_CONFIG.MODELS[selectedModel]
       
-      // 调试日志：确认宠物造型专用参数应用
-      API_CONFIG.debugLog('🐾 === 宠物造型专用参数配置 ===')
-      API_CONFIG.debugLog('默认 guidance_scale:', API_CONFIG.FAL_AI.DEFAULT_PARAMS.guidance_scale)
-      API_CONFIG.debugLog('宠物专用 guidance_scale:', petAPIParams.guidance_scale)
-      API_CONFIG.debugLog('最终使用的 guidance_scale:', requestData.guidance_scale)
-      API_CONFIG.debugLog('宠物造型专用参数:', petAPIParams)
+      if (!modelConfig) {
+        throw new Error(`未找到模型配置: ${selectedModel}`)
+      }
+
+      // 构建API配置
+      const apiConfig = {
+        baseUrl: modelConfig.api_url,
+        modelType: selectedModel,
+        useLora: false
+      }
+
+      // 构建请求数据，根据模型类型使用不同的参数
+      let requestData = {
+        prompt: dynamicPrompt,
+        image_url: imageBase64,
+        ...modelConfig.parameters
+      }
+
+      // 如果是SeedEdit模型，使用不同的参数结构
+      if (selectedModel === 'seededit') {
+        requestData = {
+          prompt: dynamicPrompt,
+          image_url: imageBase64,
+          ...modelConfig.parameters
+        }
+      } else {
+        // Flux Kontext Pro 或其他模型
+        requestData = {
+          prompt: dynamicPrompt,
+          image_url: imageBase64,
+          ...modelConfig.parameters
+        }
+      }
+      
+      // 调试日志：确认模型配置应用
+      API_CONFIG.debugLog('🐾 === 宠物造型模型配置 ===')
+      API_CONFIG.debugLog('选中的模型:', selectedModel)
+      API_CONFIG.debugLog('模型配置:', modelConfig)
+      API_CONFIG.debugLog('API端点:', apiConfig.baseUrl)
+      API_CONFIG.debugLog('请求参数:', requestData)
       API_CONFIG.debugLog('===================================')
 
       // 添加随机种子
@@ -456,7 +508,28 @@ Page({
       const response = await this.callFalAI(requestData, apiConfig)
       
       if (response.success) {
-        if (response.data.images && response.data.images.length > 0) {
+        let imageUrl = null;
+        
+        // 根据不同模型的返回格式获取图片URL
+        if (selectedModel === 'seededit') {
+          // SeedEdit模型返回单个image对象
+          if (response.data.image && response.data.image.url) {
+            imageUrl = response.data.image.url;
+            API_CONFIG.debugLog('✅ SeedEdit模型返回格式正确，图片URL:', imageUrl);
+          } else {
+            API_CONFIG.debugWarn('❌ SeedEdit模型返回格式异常:', response.data);
+          }
+        } else {
+          // Flux Kontext Pro模型返回images数组
+          if (response.data.images && response.data.images.length > 0) {
+            imageUrl = response.data.images[0].url;
+            API_CONFIG.debugLog('✅ Flux Kontext Pro模型返回格式正确，图片URL:', imageUrl);
+          } else {
+            API_CONFIG.debugWarn('❌ Flux Kontext Pro模型返回格式异常:', response.data);
+          }
+        }
+        
+        if (imageUrl) {
           // 调用消耗积分接口
           app.consumePoints(10, '生成AI宠物造型')
             .then(data => {
@@ -471,7 +544,7 @@ Page({
 
           // AI生成成功
           this.setData({
-            resultImage: response.data.images[0].url,
+            resultImage: imageUrl,
             aiCompleted: true,
             aiProcessing: false
           })
@@ -483,7 +556,7 @@ Page({
           })
         } else {
           // 返回格式异常，使用Canvas fallback
-          API_CONFIG.debugWarn('Unexpected API response format:', response.data)
+          API_CONFIG.debugWarn('❌ 未找到图片URL，使用Canvas fallback。完整响应:', response.data)
           this.generateResultWithCanvas()
         }
       } else {
@@ -568,7 +641,7 @@ Page({
         method: 'POST',
         header: {
           'Content-Type': 'application/json',
-          'Authorization': `Key ${API_CONFIG.FAL_AI.API_KEY}`
+          'Authorization': `Key ${PET_CONFIG.API_KEY}`
         },
         data: requestData,
         timeout: 120000, // 2分钟超时
