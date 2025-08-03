@@ -2960,7 +2960,6 @@
 /* 欢迎介绍页面样式 */
 .welcome-section {
   padding: 40rpx 30rpx;
-  background: #8b5cf6;
   text-align: center;
   width: 100%;
   min-height: 100vh;

@@ -92,10 +92,6 @@
   margin-bottom: 16rpx;
 }
 
-.app-icon {
-  font-size: 48rpx;
-}
-
 .hero-title {
   font-size: 48rpx;
   font-weight: 700;
@@ -163,6 +159,155 @@
   line-height: 1.5;
   display: block;
   opacity: 0.8;
+}
+
+/* ===== 新的欢迎页面样式（与hairstyle统一） ===== */
+.welcome-section {
+  padding: 40rpx 30rpx;
+  text-align: center;
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.welcome-card {
+  background: linear-gradient(145deg, #ffffff, #fafafa);
+  border-radius: 28rpx;
+  padding: 60rpx 48rpx;
+  box-shadow: 
+    0 12rpx 40rpx rgba(0, 0, 0, 0.08),
+    0 4rpx 16rpx rgba(139, 92, 246, 0.08);
+  border: 1rpx solid rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10rpx);
+}
+
+/* 标题区域 */
+.welcome-header {
+  text-align: center;
+  margin-bottom: 50rpx;
+}
+
+.title-with-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20rpx;
+}
+
+.app-icon {
+  font-size: 48rpx;
+  margin-right: 16rpx;
+  filter: drop-shadow(0 2rpx 4rpx rgba(139, 92, 246, 0.3));
+}
+
+.app-title {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  letter-spacing: 1rpx;
+  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.1);
+}
+
+.app-description {
+  font-size: 26rpx;
+  color: #4a5568;
+  margin-bottom: 32rpx;
+  display: block;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.3rpx;
+}
+
+.divider-line {
+  width: 120rpx;
+  height: 6rpx;
+  background: linear-gradient(90deg, #8b5cf6, #a855f7, #c084fc);
+  border-radius: 3rpx;
+  margin: 0 auto;
+  box-shadow: 0 2rpx 8rpx rgba(139, 92, 246, 0.3);
+}
+
+/* 功能特色展示 */
+.features-container {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 60rpx;
+  gap: 40rpx;
+}
+
+.feature-column {
+  flex: 1;
+  text-align: center;
+  padding: 0 10rpx;
+}
+
+.feature-icon-wrapper {
+  width: 120rpx;
+  height: 120rpx;
+  margin: 0 auto 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(139, 92, 246, 0.15));
+  box-shadow: 0 4rpx 16rpx rgba(139, 92, 246, 0.15);
+}
+
+.feature-emoji {
+  font-size: 64rpx;
+  filter: drop-shadow(0 2rpx 4rpx rgba(0, 0, 0, 0.1));
+}
+
+.feature-text {
+  text-align: center;
+}
+
+.feature-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 12rpx;
+  display: block;
+  letter-spacing: 0.3rpx;
+}
+
+.feature-description {
+  font-size: 24rpx;
+  color: #64748b;
+  line-height: 1.4;
+  display: block;
+  font-weight: 400;
+  letter-spacing: 0.2rpx;
+}
+
+/* 开始按钮 */
+.start-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #8b5cf6, #a855f7);
+  color: white;
+  border: none;
+  border-radius: 50rpx;
+  padding: 32rpx 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  box-shadow: 0 8rpx 24rpx rgba(139, 92, 246, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 24rpx;
+  letter-spacing: 1rpx;
+  transition: all 0.3s ease;
+}
+
+.start-btn:active {
+  transform: translateY(3rpx);
+  box-shadow: 0 6rpx 20rpx rgba(139, 92, 246, 0.3);
+}
+
+.start-btn .btn-icon {
+  margin-right: 16rpx;
+  font-size: 38rpx;
+  filter: drop-shadow(0 1rpx 2rpx rgba(0, 0, 0, 0.2));
 }
 
 /* ===== 造型类型选择 ===== */
@@ -287,7 +432,6 @@
 .section-title {
   font-size: 32rpx;
   font-weight: 700;
-  color: #ffffff;
   margin-bottom: 8rpx;
 }
 
