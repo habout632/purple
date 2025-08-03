@@ -1,6 +1,7 @@
 {
   "usingComponents": {
-    "user-info-bar": "/components/user-info-bar/index"
+    "user-info-bar": "/components/user-info-bar/index",
+    "login-modal": "/components/login-modal/index"
   },
   "navigationBarTitleText": "AI宠物造型师",
   "navigationBarTextStyle": "white",

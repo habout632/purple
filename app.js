@@ -1,9 +1,10 @@
 // app.js
 App({
   globalData: {
-    userInviteCode: null,
-    inviteCode: null,
     userInfo: null,
+    inviteQRCodeUrl: null,
+    userInviteCode: null, // 自己的邀请码
+    inviteCode: null, // 邀请自己的邀请码
     points: 0,
     generateCount: 0,
     openId: null,
@@ -80,7 +81,7 @@ App({
               data: {
                 code: loginRes.code,
               },
-              success: res => {
+              success: async res => {
                 console.log('检查用户接口返回:', res.data);
                 if (res.statusCode === 200) {
                   if (res.data.code === 200) {
@@ -256,6 +257,11 @@ App({
             this.globalData.userInviteCode = data.inviteCode;
             this.globalData.points = data.points;
             this.globalData.generateCount = data.generateCount;
+
+            this.globalData.userInfo = {
+              nickName: data.nickname,
+              avatarUrl: data.avatarUrl,
+            };
           }
 
           // 检查是否需要获取邀请码图片

@@ -1,8 +1,12 @@
 {
   "usingComponents": {
-    "user-info-bar": "/components/user-info-bar/index"
+    "user-info-bar": "/components/user-info-bar/index",
+    "login-modal": "/components/login-modal/index"
   },
-  "navigationStyle": "custom",
+ 
+  "navigationBarTitleText": "AI人物造型设计",
+  "navigationBarTextStyle": "white",
+  "navigationBarBackgroundColor": "#8b5cf6",
   "backgroundColor": "#8b5cf6",
   "backgroundTextStyle": "light"
 } 

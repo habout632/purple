@@ -3375,32 +3375,6 @@ Page({
       });
   },
 
-  // 生成分享二维码
-  generateShareQrCode() {
-    const app = getApp();
-    if (!app.globalData.userInviteCode) {
-      wx.showToast({
-        title: '邀请码获取失败',
-        icon: 'none',
-      });
-      return;
-    }
-
-    getInviteQrCode()
-      .then(qrCodeData => {
-        // 处理二维码数据
-        console.log('生成邀请二维码成功');
-        // 这里可以显示或保存二维码
-      })
-      .catch(error => {
-        console.error('生成邀请二维码失败：', error);
-        wx.showToast({
-          title: '生成二维码失败',
-          icon: 'none',
-        });
-      });
-  },
-
   // 处理用户点击登录
   handleLogin() {
     // 如果正在登录中，防止重复点击
@@ -3414,7 +3388,7 @@ Page({
 
     const app = getApp();
     app
-      .userLogin()
+      .getUserProfile()
       .then(() => {
         // 更新页面显示
         this.setData({

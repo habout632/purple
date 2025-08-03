@@ -8,50 +8,28 @@ Page({
   behaviors: [basePage],
 
   data: {
-    // 页面特有的数据
-    inviteQRCodeUrl: '',
-    userInviteCode: '',
     currentDemoImage: '/images/before.jpg',
     currentImageType: 'before',
     currentImageLabel: '变身前',
     sliderPosition: 0,
-    inviterCode: '', // 邀请人的邀请码
-    tempNickname: '', // 临时昵称
     userInteracted: false, // 用户是否已交互
     autoSlideTimer: null, // 自动滑动定时器
+
     showLoginMask: false, // 是否显示登录遮罩
     pendingNavigation: '', // 待跳转的页面
-    isExistingUser: false, // 是否是已存在的用户
   },
 
   async onLoad() {
-    this.onBaseLoad();
-    // 页面特有的初始化逻辑
-    if (getApp().globalData.inviteCode) {
-      this.setData({
-        inviterCode: getApp().globalData.inviteCode,
-      });
-      this.handleInvitation();
+    // 如果检查到已经注册了的那么直接帮助他登入
+    await app.userExists();
+    if (app.globalData.isExistingUser) {
+      await app.userLogin();
     }
-
+    await this.onBaseLoad();
     // 预加载demo图片
     this.preloadDemoImages();
     // 启动自动滑动演示
     this.startAutoSlideDemo();
-
-    // 检查用户是否存在
-    try {
-      await app.userExists();
-      this.setData({
-        isExistingUser: app.globalData.isExistingUser,
-      });
-    } catch (error) {
-      console.error('检查用户状态失败：', error);
-      // 如果检查失败，默认当作新用户处理
-      this.setData({
-        isExistingUser: false,
-      });
-    }
   },
 
   onShow() {
@@ -77,18 +55,7 @@ Page({
   // 检查登录状态并导航
   checkLoginAndNavigate(e) {
     const target = e.currentTarget.dataset.target;
-
-    if (this.data.userInfo) {
-      // 已登录，直接导航
-      this.navigateToTarget(target);
-    } else {
-      // 未登录，显示登录遮罩
-      this.setData({
-        showLoginMask: true,
-        pendingNavigation: target,
-        isExistingUser: app.globalData.isExistingUser, // 确保使用最新的状态
-      });
-    }
+    this.navigateToTarget(target);
   },
 
   // 导航到目标页面
@@ -106,47 +73,18 @@ Page({
     });
   },
 
-  // 重写基类的登录成功回调
-  async handleLogin() {
-    if (this.data.isLoggingIn) return;
+  // 登录成功回调
+  onLoginSuccess(e) {
+    const { userInfo } = e.detail;
+    this.setData({
+      userInfo,
+      showLoginMask: false,
+    });
 
-    try {
-      this.setData({ isLoggingIn: true });
-
-      // 准备用户信息
-      const userInfo = {
-        nickname: this.data.tempNickname,
-        avatarUrl: this.data.tempAvatarUrl,
-      };
-
-      // 调用登录接口
-      const data = await app.userLogin(userInfo);
-
-      this.setData({
-        userInfo: app.globalData.userInfo,
-        isLoggingIn: false,
-        showLoginMask: false, // 隐藏登录遮罩
-      });
-
-      // 获取用户积分等信息
-      await this.getUserStats();
-
-      // 显示登录成功提示
-      wx.showToast({
-        title: '登录成功',
-        icon: 'success',
-        duration: 1500,
-      });
-    } catch (error) {
-      console.error('登录失败:', error);
-      this.setData({
-        isLoggingIn: false,
-        showLoginMask: true, // 保持登录遮罩显示
-      });
-      wx.showToast({
-        title: '登录失败，请重试',
-        icon: 'none',
-      });
+    // 如果有待跳转的页面，进行跳转
+    if (this.data.pendingNavigation) {
+      this.navigateToTarget(this.data.pendingNavigation);
+      this.setData({ pendingNavigation: '' });
     }
   },
 
@@ -228,51 +166,5 @@ Page({
 
   onSliderTouchEnd(e) {
     // 可以添加一些结束时的动画效果
-  },
-
-  // 头像选择
-  async onChooseAvatar(e) {
-    const { avatarUrl } = e.detail;
-
-    try {
-      // 显示上传中的提示
-      wx.showLoading({
-        title: '头像上传中...',
-        mask: true,
-      });
-
-      // 调用app.js中的上传方法
-      const uploadResult = await app.uploadAvatar(avatarUrl);
-
-      // 更新头像URL
-      this.setData({
-        tempAvatarUrl: uploadResult,
-      });
-
-      wx.hideLoading();
-    } catch (error) {
-      console.error('处理头像失败：', error);
-      wx.hideLoading();
-      wx.showToast({
-        title: '头像上传失败，请重试',
-        icon: 'none',
-      });
-    }
-  },
-
-  // 昵称输入
-  onNicknameInput(e) {
-    this.setData({
-      tempNickname: e.detail.value,
-    });
-  },
-
-  // 处理邀请逻辑
-  handleInvitation() {
-    if (this.data.inviterCode) {
-      // 这里可以添加奖励逻辑
-      console.log('通过邀请码进入：', this.data.inviterCode);
-      // 可以调用服务器API记录邀请关系
-    }
   },
 });

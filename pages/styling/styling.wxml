@@ -1,12 +1,10 @@
 <view class="container">
+  
+   <!-- 登录遮罩层 -->
+  <login-modal show="{{showLoginMask}}" bind:loginsuccess="onLoginSuccess" />
+  
   <!-- 用户信息横条 -->
-  <user-info-bar
-    wx:if="{{userInfo}}"
-    userInfo="{{userInfo}}"
-    points="{{points}}"
-    generateCount="{{designCount}}"
-    countLabel="设计"
-  />
+  <user-info-bar wx:if="{{userInfo}}" userInfo="{{userInfo}}" points="{{points}}" generateCount="{{generateCount}}" countLabel="生成" />
 
   <!-- 宠物造型欢迎区域 -->
   <view class="styling-welcome" wx:if="{{step === 0}}">

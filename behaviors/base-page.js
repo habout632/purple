@@ -3,8 +3,12 @@ const app = getApp();
 module.exports = Behavior({
   data: {
     userInfo: null,
+    inviteQRCodeUrl: null,
+    userInviteCode: null, // 自己的邀请码
+    inviteCode: null, // 邀请自己的邀请码
     points: 0,
     generateCount: 0,
+
     step: 0,
     isLoggingIn: false,
     progressWidth: 0,
@@ -15,13 +19,62 @@ module.exports = Behavior({
   },
 
   methods: {
+    // 页面生命周期方法
+    async onBaseLoad() {
+      try {
+        // 获取用户信息
+        if (app.globalData.userInfo) {
+          await this.getUserInfo();
+        }
+        // 设置定时器定期更新用户信息
+        this.userInfoTimer = setInterval(async () => {
+          if (app.globalData.userInfo) {
+            await this.getUserInfo();
+          }
+        }, 5000);
+      } catch (error) {
+        console.error('检查用户状态失败:', error);
+      }
+    },
+
+    onBaseShow() {
+      // 页面显示时更新用户信息
+      if (app.globalData.userInfo) {
+        this.getUserInfo();
+      }
+    },
+
+    onBaseHide() {
+      // 可以在这里添加页面隐藏时的通用逻辑
+      if (this.progressTimer) {
+        clearInterval(this.progressTimer);
+        this.progressTimer = null;
+      }
+    },
+
+    onBaseUnload() {
+      // 清理定时器
+      if (this.progressTimer) {
+        clearInterval(this.progressTimer);
+        this.progressTimer = null;
+      }
+      if (this.userInfoTimer) {
+        clearInterval(this.userInfoTimer);
+        this.userInfoTimer = null;
+      }
+    },
+
     // 获取用户统计信息
-    async getUserStats() {
+    async getUserInfo() {
       try {
         const data = await app.getUserInfo();
         this.setData({
-          points: data.points,
-          generateCount: data.generateCount,
+          userInfo: app.globalData.userInfo,
+          inviteQRCodeUrl: app.globalData.inviteQRCodeUrl,
+          userInviteCode: app.globalData.userInviteCode,
+          inviteCode: app.globalData.inviteCode,
+          points: app.globalData.points,
+          generateCount: app.globalData.generateCount,
         });
       } catch (error) {
         console.error('获取用户统计信息失败:', error);
@@ -155,60 +208,6 @@ module.exports = Behavior({
         resultImage: '',
         tempAvatarUrl: '',
       });
-    },
-
-    // 页面生命周期方法
-    async onBaseLoad() {
-      // 检查用户是否存在
-      try {
-        await app.userExists();
-
-        // 获取用户信息
-        const userInfo = app.globalData.userInfo;
-        if (userInfo) {
-          this.setData({
-            userInfo,
-            isExistingUser: app.globalData.isExistingUser,
-          });
-          await this.getUserStats();
-        }
-
-        // 设置定时器定期更新用户信息
-        this.userInfoTimer = setInterval(async () => {
-          if (app.globalData.userInfo) {
-            await this.getUserStats();
-          }
-        }, 5000);
-      } catch (error) {
-        console.error('检查用户状态失败:', error);
-      }
-    },
-
-    onBaseShow() {
-      // 页面显示时更新用户信息
-      if (app.globalData.userInfo) {
-        this.getUserStats();
-      }
-    },
-
-    onBaseHide() {
-      // 可以在这里添加页面隐藏时的通用逻辑
-      if (this.progressTimer) {
-        clearInterval(this.progressTimer);
-        this.progressTimer = null;
-      }
-    },
-
-    onBaseUnload() {
-      // 清理定时器
-      if (this.progressTimer) {
-        clearInterval(this.progressTimer);
-        this.progressTimer = null;
-      }
-      if (this.userInfoTimer) {
-        clearInterval(this.userInfoTimer);
-        this.userInfoTimer = null;
-      }
     },
   },
 });

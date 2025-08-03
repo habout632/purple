@@ -1,51 +1,6 @@
 <view class="container">
   <!-- 登录遮罩层 -->
-  <view class="login-mask" wx:if="{{showLoginMask}}">
-    <view class="login-container">
-      <!-- 新用户登录界面 -->
-      <block wx:if="{{!isExistingUser}}">
-        <view class="login-welcome">
-          <text class="welcome-text">欢迎使用紫色AI造型师</text>
-          <text class="login-desc">请填写您的头像和昵称以开始AI造型之旅</text>
-        </view>
-
-        <!-- 头像昵称填写区域 -->
-        <view class="profile-form">
-          <!-- 头像选择 -->
-          <view class="avatar-section">
-            <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
-              <image class="avatar-image" src="{{tempAvatarUrl || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxjaXJjbGUgY3g9IjUwIiBjeT0iNDAiIHI9IjE1IiBmaWxsPSIjOUI5Q0EwIi8+CjxwYXRoIGQ9Ik0yMCA4MEM0MCA2MCA2MCA2MCA4MCA4MEwyMCA4MFoiIGZpbGw9IiM5QjlDQTAiLz4KPC9zdmc+'}}" mode="aspectFill"></image>
-              <view class="avatar-overlay">
-                <text class="avatar-tip">{{tempAvatarUrl ? '点击更换头像' : '点击选择头像'}}</text>
-              </view>
-            </button>
-          </view>
-
-          <!-- 昵称输入 -->
-          <view class="nickname-section">
-            <input class="nickname-input" type="nickname" placeholder="请输入您的昵称" value="{{tempNickname}}" bindinput="onNicknameInput" maxlength="20" />
-          </view>
-        </view>
-      </block>
-
-      <!-- 老用户登录界面 -->
-      <block wx:else>
-        <view class="login-welcome">
-          <text class="welcome-text">欢迎回来</text>
-          <text class="login-desc">点击下方按钮快速登录</text>
-        </view>
-      </block>
-
-      <!-- 登录按钮（新老用户通用） -->
-      <button class="login-btn {{isLoggingIn ? 'loading' : ''}}" bindtap="handleLogin" disabled="{{isLoggingIn || (!isExistingUser && (!tempAvatarUrl || !tempNickname))}}">
-        <text wx:if="{{!isLoggingIn}}" class="btn-icon">🔐</text>
-        <text wx:if="{{isLoggingIn}}" class="loading-icon">⏳</text>
-        {{isLoggingIn ? '登录中...' : (isExistingUser ? '快速登录' : '完成登录')}}
-      </button>
-
-      <text class="login-tip">登录后可获得积分奖励和更多功能</text>
-    </view>
-  </view>
+  <!-- <login-modal show="{{showLoginMask}}" bind:loginsuccess="onLoginSuccess" /> -->
 
   <!-- 用户信息横条 -->
   <user-info-bar wx:if="{{userInfo}}" userInfo="{{userInfo}}" points="{{points}}" generateCount="{{generateCount}}" countLabel="生成" />
