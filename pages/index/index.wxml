@@ -1,27 +1,54 @@
 <view class="container">
-
-
-  <!-- 用户信息横条 -->
-  <view class="user-info-bar" wx:if="{{userInfo}}">
-    <view class="user-info-content">
-      <view class="user-avatar-section">
-        <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
-        <text class="user-nickname">{{userInfo.nickName}}</text>
-      </view>
-      <view class="user-stats">
-        <view class="stat-item">
-          <text class="stat-icon">💎</text>
-          <text class="stat-label">积分</text>
-          <text class="stat-value">{{points}}</text>
+  <!-- 登录遮罩层 -->
+  <view class="login-mask" wx:if="{{showLoginMask}}">
+    <view class="login-container">
+      <!-- 新用户登录界面 -->
+      <block wx:if="{{!isExistingUser}}">
+        <view class="login-welcome">
+          <text class="welcome-text">欢迎使用紫色AI造型师</text>
+          <text class="login-desc">请填写您的头像和昵称以开始AI造型之旅</text>
         </view>
-        <view class="stat-item">
-          <text class="stat-icon">🎭</text>
-          <text class="stat-label">生成</text>
-          <text class="stat-value">{{generateCount}}</text>
+
+        <!-- 头像昵称填写区域 -->
+        <view class="profile-form">
+          <!-- 头像选择 -->
+          <view class="avatar-section">
+            <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+              <image class="avatar-image" src="{{tempAvatarUrl || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxjaXJjbGUgY3g9IjUwIiBjeT0iNDAiIHI9IjE1IiBmaWxsPSIjOUI5Q0EwIi8+CjxwYXRoIGQ9Ik0yMCA4MEM0MCA2MCA2MCA2MCA4MCA4MEwyMCA4MFoiIGZpbGw9IiM5QjlDQTAiLz4KPC9zdmc+'}}" mode="aspectFill"></image>
+              <view class="avatar-overlay">
+                <text class="avatar-tip">{{tempAvatarUrl ? '点击更换头像' : '点击选择头像'}}</text>
+              </view>
+            </button>
+          </view>
+
+          <!-- 昵称输入 -->
+          <view class="nickname-section">
+            <input class="nickname-input" type="nickname" placeholder="请输入您的昵称" value="{{tempNickname}}" bindinput="onNicknameInput" maxlength="20" />
+          </view>
         </view>
-      </view>
+      </block>
+
+      <!-- 老用户登录界面 -->
+      <block wx:else>
+        <view class="login-welcome">
+          <text class="welcome-text">欢迎回来</text>
+          <text class="login-desc">点击下方按钮快速登录</text>
+        </view>
+      </block>
+
+      <!-- 登录按钮（新老用户通用） -->
+      <button class="login-btn {{isLoggingIn ? 'loading' : ''}}" bindtap="handleLogin" disabled="{{isLoggingIn || (!isExistingUser && (!tempAvatarUrl || !tempNickname))}}">
+        <text wx:if="{{!isLoggingIn}}" class="btn-icon">🔐</text>
+        <text wx:if="{{isLoggingIn}}" class="loading-icon">⏳</text>
+        {{isLoggingIn ? '登录中...' : (isExistingUser ? '快速登录' : '完成登录')}}
+      </button>
+
+      <text class="login-tip">登录后可获得积分奖励和更多功能</text>
     </view>
   </view>
+
+  <!-- 用户信息横条 -->
+  <user-info-bar wx:if="{{userInfo}}" userInfo="{{userInfo}}" points="{{points}}" generateCount="{{generateCount}}" countLabel="生成" />
 
   <!-- 欢迎界面 -->
   <view class="welcome-section" wx:if="{{step === 0}}">
@@ -31,41 +58,41 @@
         <text class="hero-title">紫色 AI造型师</text>
       </view>
       <text class="hero-subtitle">让AI帮你找到最适合的发型</text>
-      
+
       <!-- Before/After 效果展示 -->
       <view class="demo-showcase">
         <view class="demo-container">
           <view class="demo-title">
             <text class="demo-text">🎭 AI魔法变身效果预览</text>
           </view>
-          
+
           <!-- 单图滑动切换展示区域 -->
           <view class="single-image-slider">
             <view class="image-container">
               <!-- 当前显示的图片 -->
               <image src="{{currentDemoImage}}" mode="aspectFill" class="demo-image-single"></image>
-              
+
               <!-- 图片标签 -->
               <view class="current-image-label {{currentImageType}}">
                 <text class="label-text">{{currentImageLabel}}</text>
               </view>
-              
+
               <!-- 滑动进度条 -->
-               <view class="slider-progress-container">
-                 <view class="slider-track" bindtouchstart="onSliderTouchStart" bindtouchmove="onSliderTouchMove" bindtouchend="onSliderTouchEnd">
-                   <view class="slider-progress" style="width: {{sliderPosition}}%;"></view>
-                   <view class="slider-thumb" style="left: {{sliderPosition}}%;">
-                     <view class="thumb-inner"></view>
-                   </view>
-                 </view>
-                 <view class="slider-labels">
-                   <text class="label-before">变身前</text>
-                   <text class="label-after">变身后</text>
-                 </view>
-               </view>
+              <view class="slider-progress-container">
+                <view class="slider-track" bindtouchstart="onSliderTouchStart" bindtouchmove="onSliderTouchMove" bindtouchend="onSliderTouchEnd">
+                  <view class="slider-progress" style="width: {{sliderPosition}}%;"></view>
+                  <view class="slider-thumb" style="left: {{sliderPosition}}%;">
+                    <view class="thumb-inner"></view>
+                  </view>
+                </view>
+                <view class="slider-labels">
+                  <text class="label-before">变身前</text>
+                  <text class="label-after">变身后</text>
+                </view>
+              </view>
             </view>
           </view>
-          
+
           <view class="demo-features">
             <view class="feature-item">
               <text class="feature-icon">🤖</text>
@@ -82,14 +109,14 @@
           </view>
         </view>
       </view>
-      
+
       <!-- 功能选择按钮组 -->
       <view class="action-buttons-group">
-        <button class="action-btn primary-btn" bindtap="uploadAvatar">
+        <button class="action-btn primary-btn" bindtap="checkLoginAndNavigate" data-target="hairstyle">
           <text class="btn-icon">👤</text>
           人物造型
         </button>
-        <button class="action-btn secondary-btn" bindtap="navigateToStyling">
+        <button class="action-btn secondary-btn" bindtap="checkLoginAndNavigate" data-target="styling">
           <text class="btn-icon">🐕</text>
           宠物造型
         </button>
@@ -109,5 +136,3 @@
     <button class="share-btn" open-type="share">分享给好友</button>
   </view>
 </view>
-
-

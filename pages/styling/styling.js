@@ -1,9 +1,12 @@
 // 获取应用实例和配置
-const app = getApp()
-const API_CONFIG = require('../../config/api.js')
-const PET_CONFIG = require('../../config/pet.js')
+const app = getApp();
+const API_CONFIG = require('../../config/api.js');
+const PET_CONFIG = require('../../config/pet.js');
+const basePage = require('../../behaviors/base-page');
 
 Page({
+  behaviors: [basePage],
+
   data: {
     step: 0, // 当前步骤：0-欢迎页面，1-选择造型，1.5-变化动画，2-展示结果
     petAvatar: '', // 宠物上传的头像
@@ -16,7 +19,7 @@ Page({
     chineseStyles: [], // 中国特色造型
     internationalStyles: [], // 国外经典造型
     currentTab: 'chinese', // 当前选中的标签：'chinese' 或 'international'
-    
+
     resultImage: '', // 造型结果图
     isProcessing: false, // 是否正在处理
     progressWidth: 0, // 进度条宽度
@@ -29,46 +32,25 @@ Page({
     
     userInfo: null,
     points: 0,
-    designCount: 0
+    // 页面特有的数据
+    petAvatar: '',
+    designTitle: '',
+    designCount: 0,
+    selectedPetStyle: null,
+    petStyles: [],
   },
 
   onLoad() {
-    // 页面加载时的初始化
-    wx.showLoading({
-      title: '正在加载...',
-      mask: true
-    })
-    
-    // 检查宠物配置
-    if (!PET_CONFIG.validateConfig()) {
-      PET_CONFIG.debugWarn('宠物配置验证失败')
-    }
-    
-    // 加载宠物造型数据
-    this.loadPetStyles()
-    
-    setTimeout(() => {
-      wx.hideLoading()
-    }, 1000)
+    this.onBaseLoad();
+    // 页面特有的初始化逻辑
+  },
 
-    // 监听用户信息变化
-    const updateUserInfo = () => {
-      if (app.globalData.userInfo) {
-        this.setData({
-          userInfo: app.globalData.userInfo,
-          points: app.globalData.points,
-          designCount: app.globalData.designCount
-        })
-      }
-    }
+  onShow() {
+    this.onBaseShow();
+  },
 
-    // 首次加载检查
-    updateUserInfo()
-
-    // 定时检查用户信息和积分更新
-    this.userInfoTimer = setInterval(() => {
-      updateUserInfo()
-    }, 5000)
+  onHide() {
+    this.onBaseHide();
   },
 
   onUnload() {
@@ -86,12 +68,12 @@ Page({
     // 按模型分组造型
     const chineseStyles = PET_CONFIG.PET_STYLES.filter(style => style.model === 'seededit')
     const internationalStyles = PET_CONFIG.PET_STYLES.filter(style => style.model === 'flux_kontext_pro')
-    
+
     this.setData({
       chineseStyles: chineseStyles,
       internationalStyles: internationalStyles
     })
-    
+
     // 验证宠物造型数据已加载
     PET_CONFIG.debugLog('宠物造型数据加载完成', {
       totalStyles: this.data.petStyles.length,
@@ -139,6 +121,7 @@ Page({
         })
       }
     })
+    // this.onBaseUnload();
   },
 
   // 切换造型标签
@@ -147,32 +130,18 @@ Page({
     this.setData({
       currentTab: tab
     })
-    
+
     // 提供触觉反馈
     wx.vibrateShort()
   },
 
   // 选择宠物造型
   selectPetStyle(e) {
-    const styleId = parseInt(e.currentTarget.dataset.id)
-    
-    // 从配置中根据ID查找造型
-    const selectedStyle = PET_CONFIG.getPetStyleById(styleId)
-    
-    if (selectedStyle) {
-      this.setData({
-        selectedPetStyle: selectedStyle
-      })
-
-      // 提供触觉反馈
-      wx.vibrateShort()
-      
-      wx.showToast({
-        title: `已选择${selectedStyle.name}`,
-        icon: 'success',
-        duration: 1000
-      })
-    }
+    const { id } = e.currentTarget.dataset;
+    const selectedStyle = this.data.petStyles.find(style => style.id === id);
+    this.setData({
+      selectedPetStyle: selectedStyle,
+    });
   },
 
   // 开始造型生成
@@ -314,7 +283,7 @@ Page({
     app.login()
       .then(data => {
         wx.hideLoading()
-        
+
         // 更新页面数据，从app.globalData获取最新信息
         this.setData({
           userInfo: app.globalData.userInfo,
@@ -349,7 +318,7 @@ Page({
       .catch(err => {
         wx.hideLoading()
         console.error('登录失败：', err)
-        
+
         // 更友好的错误处理
         if (err.message && err.message.includes('getUserProfile')) {
           wx.showModal({
@@ -390,7 +359,7 @@ Page({
           progressWidth: 100,
           progressText: '🎉 宠物造型魔法大功告成！'
         })
-        
+
         // 短暂延迟后显示结果
         setTimeout(() => {
           this.setData({
@@ -437,21 +406,21 @@ Page({
     try {
       // 首先将图片转换为base64
       const imageBase64 = await this.convertImageToBase64(this.data.petAvatar)
-      
+
       // 使用宠物配置生成提示词
       const dynamicPrompt = PET_CONFIG.generatePetPrompt(this.data.selectedPetStyle)
-      
+
       // 打印调试信息
       API_CONFIG.debugLog('=== 宠物造型 AI 请求调试信息 ===')
       API_CONFIG.debugLog('选择的宠物造型:', this.data.selectedPetStyle?.name || '未选择')
       API_CONFIG.debugLog('动态生成的提示词:', dynamicPrompt)
       API_CONFIG.debugLog('图片Base64长度:', imageBase64.length)
       API_CONFIG.debugLog('==================================')
-      
+
       // 根据宠物造型的模型配置选择正确的API配置
       const selectedModel = this.data.selectedPetStyle.model || PET_CONFIG.DEFAULT_MODEL
       const modelConfig = PET_CONFIG.MODELS[selectedModel]
-      
+
       if (!modelConfig) {
         throw new Error(`未找到模型配置: ${selectedModel}`)
       }
@@ -485,7 +454,7 @@ Page({
           ...modelConfig.parameters
         }
       }
-      
+
       // 调试日志：确认模型配置应用
       API_CONFIG.debugLog('🐾 === 宠物造型模型配置 ===')
       API_CONFIG.debugLog('选中的模型:', selectedModel)
@@ -506,10 +475,10 @@ Page({
       API_CONFIG.debugLog('========================================')
 
       const response = await this.callFalAI(requestData, apiConfig)
-      
+
       if (response.success) {
         let imageUrl = null;
-        
+
         // 根据不同模型的返回格式获取图片URL
         if (selectedModel === 'seededit') {
           // SeedEdit模型返回单个image对象
@@ -528,7 +497,7 @@ Page({
             API_CONFIG.debugWarn('❌ Flux Kontext Pro模型返回格式异常:', response.data);
           }
         }
-        
+
         if (imageUrl) {
           // 调用消耗积分接口
           app.consumePoints(10, '生成AI宠物造型')
@@ -548,7 +517,7 @@ Page({
             aiCompleted: true,
             aiProcessing: false
           })
-          
+
           wx.showToast({
             title: '✨ 宠物造型魔法完成！',
             icon: 'success',
@@ -577,63 +546,12 @@ Page({
       wx.showToast({
         title: '网络不稳定，使用预览模式',
         icon: 'none',
-        duration: 2000
-      })
-      
-      this.generateResultWithCanvas()
-    }
-  },
-
-  // 生成结果（Canvas fallback）
-  generateResultWithCanvas() {
-    // 模拟生成结果图片
-    this.setData({
-      resultImage: this.data.petAvatar, // 实际项目中这里应该是AI生成的结果图片
-      aiCompleted: true,
-      aiProcessing: false
-    })
-
-    // 更新用户设计次数（模拟）
-    if (app.globalData.designCount !== undefined) {
-      app.globalData.designCount += 1
-      this.setData({
-        designCount: app.globalData.designCount
-      })
+      });
+      return;
     }
 
-    // 扣除积分（模拟）
-    if (app.globalData.points !== undefined) {
-      app.globalData.points = Math.max(0, app.globalData.points - 10)
-      this.setData({
-        points: app.globalData.points
-      })
-    }
-
-    wx.showToast({
-      title: '宠物造型设计完成！',
-      icon: 'success',
-      duration: 2000
-    })
-  },
-
-  // 调用 fal.ai API（复制自index.js）
-  callFalAI(requestData, apiConfig = null) {
-    // 如果没有提供apiConfig，使用默认配置
-    if (!apiConfig) {
-      apiConfig = {
-        baseUrl: API_CONFIG.FAL_AI.BASE_URL,
-        useLora: false,
-        modelType: 'flux-kontext-pro'
-      }
-    }
-
-    // 详细的API调用前日志
-    const startTime = Date.now()
-    API_CONFIG.debugLog('🌐 === 开始宠物造型 API 调用 ===')
-    API_CONFIG.debugLog('调用时间:', new Date().toLocaleString())
-    API_CONFIG.debugLog('模型类型:', apiConfig.modelType)
-    API_CONFIG.debugLog('API端点:', apiConfig.baseUrl)
-    API_CONFIG.debugLog('================================')
+    // 开始生成进度
+    this.startProgress();
 
     return new Promise((resolve) => {
       wx.request({
@@ -702,258 +620,12 @@ Page({
 
   // 重新设计
   reDesign() {
-    if (this.data.isProcessing) {
-      wx.showToast({
-        title: '请等待当前处理完成',
-        icon: 'none'
-      })
-      return
-    }
-
-    wx.showModal({
-      title: '重新设计',
-      content: '确定要重新设计宠物造型吗？',
-      confirmText: '确定',
-      cancelText: '取消',
-      success: (res) => {
-        if (res.confirm) {
-          this.setData({
-            step: 1,
-            selectedPetStyle: null,
-            resultImage: '',
-            isProcessing: false,
-            progressWidth: 0,
-            progressText: '准备中...',
-            elapsedTime: '0.0',
-            transformStartTime: null,
-            aiProcessing: false,
-            aiCompleted: false
-          })
-          wx.showToast({
-            title: '已重置',
-            icon: 'success'
-          })
-        }
-      }
-    })
+    this.setData({
+      step: 1,
+    });
   },
 
-  // 保存结果到相册
-  saveResult() {
-    if (!this.data.resultImage) {
-      wx.showToast({
-        title: '没有可保存的图片',
-        icon: 'none'
-      })
-      return
-    }
-
-    wx.showLoading({
-      title: '正在保存...',
-      mask: true
-    })
-
-    // 如果是网络图片，先下载到本地
-    if (this.data.resultImage.startsWith('http')) {
-      wx.downloadFile({
-        url: this.data.resultImage,
-        success: (res) => {
-          if (res.statusCode === 200) {
-            this.saveImageToAlbum(res.tempFilePath)
-          } else {
-            wx.hideLoading()
-            wx.showToast({
-              title: '下载图片失败',
-              icon: 'none'
-            })
-          }
-        },
-        fail: () => {
-          wx.hideLoading()
-          wx.showToast({
-            title: '下载图片失败',
-            icon: 'none'
-          })
-        }
-      })
-    } else {
-      this.saveImageToAlbum(this.data.resultImage)
-    }
-  },
-
-  // 保存图片到相册
-  saveImageToAlbum(filePath) {
-    wx.saveImageToPhotosAlbum({
-      filePath: filePath,
-      success: () => {
-        wx.hideLoading()
-        wx.showToast({
-          title: '保存成功',
-          icon: 'success',
-          duration: 2000
-        })
-      },
-      fail: (err) => {
-        wx.hideLoading()
-        if (err.errMsg.includes('auth')) {
-          wx.showModal({
-            title: '需要授权',
-            content: '需要授权访问相册才能保存照片',
-            confirmText: '去授权',
-            success: (res) => {
-              if (res.confirm) {
-                wx.openSetting()
-              }
-            }
-          })
-        } else {
-          wx.showToast({
-            title: '保存失败',
-            icon: 'none'
-          })
-        }
-      }
-    })
-  },
-
-  // 分享结果
-  shareResult() {
-    if (!this.data.resultImage) {
-      wx.showToast({
-        title: '没有可分享的图片',
-        icon: 'none'
-      })
-      return
-    }
-
-    // 显示分享操作菜单
-    wx.showActionSheet({
-      itemList: ['分享给微信好友', '生成分享图片'],
-      success: (res) => {
-        if (res.tapIndex === 0) {
-          // 分享给微信好友
-          this.shareToFriend()
-        } else if (res.tapIndex === 1) {
-          // 生成分享图片
-          this.generateShareImage()
-        }
-      },
-      fail: () => {
-        // 用户取消了操作
-      }
-    })
-  },
-
-  // 分享给微信好友
-  shareToFriend() {
-    if (!this.data.resultImage) {
-      wx.showToast({
-        title: '没有可分享的图片',
-        icon: 'none'
-      })
-      return
-    }
-
-    // 微信小程序不支持主动调用分享，需要引导用户使用右上角分享
-    wx.showModal({
-      title: '分享你的AI萌宠造型',
-      content: '点击右上角的【···】按钮，选择【发送给朋友】即可分享你的AI萌宠造型效果给好友！',
-      showCancel: true,
-      cancelText: '取消',
-      confirmText: '知道了',
-      success: (res) => {
-        if (res.confirm) {
-          wx.showShareMenu({
-            withShareTicket: true
-          })
-        }
-      }
-    })
-  },
-
-  // 生成分享图片
-  generateShareImage() {
-    if (!this.data.resultImage) {
-      wx.showToast({
-        title: '没有可分享的图片',
-        icon: 'none'
-      })
-      return
-    }
-
-    wx.showLoading({
-      title: '正在生成分享图...',
-      mask: true
-    })
-
-    console.log(`🖼️ 开始生成萌宠分享图片，原图URL: ${this.data.resultImage}`)
-    
-    // 先进行图片预处理验证
-    this.preprocessImage(this.data.resultImage)
-      .then(validImagePath => {
-        console.log(`✅ 图片预处理成功: ${validImagePath}`)
-        
-        // 如果是网络图片，先下载到本地
-        if (validImagePath.startsWith('http')) {
-          return this.downloadImageWithRetry(validImagePath, 3)
-        } else {
-          console.log(`📁 使用本地图片: ${validImagePath}`)
-          return Promise.resolve(validImagePath)
-        }
-      })
-      .then(localPath => {
-        console.log(`✅ 图片准备完成，本地路径: ${localPath}`)
-        this.createShareCanvas(localPath)
-      })
-      .catch(error => {
-        console.error('❌ 图片处理失败:', error)
-        wx.hideLoading()
-        
-        // 检查是否是域名配置问题
-        if (error.message && error.message.includes('domain list')) {
-          wx.showModal({
-            title: '域名配置问题',
-            content: `图片下载失败，这是因为微信小程序的域名配置问题。\n\n需要在微信小程序后台的"开发设置"中配置以下域名：\n• request合法域名：v3.fal.media\n• downloadFile合法域名：v3.fal.media\n\n您可以选择：`,
-            confirmText: '重新生成',
-            cancelText: '分享邀请码',
-            success: (res) => {
-              if (res.confirm) {
-                // 重新生成宠物造型
-                this.startGeneration()
-              }
-            }
-          })
-        } else {
-          // 显示错误详情和备用方案
-          wx.showModal({
-            title: '图片处理失败',
-            content: `处理图片时出错: ${error.message || '未知错误'}\n\n您可以选择：\n1. 重试处理\n2. 重新生成造型`,
-            confirmText: '重试',
-            cancelText: '重新生成',
-            success: (res) => {
-              if (res.confirm) {
-                // 重试处理
-                this.generateShareImage()
-              } else if (res.cancel) {
-                // 重新生成造型
-                this.startGeneration()
-              }
-            }
-          })
-        }
-      })
-  },
-
-  // 分享给朋友
-  onShareAppMessage() {
-    return {
-      title: '🐕 我给宠物设计了超萌造型，效果太可爱了！快来体验AI萌宠造型师吧！',
-      path: '/pages/styling/styling',
-      imageUrl: this.data.resultImage || '/images/applet_qrcode_12cm.jpg'
-    }
-  },
-
-  // 预览大图
+  // 预览结果
   previewResult() {
     if (!this.data.resultImage) {
       wx.showToast({
@@ -1475,7 +1147,7 @@ Page({
    // 生成视频
    generateVideo() {
      console.log('点击生成视频')
-     
+
      // 检查是否有结果图像
      if (!this.data.resultImage) {
        wx.showToast({
