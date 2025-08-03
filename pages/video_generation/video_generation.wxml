@@ -1,11 +1,5 @@
 <view class="container">
-  <!-- 导航栏 -->
-  <view class="nav-bar">
-    <view class="nav-back" bindtap="goBack">
-      <text class="nav-icon">←</text>
-    </view>
-    <text class="nav-title">🎬 AI视频生成</text>
-  </view>
+
 
   <!-- 用户信息横条 -->
   <view class="user-info-bar" wx:if="{{userInfo}}">
@@ -30,17 +24,12 @@
     <view class="source-preview card">
       <view class="section-header">
         <text class="section-icon">🖼️</text>
-        <text class="section-title">源图片</text>
+        <text class="section-title">宠物造型图片</text>
       </view>
-      <view class="image-comparison">
-        <view class="image-item">
-          <image src="{{originalImage}}" mode="aspectFit" class="preview-image"></image>
-          <text class="image-label">原图</text>
-        </view>
-        <view class="arrow">→</view>
-        <view class="image-item">
-          <image src="{{styledImage}}" mode="aspectFit" class="preview-image"></image>
-          <text class="image-label">造型后</text>
+      <view class="single-image-preview">
+        <view class="image-item-center">
+          <image src="{{styledImage}}" mode="aspectFit" class="preview-image-large"></image>
+          <text class="image-label-center">{{petStyle.name || '宠物造型'}}</text>
         </view>
       </view>
     </view>
@@ -88,7 +77,41 @@
         <text class="param-hint">💡 详细描述能获得更好的动画效果</text>
       </view>
 
+      <!-- 视频时长调节 - WAN 2.2模型 -->
+      <view class="param-item" wx:if="{{selectedModel !== 'veo3'}}">
+        <text class="param-label">视频时长: {{videoDuration}}秒</text>
+        <slider class="duration-slider" 
+                value="{{videoDuration}}" 
+                min="3" 
+                max="{{maxDuration}}" 
+                step="1"
+                bindchange="onDurationChange"
+                activeColor="#8b5cf6" 
+                backgroundColor="#e5e7eb"></slider>
+        <text class="param-hint">🎯 WAN 2.2模型最大支持{{maxDuration}}秒</text>
+      </view>
 
+      <!-- VEO3固定时长显示 -->
+      <view class="param-item" wx:if="{{selectedModel === 'veo3'}}">
+        <text class="param-label">视频时长: 8秒（固定）</text>
+        <view class="fixed-duration-display">
+          <text class="duration-value">8s</text>
+          <text class="duration-desc">VEO3模型专用时长</text>
+        </view>
+        <text class="param-hint">🎯 VEO3模型固定生成8秒高质量视频</text>
+      </view>
+
+      <!-- VEO3音效开关 -->
+      <view class="param-item" wx:if="{{selectedModel === 'veo3'}}">
+        <view class="param-label-row">
+          <text class="param-label">智能音效生成</text>
+          <switch class="audio-switch" 
+                  checked="{{generateAudio}}" 
+                  bindchange="onAudioToggle"
+                  color="#8b5cf6"></switch>
+        </view>
+        <text class="param-hint">🎵 开启后将为视频生成配套音效和背景音</text>
+      </view>
     </view>
 
     <!-- 生成按钮 -->
@@ -130,6 +153,7 @@
       <view class="generating-text">
         <text class="generate-title">{{selectedModel === 'veo3' ? 'VEO3模型' : 'WAN 2.2模型'}}生成中</text>
         <text class="generate-subtitle">正在为您的萌宠创造动态视频...</text>
+        <text class="generate-time-hint">⏱️ 预计需要{{selectedModel === 'veo3' ? '3-5分钟' : '1分钟'}}</text>
         
         <!-- 进度条 -->
         <view class="progress-container">
@@ -181,6 +205,10 @@
         <view class="info-item" wx:if="{{videoPrompt}}">
           <text class="info-label">动画描述</text>
           <text class="info-value">{{videoPrompt}}</text>
+        </view>
+        <view class="info-item" wx:if="{{selectedModel === 'veo3'}}">
+          <text class="info-label">音效生成</text>
+          <text class="info-value">{{generateAudio ? '已启用 🎵' : '未启用 🔇'}}</text>
         </view>
       </view>
     </view>

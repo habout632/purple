@@ -13,7 +13,7 @@ const VIDEO_CONFIG = {
       display_name: "WAN 2.2 5B",
       description: "阿里巴巴最新5B参数图像转视频模型，支持精确运镜控制和提示词",
       type: "multimodal_to_video",
-      max_duration: 10, // 最大时长（秒）
+      max_duration: 5, // 最大时长（秒）
       default_params: {
         num_frames: 81,
         frames_per_second: 24,
@@ -55,34 +55,29 @@ const VIDEO_CONFIG = {
       cost_credits: 20
     },
 
-    // VEO3 Image/Text to Video
+    // VEO3 Image to Video
     "veo3": {
-      api_url: "https://fal.run/fal-ai/veo3",
+      api_url: "https://fal.run/fal-ai/veo3/image-to-video",
       name: "VEO3",
       display_name: "VEO3",
-      description: "Google DeepMind最新视频生成模型，顶级质量支持音频",
-      type: "multimodal_to_video",
-      max_duration: 8, // 最大时长（秒）
+      description: "Google DeepMind最新图像转视频模型，顶级质量支持音频",
+      type: "image_to_video",
+      max_duration: "8s", // 最大时长（秒）
       default_params: {
         prompt: "",
-        aspect_ratio: "16:9",
-        duration: 5,
-        loop: false,
-        guidance_scale: 3.0,
-        num_inference_steps: 25
+        image_url: "",
+        duration: "8s",
+        generate_audio: false
       },
       supported_params: [
-        "image_url",
         "prompt",
-        "aspect_ratio", 
+        "image_url",
         "duration",
-        "loop",
-        "guidance_scale",
-        "num_inference_steps"
+        "generate_audio"
       ],
       features: [
         "顶级视频质量",
-        "原生音频生成",
+        "智能音频生成",
         "强大的提示词理解",
         "电影级视觉效果"
       ],
@@ -120,8 +115,17 @@ const VIDEO_CONFIG = {
 
   // 预设提示词模板
   PROMPT_TEMPLATES: {
-    // 宠物动作类
-    pet_actions: [
+    // 宠物动作类 - 中文
+    pet_actions_cn: [
+      "宠物自然摆动，摇尾巴，眼睛轻柔眨动",
+      "宠物好奇地歪头，耳朵抽动，轻柔呼吸",  
+      "宠物坐着环顾四周，眼神警觉明亮",
+      "宠物伸展身体打哈欠，显得舒适放松",
+      "宠物快乐地玩耍，跳跃移动，充满欢乐"
+    ],
+    
+    // 宠物动作类 - 英文 (API使用)
+    pet_actions_en: [
       "The pet moves naturally, tail wagging, eyes blinking softly",
       "The pet tilts head curiously, ears twitching, gentle breathing",  
       "The pet sits and looks around with alert, bright eyes",
@@ -129,18 +133,45 @@ const VIDEO_CONFIG = {
       "The pet plays happily, jumping and moving with joy"
     ],
     
-    // 风格化动作
-    styled_actions: {
+    // 风格化动作 - 中文
+    styled_actions_cn: {
+      chef: "厨师宠物挥动爪子，厨具漂浮周围，烹饪冒起蒸汽",
+      doctor: "医生宠物用听诊器检查，医疗工具轻柔发光",
+      halloween: "神秘的万圣节气氛，神秘雾气漩涡，南瓜在背景中发光",
+      dragon: "威严的龙宠物喷出彩色薄雾，鳞片闪烁魔法光芒",
+      ninja: "忍者宠物进行快速动作，飞镖在月光下闪烁",
+      angel: "天使宠物展开发光翅膀，神圣光芒平和散发",
+      "清代官袍": "身穿清代官袍的宠物威严站立，补子闪闪发光，朝珠轻摆",
+      "汉服曲裾": "身穿汉服曲裾的宠物优雅转身，广袖飘逸，腰带轻摆",
+      "唐制齐胸衫裙": "身穿唐代齐胸衫裙的宠物华丽展示，披帛飘动",
+      "民国旗袍": "身穿民国旗袍的宠物优雅走动，盘扣精致，开衩摇摆"
+    },
+    
+    // 风格化动作 - 英文 (API使用)  
+    styled_actions_en: {
       chef: "The pet chef waves paws, kitchen utensils float around, steam rises from cooking",
       doctor: "The pet doctor examines with stethoscope, medical tools glow softly",
       halloween: "Spooky Halloween atmosphere, mysterious fog swirls, pumpkins glow in background",
       dragon: "Majestic dragon pet breathes colorful mist, scales shimmer with magical light",
       ninja: "Ninja pet performs swift movements, throwing stars sparkle in moonlight",
-      angel: "Angelic pet with glowing wings, divine light radiates peacefully around"
+      angel: "Angelic pet with glowing wings, divine light radiates peacefully around",
+      "清代官袍": "The pet in Qing Dynasty official robes stands majestically, the rank badge shimmering, court beads swaying gently",
+      "汉服曲裾": "The pet in Hanfu curved-hem dress turns gracefully, wide sleeves flowing, sash swaying gently",
+      "唐制齐胸衫裙": "The pet in Tang Dynasty high-waist dress displays magnificently, silk scarf flowing",
+      "民国旗袍": "The pet in Republican era qipao walks elegantly, pankou buttons exquisite, side slit swaying"
     },
 
-    // 环境效果
-    environment_effects: [
+    // 环境效果 - 中文
+    environment_effects_cn: [
+      "轻柔微风吹动毛发，柔和灯光营造温暖氛围",
+      "魔法火花漂浮周围，营造迷人氛围", 
+      "彩色粒子在空中舞蹈，梦幻背景",
+      "柔和发光效果，空灵宁静场景",
+      "动态灯光变化，电影般氛围"
+    ],
+    
+    // 环境效果 - 英文 (API使用)
+    environment_effects_en: [
       "Gentle breeze moves fur, soft lighting creates warm atmosphere",
       "Magical sparkles float around, creating enchanting ambiance", 
       "Colorful particles dance in the air, dreamy background",
@@ -162,17 +193,23 @@ const VIDEO_CONFIG = {
     }))
   },
 
-  // 生成基于风格的提示词
+  // 生成基于风格的提示词 (返回中英文版本)
   generateStylePrompt(petStyle, motionType = 'natural') {
     const templates = this.PROMPT_TEMPLATES
     
-    if (petStyle && templates.styled_actions[petStyle.style]) {
-      return templates.styled_actions[petStyle.style]
+    if (petStyle && templates.styled_actions_en[petStyle.style]) {
+      return {
+        chinese: templates.styled_actions_cn[petStyle.style] || templates.styled_actions_en[petStyle.style],
+        english: templates.styled_actions_en[petStyle.style]
+      }
     }
     
     // 返回通用动作提示词
-    const generalPrompts = templates.pet_actions
-    return generalPrompts[Math.floor(Math.random() * generalPrompts.length)]
+    const randomIndex = Math.floor(Math.random() * templates.pet_actions_en.length)
+    return {
+      chinese: templates.pet_actions_cn[randomIndex],
+      english: templates.pet_actions_en[randomIndex]
+    }
   },
 
   // 验证API参数

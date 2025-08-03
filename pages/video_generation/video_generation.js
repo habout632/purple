@@ -21,23 +21,26 @@ Page({
         name: 'WAN 2.2 5B',
         icon: '🎬',
         description: '支持提示词，快速生成高质量视频',
-        duration: '5-10秒',
+        duration: '视频时长3-5秒',
         quality: '高质量',
-        speed: '快速'
+        speed: '生成速度快，大约1分钟'
       },
       {
         key: 'veo3',
         name: 'VEO3',
         icon: '🎥',
         description: '顶级质量，支持音频生成',
-        duration: '5-8秒',  
+        duration: '视频时长3-8秒',  
         quality: '顶级质量',
-        speed: '较慢'
+        speed: '生成速度较慢，3-5分钟'
       }
     ],
     
     // 生成参数
     videoPrompt: '',
+    videoDuration: 5, // 默认5秒
+    maxDuration: 10, // 最大时长，会在onLoad时根据模型动态设置
+    generateAudio: false, // VEO3音效开关
     
     // 生成状态
     isGenerating: false,
@@ -49,7 +52,10 @@ Page({
     
     // 用户信息
     userInfo: null,
-    points: 0
+    points: 0,
+
+    // 分享数据
+    shareData: null
   },
 
   onLoad(options) {
@@ -78,6 +84,16 @@ Page({
 
     // 加载用户信息
     this.loadUserInfo()
+
+    // 设置默认模型的最大时长
+    const defaultModelConfig = VIDEO_CONFIG.getModelConfig(this.data.selectedModel)
+    const maxDuration = typeof defaultModelConfig.max_duration === 'string' 
+      ? parseInt(defaultModelConfig.max_duration.replace('s', '')) 
+      : defaultModelConfig.max_duration
+    
+    this.setData({
+      maxDuration: maxDuration
+    })
   },
 
   // 加载用户信息
@@ -90,30 +106,66 @@ Page({
     }
   },
 
-  // 生成默认提示词
+  // 生成默认提示词 (显示中文)
   generateDefaultPrompt(petStyle) {
-    if (!petStyle) return 'The pet moves naturally with gentle animations'
+    if (!petStyle) return '宠物自然摆动，带有轻柔动画效果'
     
-    const styleBasedPrompts = {
-      'chef': 'The pet chef waves its paws, kitchen utensils move around, steam rises from cooking',
-      'doctor': 'The pet doctor examines with stethoscope, medical tools glow softly',
-      'halloween': 'Spooky Halloween atmosphere, mysterious fog swirls, pumpkins glow',
-      'dragon': 'Majestic dragon pet breathes colorful mist, scales shimmer with magic',
-      'ninja': 'Ninja pet performs swift movements, throwing stars sparkle in moonlight',
-      'panda': 'Cute panda pet munches bamboo, rolls playfully with gentle movements',
-      'angel': 'Angelic pet with glowing wings, divine light radiates peacefully'
+    const promptData = VIDEO_CONFIG.generateStylePrompt(petStyle)
+    return promptData.chinese || '宠物优雅地移动，带有魔法火花和轻柔动画效果'
+  },
+
+  // 获取英文提示词用于API调用
+  getEnglishPrompt(petStyle, userPrompt) {
+    if (userPrompt && userPrompt.trim()) {
+      // 检测是否包含中文字符
+      const chineseRegex = /[\u4e00-\u9fa5]/
+      if (chineseRegex.test(userPrompt)) {
+        // 如果包含中文，使用基于风格的英文模板，并添加用户描述的基本含义
+        const promptData = VIDEO_CONFIG.generateStylePrompt(petStyle)
+        const baseEnglish = promptData.english || 'The pet moves naturally with gentle animations'
+        
+        // 简单的中文关键词映射到英文
+        let englishElements = []
+        if (userPrompt.includes('摇尾巴') || userPrompt.includes('尾巴')) englishElements.push('tail wagging')
+        if (userPrompt.includes('眨眼') || userPrompt.includes('眼睛')) englishElements.push('eyes blinking')
+        if (userPrompt.includes('走路') || userPrompt.includes('移动')) englishElements.push('walking naturally')
+        if (userPrompt.includes('跳跃') || userPrompt.includes('跳')) englishElements.push('jumping playfully')
+        if (userPrompt.includes('转头') || userPrompt.includes('看')) englishElements.push('looking around curiously')
+        if (userPrompt.includes('睡觉') || userPrompt.includes('休息')) englishElements.push('resting peacefully')
+        
+        if (englishElements.length > 0) {
+          return `${baseEnglish}, ${englishElements.join(', ')}`
+        } else {
+          return baseEnglish
+        }
+      } else {
+        // 如果是英文输入，直接使用
+        return userPrompt
+      }
     }
     
-    return styleBasedPrompts[petStyle.style] || `The ${petStyle.name} pet moves gracefully with magical sparkles and gentle animations`
+    // 没有用户输入，使用基于风格的英文模板
+    const promptData = VIDEO_CONFIG.generateStylePrompt(petStyle)
+    return promptData.english || 'The pet moves naturally with gentle animations'
   },
 
   // 选择模型
   selectModel(e) {
     const modelKey = e.currentTarget.dataset.model
+    const modelConfig = VIDEO_CONFIG.getModelConfig(modelKey)
+    
+    // 处理max_duration，可能是数字或字符串格式(如"8s")
+    const maxDuration = typeof modelConfig.max_duration === 'string' 
+      ? parseInt(modelConfig.max_duration.replace('s', '')) 
+      : modelConfig.max_duration
+    
     this.setData({
-      selectedModel: modelKey
+      selectedModel: modelKey,
+      maxDuration: maxDuration,
+      videoDuration: Math.min(this.data.videoDuration, maxDuration),
+      generateAudio: modelKey === 'veo3' ? this.data.generateAudio : false // 只有VEO3支持音效
     })
-    console.log('选择模型:', modelKey)
+    console.log('选择模型:', modelKey, '最大时长:', maxDuration)
   },
 
   // 输入提示词
@@ -121,6 +173,21 @@ Page({
     this.setData({
       videoPrompt: e.detail.value
     })
+  },
+
+  // 调整视频时长
+  onDurationChange(e) {
+    this.setData({
+      videoDuration: e.detail.value
+    })
+  },
+
+  // 切换音效开关
+  onAudioToggle(e) {
+    this.setData({
+      generateAudio: e.detail.value
+    })
+    console.log('音效开关:', e.detail.value)
   },
 
 
@@ -217,15 +284,19 @@ Page({
     
     this.updateProgress(10, '准备WAN 2.2模型...')
     
+    const englishPrompt = this.getEnglishPrompt(this.data.petStyle, this.data.videoPrompt)
     const requestBody = VIDEO_CONFIG.buildRequestBody('wan_2_2_5b', {
       image_url: this.data.styledImage,
-      prompt: this.data.videoPrompt || VIDEO_CONFIG.generateStylePrompt(this.data.petStyle)
+      prompt: englishPrompt,
+      num_frames: Math.round(this.data.videoDuration * 24) // 24 FPS
     })
 
     console.log('WAN 2.2 请求参数:', {
       url: config.api_url,
       body: requestBody
     })
+    console.log('发送的英文提示词:', englishPrompt)
+    console.log('用户输入的中文提示词:', this.data.videoPrompt)
 
     return this.callVideoAPI(config.api_url, requestBody)
   },
@@ -236,15 +307,20 @@ Page({
     
     this.updateProgress(10, '准备VEO3模型...')
     
+    const englishPrompt = this.getEnglishPrompt(this.data.petStyle, this.data.videoPrompt)
     const requestBody = VIDEO_CONFIG.buildRequestBody('veo3', {
       image_url: this.data.styledImage,
-      prompt: this.data.videoPrompt || VIDEO_CONFIG.generateStylePrompt(this.data.petStyle)
+      prompt: englishPrompt,
+      duration: "8s", // VEO3固定8秒
+      generate_audio: this.data.generateAudio
     })
 
     console.log('VEO3 请求参数:', {
       url: config.api_url,
       body: requestBody
     })
+    console.log('发送的英文提示词:', englishPrompt)
+    console.log('用户输入的中文提示词:', this.data.videoPrompt)
 
     return this.callVideoAPI(config.api_url, requestBody)
   },
@@ -414,18 +490,64 @@ Page({
 
   // 保存视频
   saveVideo() {
-    if (!this.data.videoUrl) return
+    if (!this.data.videoUrl) {
+      wx.showToast({
+        title: '没有可保存的视频',
+        icon: 'none'
+      })
+      return
+    }
     
     wx.showLoading({
       title: '保存中...'
     })
     
+    // 先获取用户授权
+    wx.getSetting({
+      success: (res) => {
+        if (res.authSetting['scope.writePhotosAlbum']) {
+          // 已授权，直接保存
+          this.downloadAndSave()
+        } else {
+          // 未授权，申请授权
+          wx.authorize({
+            scope: 'scope.writePhotosAlbum',
+            success: () => {
+              this.downloadAndSave()
+            },
+            fail: () => {
+              wx.hideLoading()
+              wx.showModal({
+                title: '授权提示',
+                content: '需要您授权保存到相册',
+                showCancel: false,
+                confirmText: '去设置',
+                success: (res) => {
+                  if (res.confirm) {
+                    wx.openSetting()
+                  }
+                }
+              })
+            }
+          })
+        }
+      }
+    })
+  },
+
+  // 下载并保存视频
+  downloadAndSave() {
+    // 生成带.mp4扩展名的临时文件路径
+    const fileName = `video_${Date.now()}.mp4`
+    
     wx.downloadFile({
       url: this.data.videoUrl,
+      filePath: `${wx.env.USER_DATA_PATH}/${fileName}`,
       success: (res) => {
+        console.log('下载结果:', res)
         if (res.statusCode === 200) {
           wx.saveVideoToPhotosAlbum({
-            filePath: res.tempFilePath,
+            filePath: res.filePath || res.tempFilePath,
             success: () => {
               wx.hideLoading()
               wx.showToast({
@@ -433,34 +555,140 @@ Page({
                 icon: 'success'
               })
             },
-            fail: () => {
+            fail: (err) => {
+              console.error('保存到相册失败:', err)
               wx.hideLoading()
-              wx.showToast({
-                title: '保存失败',
-                icon: 'none'
-              })
+              
+              // 如果是文件类型错误，尝试复制文件
+              if (err.errMsg && err.errMsg.includes('invalid file type')) {
+                this.copyAndSaveVideo(res.filePath || res.tempFilePath)
+              } else {
+                wx.showToast({
+                  title: '保存失败，请重试',
+                  icon: 'none'
+                })
+              }
             }
+          })
+        } else {
+          wx.hideLoading()
+          wx.showToast({
+            title: '视频下载失败',
+            icon: 'none'
           })
         }
       },
-      fail: () => {
+      fail: (err) => {
+        console.error('下载失败:', err)
         wx.hideLoading()
         wx.showToast({
-          title: '下载失败',
+          title: '网络错误，下载失败',
           icon: 'none'
         })
       }
     })
   },
 
+  // 复制并保存视频（兼容处理）
+  copyAndSaveVideo(originalPath) {
+    const fileManager = wx.getFileSystemManager()
+    const newPath = `${wx.env.USER_DATA_PATH}/video_${Date.now()}.mp4`
+    
+    try {
+      fileManager.copyFileSync(originalPath, newPath)
+      wx.saveVideoToPhotosAlbum({
+        filePath: newPath,
+        success: () => {
+          wx.hideLoading()
+          wx.showToast({
+            title: '保存成功',
+            icon: 'success'
+          })
+        },
+        fail: (err) => {
+          console.error('最终保存失败:', err)
+          wx.hideLoading()
+          wx.showToast({
+            title: '保存失败，请联系客服',
+            icon: 'none'
+          })
+        }
+      })
+    } catch (e) {
+      console.error('文件复制失败:', e)
+      wx.hideLoading()
+      wx.showToast({
+        title: '文件处理失败',
+        icon: 'none'
+      })
+    }
+  },
+
   // 分享视频
   shareVideo() {
-    if (!this.data.videoUrl) return
+    if (!this.data.videoUrl) {
+      wx.showToast({
+        title: '没有可分享的视频',
+        icon: 'none'
+      })
+      return
+    }
     
-    wx.showShareMenu({
-      withShareTicket: true,
-      menus: ['shareAppMessage', 'shareTimeline']
+    wx.showActionSheet({
+      itemList: ['分享给微信好友', '保存视频链接到剪贴板'],
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          // 分享给好友 - 设置分享数据
+          this.setData({
+            shareData: {
+              title: '看看我的AI宠物视频！',
+              path: `/pages/video_generation/video_generation?videoUrl=${encodeURIComponent(this.data.videoUrl)}`,
+              imageUrl: this.data.styledImage
+            }
+          })
+          
+          wx.showModal({
+            title: '分享提示',
+            content: '请点击右上角菜单选择"转发"来分享给好友',
+            showCancel: false,
+            confirmText: '知道了'
+          })
+        } else if (res.tapIndex === 1) {
+          // 复制视频链接
+          wx.setClipboardData({
+            data: this.data.videoUrl,
+            success: () => {
+              wx.showToast({
+                title: '视频链接已复制',
+                icon: 'success'
+              })
+            },
+            fail: () => {
+              wx.showToast({
+                title: '复制失败',
+                icon: 'none'
+              })
+            }
+          })
+        }
+      },
+      fail: (err) => {
+        console.log('分享取消:', err)
+      }
     })
+  },
+
+  // 页面分享配置
+  onShareAppMessage() {
+    if (this.data.shareData) {
+      return this.data.shareData
+    }
+    
+    return {
+      title: '我的AI宠物视频生成器',
+      path: '/pages/index/index',
+      imageUrl: this.data.styledImage || '/images/pet-chef.jpg'
+    }
   },
 
   // 重新生成
