@@ -2,7 +2,8 @@
   "pages": [
     "pages/index/index",
     "pages/hairstyle/hairstyle",
-    "pages/styling/styling"
+    "pages/styling/styling",
+    "pages/video_generation/video_generation"
   ],
   "window": {
     "backgroundTextStyle": "light",

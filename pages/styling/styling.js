@@ -1470,5 +1470,41 @@ Page({
      ctx.lineTo(x, y + radius)
      ctx.quadraticCurveTo(x, y, x + radius, y)
      ctx.closePath()
+   },
+
+   // 生成视频
+   generateVideo() {
+     console.log('点击生成视频')
+     
+     // 检查是否有结果图像
+     if (!this.data.resultImage) {
+       wx.showToast({
+         title: '请先生成宠物造型',
+         icon: 'none'
+       })
+       return
+     }
+
+     // 传递数据到视频生成页面
+     const videoData = {
+       originalImage: this.data.petAvatar,
+       styledImage: this.data.resultImage,
+       petStyle: this.data.selectedPetStyle
+     }
+
+     // 跳转到视频生成页面
+     wx.navigateTo({
+       url: `/pages/video_generation/video_generation?data=${encodeURIComponent(JSON.stringify(videoData))}`,
+       success: () => {
+         console.log('成功跳转到视频生成页面')
+       },
+       fail: (err) => {
+         console.error('跳转失败:', err)
+         wx.showToast({
+           title: '页面跳转失败',
+           icon: 'none'
+         })
+       }
+     })
    }
 })  

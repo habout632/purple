@@ -259,6 +259,10 @@
         </view>
       </button>
       <view class="other-buttons">
+        <button class="primary-btn result-action-btn generate-video-btn" bindtap="generateVideo">
+          <text class="btn-icon">🎬</text>
+          <text class="btn-text">生成视频</text>
+        </button>
         <button class="secondary-btn result-action-btn" bindtap="reDesign">
           <text class="btn-icon">🔄</text>
           <text class="btn-text">重新设计</text>

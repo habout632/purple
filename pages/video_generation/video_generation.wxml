@@ -1,0 +1,204 @@
+<view class="container">
+  <!-- 导航栏 -->
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">
+      <text class="nav-icon">←</text>
+    </view>
+    <text class="nav-title">🎬 AI视频生成</text>
+  </view>
+
+  <!-- 用户信息横条 -->
+  <view class="user-info-bar" wx:if="{{userInfo}}">
+    <view class="user-info-content">
+      <view class="user-avatar-section">
+        <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+        <text class="user-nickname">{{userInfo.nickName}}</text>
+      </view>
+      <view class="user-stats">
+        <view class="stat-item">
+          <text class="stat-icon">💎</text>
+          <text class="stat-label">积分</text>
+          <text class="stat-value">{{points}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤0: 模型选择和参数设置 -->
+  <view class="setup-section" wx:if="{{step === 0}}">
+    <!-- 源图片预览 -->
+    <view class="source-preview card">
+      <view class="section-header">
+        <text class="section-icon">🖼️</text>
+        <text class="section-title">源图片</text>
+      </view>
+      <view class="image-comparison">
+        <view class="image-item">
+          <image src="{{originalImage}}" mode="aspectFit" class="preview-image"></image>
+          <text class="image-label">原图</text>
+        </view>
+        <view class="arrow">→</view>
+        <view class="image-item">
+          <image src="{{styledImage}}" mode="aspectFit" class="preview-image"></image>
+          <text class="image-label">造型后</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 模型选择 -->
+    <view class="model-selection card">
+      <view class="section-header">
+        <text class="section-icon">🤖</text>
+        <text class="section-title">选择视频生成模型</text>
+      </view>
+      <scroll-view class="model-list" scroll-x="true" show-scrollbar="false">
+        <view class="model-item {{selectedModel === item.key ? 'selected' : ''}}" 
+              wx:for="{{models}}" wx:key="key" 
+              bindtap="selectModel" data-model="{{item.key}}">
+          <view class="model-icon">{{item.icon}}</view>
+          <view class="model-name">{{item.name}}</view>
+          <view class="model-description">{{item.description}}</view>
+          <view class="model-specs">
+            <text class="spec-item">⏱️ {{item.duration}}</text>
+            <text class="spec-item">⭐ {{item.quality}}</text>
+            <text class="spec-item">🚀 {{item.speed}}</text>
+          </view>
+          <view class="model-selected" wx:if="{{selectedModel === item.key}}">
+            <text class="check-icon">✓</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 参数设置 -->
+    <view class="params-section card">
+      <view class="section-header">
+        <text class="section-icon">⚙️</text>
+        <text class="section-title">生成参数</text>
+      </view>
+      
+      <!-- 提示词输入 -->
+      <view class="param-item">
+        <text class="param-label">动画描述</text>
+        <textarea class="prompt-input" 
+                  placeholder="描述你想要的动画效果，如：宠物自然地摇尾巴，眼睛眨动"
+                  value="{{videoPrompt}}" 
+                  bindinput="onPromptInput"
+                  maxlength="500"></textarea>
+        <text class="param-hint">💡 详细描述能获得更好的动画效果</text>
+      </view>
+
+
+    </view>
+
+    <!-- 生成按钮 -->
+    <view class="generate-section">
+      <button class="generate-btn primary-btn video-generate-btn" bindtap="startGeneration">
+        <text class="btn-icon">🎬</text>
+        <text class="btn-text">开始生成视频</text>
+        <text class="btn-credits">({{selectedModel === 'veo3' ? '30' : '20'}}积分)</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 步骤1: 生成进行中 -->
+  <view class="generating-section" wx:if="{{step === 1}}">
+    <view class="section-header">
+      <text class="section-icon">🎬</text>
+      <text class="section-title">AI正在生成视频...</text>
+    </view>
+    
+    <view class="generating-container">
+      <view class="generating-preview">
+        <image src="{{styledImage}}" mode="aspectFit" class="generating-image"></image>
+        
+        <!-- 生成特效 -->
+        <view class="video-effects">
+          <view class="effect-particle effect-1">🎬</view>
+          <view class="effect-particle effect-2">🎥</view>
+          <view class="effect-particle effect-3">✨</view>
+          <view class="effect-particle effect-4">🌟</view>
+          <view class="effect-particle effect-5">💫</view>
+        </view>
+        
+        <!-- 生成波纹 -->
+        <view class="video-ripple ripple-1"></view>
+        <view class="video-ripple ripple-2"></view>
+        <view class="video-ripple ripple-3"></view>
+      </view>
+      
+      <view class="generating-text">
+        <text class="generate-title">{{selectedModel === 'veo3' ? 'VEO3模型' : 'WAN 2.2模型'}}生成中</text>
+        <text class="generate-subtitle">正在为您的萌宠创造动态视频...</text>
+        
+        <!-- 进度条 -->
+        <view class="progress-container">
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{progress}}%"></view>
+            <view class="progress-percentage">{{progress}}%</view>
+          </view>
+          <text class="progress-text">{{progressText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤2: 结果展示 -->
+  <view class="result-section" wx:if="{{step === 2}}">
+    <view class="section-header">
+      <text class="section-icon">🎉</text>
+      <text class="section-title">视频生成完成！</text>
+    </view>
+    
+    <view class="video-result-container">
+      <!-- 视频播放器 -->
+      <view class="video-player-container">
+        <video class="video-player" 
+               src="{{videoUrl}}" 
+               poster="{{styledImage}}"
+               controls="true"
+               autoplay="false"
+               loop="true"
+               show-fullscreen-btn="true"
+               show-play-btn="true"
+               enable-play-gesture="true">
+        </video>
+        <view class="video-overlay" bindtap="previewVideo">
+          <text class="play-hint">点击预览视频</text>
+        </view>
+      </view>
+
+      <!-- 视频信息 -->
+      <view class="video-info">
+        <view class="info-item">
+          <text class="info-label">生成模型</text>
+          <text class="info-value">{{selectedModel === 'veo3' ? 'VEO3' : 'WAN 2.2 5B'}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">造型风格</text>
+          <text class="info-value">{{petStyle.name}}</text>
+        </view>
+        <view class="info-item" wx:if="{{videoPrompt}}">
+          <text class="info-label">动画描述</text>
+          <text class="info-value">{{videoPrompt}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 操作按钮 -->
+    <view class="video-actions">
+      <button class="action-btn secondary-btn" bindtap="regenerate">
+        <text class="btn-icon">🔄</text>
+        <text class="btn-text">重新生成</text>
+      </button>
+      <button class="action-btn primary-btn" bindtap="saveVideo">
+        <text class="btn-icon">💾</text>
+        <text class="btn-text">保存视频</text>
+      </button>
+      <button class="action-btn secondary-btn" bindtap="shareVideo">
+        <text class="btn-icon">📤</text>
+        <text class="btn-text">分享</text>
+      </button>
+    </view>
+  </view>
+</view> 
