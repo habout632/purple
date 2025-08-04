@@ -1,51 +1,49 @@
 <view class="container">
+  
+   <!-- 登录遮罩层 -->
+  <login-modal show="{{showLoginMask}}" bind:loginsuccess="onLoginSuccess" />
+  
   <!-- 用户信息横条 -->
-  <view class="user-info-bar" wx:if="{{userInfo}}">
-    <view class="user-info-content">
-      <view class="user-avatar-section">
-        <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
-        <text class="user-nickname">{{userInfo.nickName}}</text>
-      </view>
-      <view class="user-stats">
-        <view class="stat-item">
-          <text class="stat-icon">💎</text>
-          <text class="stat-label">积分</text>
-          <text class="stat-value">{{points}}</text>
-        </view>
-        <view class="stat-item">
-          <text class="stat-icon">🎨</text>
-          <text class="stat-label">设计</text>
-          <text class="stat-value">{{designCount}}</text>
-        </view>
-      </view>
-    </view>
-  </view>
+  <user-info-bar wx:if="{{userInfo}}" userInfo="{{userInfo}}" points="{{points}}" generateCount="{{generateCount}}" countLabel="生成" />
 
   <!-- 宠物造型欢迎区域 -->
-  <view class="styling-welcome" wx:if="{{step === 0}}">
-    <view class="welcome-content">
-      <view class="hero-title-container">
-        <text class="app-icon">🐕</text>
-        <text class="hero-title">AI宠物造型师</text>
-      </view>
-      <text class="hero-subtitle">为您的萌宠设计专属可爱造型</text>
-      
-      <!-- 功能展示卡片 -->
-      <view class="feature-showcase">
-        <view class="feature-card">
-          <view class="feature-icon">✂️</view>
-          <text class="feature-title">专业美容</text>
-          <text class="feature-desc">各种萌宠美容造型设计</text>
+  <view class="welcome-section" wx:if="{{step === 0}}">
+    <view class="welcome-card">
+      <!-- 标题区域 -->
+      <view class="welcome-header">
+        <view class="title-with-icon">
+          <text class="app-icon">🐕</text>
+          <text class="app-title">AI宠物造型师</text>
         </view>
-        <view class="feature-card">
-          <view class="feature-icon">🎀</view>
-          <text class="feature-title">配饰搭配</text>
-          <text class="feature-desc">个性配饰让萌宠更可爱</text>
+        <text class="app-description">为您的萌宠设计专属可爱造型</text>
+        <view class="divider-line"></view>
+      </view>
+
+      <!-- 功能特色展示 -->
+      <view class="features-container">
+        <view class="feature-column">
+          <view class="feature-icon-wrapper">
+            <text class="feature-emoji">✂️</text>
+          </view>
+          <view class="feature-text">
+            <text class="feature-name">专业美容</text>
+            <text class="feature-description">各种萌宠美容造型设计</text>
+          </view>
+        </view>
+
+        <view class="feature-column">
+          <view class="feature-icon-wrapper">
+            <text class="feature-emoji">🎀</text>
+          </view>
+          <view class="feature-text">
+            <text class="feature-name">配饰搭配</text>
+            <text class="feature-description">个性配饰让萌宠更可爱</text>
+          </view>
         </view>
       </view>
-      
-      <!-- 快速开始按钮 -->
-      <button class="quick-start-btn primary-btn" bindtap="uploadAvatar">
+
+      <!-- 开始按钮 -->
+      <button class="start-btn" bindtap="uploadAvatar">
         <text class="btn-icon">📸</text>
         开始宠物造型设计
       </button>

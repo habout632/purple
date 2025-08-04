@@ -1,6 +1,6 @@
 <view class="container">
-  <!-- 自定义导航栏 -->
-  <view class="custom-nav-bar">
+  <!-- 自定义导航栏  已弃用与其他页面保持了统一风格 -->
+  <!-- <view class="custom-nav-bar">
     <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
     <view class="nav-content">
       <view class="nav-left" bindtap="handleBackPress">
@@ -13,31 +13,15 @@
       </view>
       <view class="nav-right"></view>
     </view>
-  </view>
+  </view> -->
 
 
-
+  <!-- 登录遮罩层 -->
+  <login-modal show="{{showLoginMask}}" bind:loginsuccess="onLoginSuccess" />
+  
   <!-- 用户信息横条 -->
-  <view class="user-info-bar" wx:if="{{userInfo}}">
-    <view class="user-info-content">
-      <view class="user-avatar-section">
-        <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
-        <text class="user-nickname">{{userInfo.nickName}}</text>
-      </view>
-      <view class="user-stats">
-        <view class="stat-item">
-          <text class="stat-icon">💎</text>
-          <text class="stat-label">积分</text>
-          <text class="stat-value">{{points}}</text>
-        </view>
-        <view class="stat-item">
-          <text class="stat-icon">🎭</text>
-          <text class="stat-label">生成</text>
-          <text class="stat-value">{{generateCount}}</text>
-        </view>
-      </view>
-    </view>
-  </view>
+  <user-info-bar wx:if="{{userInfo}}" userInfo="{{userInfo}}" points="{{points}}" generateCount="{{generateCount}}" countLabel="生成" />
+  
 
   <!-- 欢迎介绍页面 -->
   <view class="welcome-section" wx:if="{{step === 0}}">

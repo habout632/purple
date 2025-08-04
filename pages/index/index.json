@@ -1,5 +1,8 @@
 {
-  "usingComponents": {},
+  "usingComponents": {
+    "user-info-bar": "/components/user-info-bar/index",
+    "login-modal": "/components/login-modal/index"
+  },
   "navigationBarTitleText": "紫色 AI造型师",
   "navigationBarTextStyle": "white",
   "navigationBarBackgroundColor": "#8b5cf6",

@@ -1,27 +1,9 @@
 <view class="container">
-
+  <!-- 登录遮罩层 -->
+  <!-- <login-modal show="{{showLoginMask}}" bind:loginsuccess="onLoginSuccess" /> -->
 
   <!-- 用户信息横条 -->
-  <view class="user-info-bar" wx:if="{{userInfo}}">
-    <view class="user-info-content">
-      <view class="user-avatar-section">
-        <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
-        <text class="user-nickname">{{userInfo.nickName}}</text>
-      </view>
-      <view class="user-stats">
-        <view class="stat-item">
-          <text class="stat-icon">💎</text>
-          <text class="stat-label">积分</text>
-          <text class="stat-value">{{points}}</text>
-        </view>
-        <view class="stat-item">
-          <text class="stat-icon">🎭</text>
-          <text class="stat-label">生成</text>
-          <text class="stat-value">{{generateCount}}</text>
-        </view>
-      </view>
-    </view>
-  </view>
+  <user-info-bar wx:if="{{userInfo}}" userInfo="{{userInfo}}" points="{{points}}" generateCount="{{generateCount}}" countLabel="生成" />
 
   <!-- 欢迎界面 -->
   <view class="welcome-section" wx:if="{{step === 0}}">
@@ -31,41 +13,41 @@
         <text class="hero-title">紫色 AI造型师</text>
       </view>
       <text class="hero-subtitle">让AI帮你找到最适合的发型</text>
-      
+
       <!-- Before/After 效果展示 -->
       <view class="demo-showcase">
         <view class="demo-container">
           <view class="demo-title">
             <text class="demo-text">🎭 AI魔法变身效果预览</text>
           </view>
-          
+
           <!-- 单图滑动切换展示区域 -->
           <view class="single-image-slider">
             <view class="image-container">
               <!-- 当前显示的图片 -->
               <image src="{{currentDemoImage}}" mode="aspectFill" class="demo-image-single"></image>
-              
+
               <!-- 图片标签 -->
               <view class="current-image-label {{currentImageType}}">
                 <text class="label-text">{{currentImageLabel}}</text>
               </view>
-              
+
               <!-- 滑动进度条 -->
-               <view class="slider-progress-container">
-                 <view class="slider-track" bindtouchstart="onSliderTouchStart" bindtouchmove="onSliderTouchMove" bindtouchend="onSliderTouchEnd">
-                   <view class="slider-progress" style="width: {{sliderPosition}}%;"></view>
-                   <view class="slider-thumb" style="left: {{sliderPosition}}%;">
-                     <view class="thumb-inner"></view>
-                   </view>
-                 </view>
-                 <view class="slider-labels">
-                   <text class="label-before">变身前</text>
-                   <text class="label-after">变身后</text>
-                 </view>
-               </view>
+              <view class="slider-progress-container">
+                <view class="slider-track" bindtouchstart="onSliderTouchStart" bindtouchmove="onSliderTouchMove" bindtouchend="onSliderTouchEnd">
+                  <view class="slider-progress" style="width: {{sliderPosition}}%;"></view>
+                  <view class="slider-thumb" style="left: {{sliderPosition}}%;">
+                    <view class="thumb-inner"></view>
+                  </view>
+                </view>
+                <view class="slider-labels">
+                  <text class="label-before">变身前</text>
+                  <text class="label-after">变身后</text>
+                </view>
+              </view>
             </view>
           </view>
-          
+
           <view class="demo-features">
             <view class="feature-item">
               <text class="feature-icon">🤖</text>
@@ -82,14 +64,14 @@
           </view>
         </view>
       </view>
-      
+
       <!-- 功能选择按钮组 -->
       <view class="action-buttons-group">
-        <button class="action-btn primary-btn" bindtap="uploadAvatar">
+        <button class="action-btn primary-btn" bindtap="checkLoginAndNavigate" data-target="hairstyle">
           <text class="btn-icon">👤</text>
           人物造型
         </button>
-        <button class="action-btn secondary-btn" bindtap="navigateToStyling">
+        <button class="action-btn secondary-btn" bindtap="checkLoginAndNavigate" data-target="styling">
           <text class="btn-icon">🐕</text>
           宠物造型
         </button>
@@ -109,5 +91,3 @@
     <button class="share-btn" open-type="share">分享给好友</button>
   </view>
 </view>
-
-
