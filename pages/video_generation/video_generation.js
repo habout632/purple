@@ -30,9 +30,27 @@ Page({
         name: 'VEO3',
         icon: '🎥',
         description: '顶级质量，支持音频生成',
-        duration: '视频时长3-8秒',  
+        duration: '视频时长8秒',  
         quality: '顶级质量',
         speed: '生成速度较慢，3-5分钟'
+      },
+      {
+        key: 'hailuo_v2',
+        name: 'Hailuo-V2',
+        icon: '🌊',
+        description: 'MiniMax最新模型，智能提示词优化',
+        duration: '视频时长6秒/10秒',
+        quality: '高质量',
+        speed: '生成速度中等，大约4分钟'
+      },
+      {
+        key: 'seedance_v1_pro',
+        name: 'SeedanceV1 Pro',
+        icon: '💫',
+        description: '字节跳动专业级，支持长时长生成',
+        duration: '视频时长3-12秒',
+        quality: '专业级质量',
+        speed: '生成速度中等，大约4分钟'
       }
     ],
     
@@ -41,6 +59,7 @@ Page({
     videoDuration: 5, // 默认5秒
     maxDuration: 10, // 最大时长，会在onLoad时根据模型动态设置
     generateAudio: false, // VEO3音效开关
+    promptOptimizer: true, // Hailuo-V2提示词优化开关
     
     // 生成状态
     isGenerating: false,
@@ -159,10 +178,18 @@ Page({
       ? parseInt(modelConfig.max_duration.replace('s', '')) 
       : modelConfig.max_duration
     
+    // 为Hailuo-V2设置默认时长
+    let defaultDuration = this.data.videoDuration
+    if (modelKey === 'hailuo_v2') {
+      defaultDuration = 6 // Hailuo-V2默认6秒
+    } else {
+      defaultDuration = Math.min(this.data.videoDuration, maxDuration)
+    }
+
     this.setData({
       selectedModel: modelKey,
       maxDuration: maxDuration,
-      videoDuration: Math.min(this.data.videoDuration, maxDuration),
+      videoDuration: defaultDuration,
       generateAudio: modelKey === 'veo3' ? this.data.generateAudio : false // 只有VEO3支持音效
     })
     console.log('选择模型:', modelKey, '最大时长:', maxDuration)
@@ -188,6 +215,23 @@ Page({
       generateAudio: e.detail.value
     })
     console.log('音效开关:', e.detail.value)
+  },
+
+  // 切换提示词优化开关
+  onPromptOptimizerToggle(e) {
+    this.setData({
+      promptOptimizer: e.detail.value
+    })
+    console.log('提示词优化开关:', e.detail.value)
+  },
+
+  // 选择Hailuo-V2时长
+  selectHailuoDuration(e) {
+    const duration = parseInt(e.currentTarget.dataset.duration)
+    this.setData({
+      videoDuration: duration
+    })
+    console.log('Hailuo-V2时长选择:', duration + '秒')
   },
 
 
@@ -243,6 +287,10 @@ Page({
       let result
       if (this.data.selectedModel === 'veo3') {
         result = await this.generateWithVEO3()
+      } else if (this.data.selectedModel === 'hailuo_v2') {
+        result = await this.generateWithHailuoV2()
+      } else if (this.data.selectedModel === 'seedance_v1_pro') {
+        result = await this.generateWithSeedanceV1Pro()
       } else {
         result = await this.generateWithWAN22()
       }
@@ -325,11 +373,62 @@ Page({
     return this.callVideoAPI(config.api_url, requestBody)
   },
 
+  // 使用Hailuo-V2生成视频
+  async generateWithHailuoV2() {
+    const config = VIDEO_CONFIG.getModelConfig('hailuo_v2')
+    
+    this.updateProgress(10, '准备Hailuo-V2模型...')
+    
+    const englishPrompt = this.getEnglishPrompt(this.data.petStyle, this.data.videoPrompt)
+    // 确保duration为字符串格式，且只能是"6"或"10"
+    const duration = this.data.videoDuration === 10 ? "10" : "6"
+    
+    const requestBody = VIDEO_CONFIG.buildRequestBody('hailuo_v2', {
+      image_url: this.data.styledImage,
+      prompt: englishPrompt,
+      duration: duration,
+      prompt_optimizer: this.data.promptOptimizer
+    })
+
+    console.log('Hailuo-V2 请求参数:', {
+      url: config.api_url,
+      body: requestBody
+    })
+    console.log('发送的英文提示词:', englishPrompt)
+    console.log('用户输入的中文提示词:', this.data.videoPrompt)
+
+    return this.callVideoAPI(config.api_url, requestBody)
+  },
+
+  // 使用SeedanceV1 Pro生成视频
+  async generateWithSeedanceV1Pro() {
+    const config = VIDEO_CONFIG.getModelConfig('seedance_v1_pro')
+    
+    this.updateProgress(10, '准备SeedanceV1 Pro模型...')
+    
+    const englishPrompt = this.getEnglishPrompt(this.data.petStyle, this.data.videoPrompt)
+    const requestBody = VIDEO_CONFIG.buildRequestBody('seedance_v1_pro', {
+      image_url: this.data.styledImage,
+      prompt: englishPrompt,
+      duration: this.data.videoDuration.toString()
+    })
+
+    console.log('SeedanceV1 Pro 请求参数:', {
+      url: config.api_url,
+      body: requestBody
+    })
+    console.log('发送的英文提示词:', englishPrompt)
+    console.log('用户输入的中文提示词:', this.data.videoPrompt)
+
+    return this.callVideoAPI(config.api_url, requestBody)
+  },
+
   // 调用视频API
   async callVideoAPI(apiUrl, requestBody) {
     return new Promise((resolve, reject) => {
       this.updateProgress(20, '发送请求...')
       
+      const startTime = Date.now()
       console.log('准备发送API请求:', {
         url: apiUrl,
         method: 'POST',
@@ -343,14 +442,17 @@ Page({
       wx.request({
         url: apiUrl,
         method: 'POST',
+        timeout: 600000, // 10分钟超时 (600秒 * 1000毫秒)
         header: {
           'Authorization': `Key ${VIDEO_CONFIG.API_KEY}`,
           'Content-Type': 'application/json'
         },
         data: requestBody,
         success: (response) => {
+          const elapsed = Date.now() - startTime
           console.log('API响应:', response)
           console.log('API响应数据:', response.data)
+          console.log(`API请求耗时: ${elapsed}ms (${Math.round(elapsed/1000)}秒)`)
           
           if (response.statusCode === 200) {
             // 检查是否直接返回了视频结果
@@ -379,8 +481,21 @@ Page({
           }
         },
         fail: (error) => {
+          const elapsed = Date.now() - startTime
           console.error('API请求失败:', error)
-          reject(new Error('网络请求失败'))
+          console.error('错误详情:', {
+            errMsg: error.errMsg,
+            errno: error.errno,
+            timeout: '600000ms (10分钟)',
+            apiUrl: apiUrl,
+            elapsed: `${elapsed}ms (${Math.round(elapsed/1000)}秒)`
+          })
+          
+          if (error.errMsg && error.errMsg.includes('time out')) {
+            reject(new Error('API请求超时（10分钟），AI模型生成时间较长，请稍后重试'))
+          } else {
+            reject(new Error('网络请求失败'))
+          }
         }
       })
     })
@@ -390,15 +505,16 @@ Page({
   pollForResult(requestId, resolve, reject) {
     const pollInterval = 3000 // 3秒轮询一次
     let attempts = 0
-    const maxAttempts = 60 // 最多轮询3分钟
+    const maxAttempts = 200 // 最多轮询10分钟 (200次 * 3秒 = 600秒)
     
     const poll = () => {
       attempts++
-      this.updateProgress(20 + Math.min(70, attempts * 2), `生成中... (${attempts}/${maxAttempts})`)
+      this.updateProgress(20 + Math.min(70, attempts * 2), `生成中... (${attempts}/${maxAttempts}) 最长等待10分钟`)
       
                     wx.request({
         url: `https://fal.run/fal-ai/queue/requests/${requestId}`,
         method: 'GET',
+        timeout: 600000, // 10分钟超时 (600秒 * 1000毫秒)
         header: {
           'Authorization': `Key ${VIDEO_CONFIG.API_KEY}`
         },
@@ -421,14 +537,14 @@ Page({
             } else if (response.data.status === 'in_progress' || response.data.status === 'processing') {
               // 继续轮询
               if (attempts >= maxAttempts) {
-                reject(new Error('生成超时，请重试'))
+                reject(new Error('生成超时（10分钟），请重试'))
               } else {
                 setTimeout(poll, pollInterval)
               }
             } else {
               // 未知状态，继续轮询或超时
               if (attempts >= maxAttempts) {
-                reject(new Error('生成超时，请重试'))
+                reject(new Error('生成超时（10分钟），请重试'))
               } else {
                 setTimeout(poll, pollInterval)
               }
@@ -436,7 +552,7 @@ Page({
           } else {
             console.error('轮询请求失败:', response)
             if (attempts >= maxAttempts) {
-              reject(new Error('轮询失败'))
+              reject(new Error('轮询失败（10分钟超时）'))
             } else {
               setTimeout(poll, pollInterval)
             }
@@ -445,7 +561,7 @@ Page({
         fail: (error) => {
           console.error('轮询失败:', error)
           if (attempts >= maxAttempts) {
-            reject(new Error('轮询失败'))
+            reject(new Error('轮询失败（10分钟超时）'))
           } else {
             setTimeout(poll, pollInterval)
           }

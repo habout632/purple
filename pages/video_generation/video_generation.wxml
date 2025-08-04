@@ -40,10 +40,14 @@
         <text class="section-icon">🤖</text>
         <text class="section-title">选择视频生成模型</text>
       </view>
+      <view class="selection-tip">
+        <text class="tip-text">💡 点击下方卡片选择AI模型</text>
+      </view>
       <scroll-view class="model-list" scroll-x="true" show-scrollbar="false">
         <view class="model-item {{selectedModel === item.key ? 'selected' : ''}}" 
               wx:for="{{models}}" wx:key="key" 
-              bindtap="selectModel" data-model="{{item.key}}">
+              bindtap="selectModel" data-model="{{item.key}}"
+              hover-class="model-item-hover" hover-stay-time="150">
           <view class="model-icon">{{item.icon}}</view>
           <view class="model-name">{{item.name}}</view>
           <view class="model-description">{{item.description}}</view>
@@ -53,7 +57,10 @@
             <text class="spec-item">🚀 {{item.speed}}</text>
           </view>
           <view class="model-selected" wx:if="{{selectedModel === item.key}}">
-            <text class="check-icon">✓</text>
+            <text class="check-icon">✓ 已选择</text>
+          </view>
+          <view class="model-action" wx:if="{{selectedModel !== item.key}}">
+            <text class="action-text">👆 点击选择</text>
           </view>
         </view>
       </scroll-view>
@@ -77,8 +84,8 @@
         <text class="param-hint">💡 详细描述能获得更好的动画效果</text>
       </view>
 
-      <!-- 视频时长调节 - WAN 2.2模型 -->
-      <view class="param-item" wx:if="{{selectedModel !== 'veo3'}}">
+      <!-- 视频时长调节 - WAN 2.2和SeedanceV1 Pro模型 -->
+      <view class="param-item" wx:if="{{selectedModel !== 'veo3' && selectedModel !== 'hailuo_v2'}}">
         <text class="param-label">视频时长: {{videoDuration}}秒</text>
         <slider class="duration-slider" 
                 value="{{videoDuration}}" 
@@ -88,7 +95,25 @@
                 bindchange="onDurationChange"
                 activeColor="#8b5cf6" 
                 backgroundColor="#e5e7eb"></slider>
-        <text class="param-hint">🎯 WAN 2.2模型最大支持{{maxDuration}}秒</text>
+        <text class="param-hint">🎯 {{selectedModel === 'wan_2_2_5b' ? 'WAN 2.2模型最大支持' : 'SeedanceV1 Pro最大支持'}}{{maxDuration}}秒</text>
+      </view>
+
+      <!-- Hailuo-V2专用时长选择 -->
+      <view class="param-item" wx:if="{{selectedModel === 'hailuo_v2'}}">
+        <text class="param-label">视频时长选择</text>
+        <view class="duration-options">
+          <view class="duration-option {{videoDuration === 6 ? 'selected' : ''}}" 
+                bindtap="selectHailuoDuration" data-duration="6">
+            <text class="option-text">6秒</text>
+            <text class="option-desc">标准时长</text>
+          </view>
+          <view class="duration-option {{videoDuration === 10 ? 'selected' : ''}}" 
+                bindtap="selectHailuoDuration" data-duration="10">
+            <text class="option-text">10秒</text>
+            <text class="option-desc">长视频</text>
+          </view>
+        </view>
+        <text class="param-hint">🌊 Hailuo-V2支持6秒或10秒两种固定时长</text>
       </view>
 
       <!-- VEO3固定时长显示 -->
@@ -112,6 +137,18 @@
         </view>
         <text class="param-hint">🎵 开启后将为视频生成配套音效和背景音</text>
       </view>
+
+      <!-- Hailuo-V2提示词优化开关 -->
+      <view class="param-item" wx:if="{{selectedModel === 'hailuo_v2'}}">
+        <view class="param-label-row">
+          <text class="param-label">智能提示词优化</text>
+          <switch class="prompt-optimizer-switch" 
+                  checked="{{promptOptimizer}}" 
+                  bindchange="onPromptOptimizerToggle"
+                  color="#8b5cf6"></switch>
+        </view>
+        <text class="param-hint">🧠 开启后将自动优化提示词以获得更好效果</text>
+      </view>
     </view>
 
     <!-- 生成按钮 -->
@@ -119,8 +156,11 @@
       <button class="generate-btn primary-btn video-generate-btn" bindtap="startGeneration">
         <text class="btn-icon">🎬</text>
         <text class="btn-text">开始生成视频</text>
-        <text class="btn-credits">({{selectedModel === 'veo3' ? '30' : '20'}}积分)</text>
+        <text class="btn-credits">({{selectedModel === 'veo3' ? '30' : selectedModel === 'hailuo_v2' ? '25' : selectedModel === 'seedance_v1_pro' ? '35' : '20'}}积分)</text>
       </button>
+      <view class="generate-tips">
+        <text class="tip-text">💡 AI视频生成需要较长时间，请耐心等待（最长10分钟）</text>
+      </view>
     </view>
   </view>
 
@@ -151,9 +191,9 @@
       </view>
       
       <view class="generating-text">
-        <text class="generate-title">{{selectedModel === 'veo3' ? 'VEO3模型' : 'WAN 2.2模型'}}生成中</text>
+        <text class="generate-title">{{selectedModel === 'veo3' ? 'VEO3模型' : selectedModel === 'hailuo_v2' ? 'Hailuo-V2模型' : selectedModel === 'seedance_v1_pro' ? 'SeedanceV1 Pro模型' : 'WAN 2.2模型'}}生成中</text>
         <text class="generate-subtitle">正在为您的萌宠创造动态视频...</text>
-        <text class="generate-time-hint">⏱️ 预计需要{{selectedModel === 'veo3' ? '3-5分钟' : '1分钟'}}</text>
+        <text class="generate-time-hint">⏱️ 预计需要{{selectedModel === 'veo3' ? '3-5分钟' : (selectedModel === 'hailuo_v2' || selectedModel === 'seedance_v1_pro') ? '4分钟' : '1分钟'}}</text>
         
         <!-- 进度条 -->
         <view class="progress-container">
@@ -196,7 +236,7 @@
       <view class="video-info">
         <view class="info-item">
           <text class="info-label">生成模型</text>
-          <text class="info-value">{{selectedModel === 'veo3' ? 'VEO3' : 'WAN 2.2 5B'}}</text>
+          <text class="info-value">{{selectedModel === 'veo3' ? 'VEO3' : selectedModel === 'hailuo_v2' ? 'Hailuo-V2' : selectedModel === 'seedance_v1_pro' ? 'SeedanceV1 Pro' : 'WAN 2.2 5B'}}</text>
         </view>
         <view class="info-item">
           <text class="info-label">造型风格</text>

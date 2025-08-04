@@ -82,6 +82,66 @@ const VIDEO_CONFIG = {
         "电影级视觉效果"
       ],
       cost_credits: 30
+    },
+
+    // Hailuo-V2 Image to Video
+    "hailuo_v2": {
+      api_url: "https://fal.run/fal-ai/minimax/hailuo-02/standard/image-to-video",
+      name: "Hailuo-V2",
+      display_name: "Hailuo-V2",
+      description: "MiniMax最新图像转视频模型，支持高质量动画生成",
+      type: "image_to_video",
+      max_duration: 10, // 最大时长（秒）
+      default_params: {
+        prompt: "",
+        image_url: "",
+        duration: "6", // 只能是"6"或"10"
+        prompt_optimizer: true,
+        resolution: "768P"
+      },
+      supported_params: [
+        "prompt",
+        "image_url",
+        "duration",
+        "prompt_optimizer",
+        "resolution"
+      ],
+      features: [
+        "高质量动画效果",
+        "智能提示词优化",
+        "支持6/10秒时长",
+        "768P高清分辨率"
+      ],
+      cost_credits: 25
+    },
+
+    // SeedanceV1 Pro Image to Video
+    "seedance_v1_pro": {
+      api_url: "https://fal.run/fal-ai/bytedance/seedance/v1/pro/image-to-video",
+      name: "SeedanceV1 Pro",
+      display_name: "SeedanceV1 Pro",
+      description: "字节跳动专业级图像转视频模型，支持长时长生成",
+      type: "image_to_video",
+      max_duration: 12, // 最大时长（秒）
+      default_params: {
+        prompt: "",
+        image_url: "",
+        duration: "5",
+        resolution: "1080p"
+      },
+      supported_params: [
+        "prompt",
+        "image_url",
+        "duration",
+        "resolution"
+      ],
+      features: [
+        "专业级视频质量",
+        "支持3-12秒时长",
+        "1080p全高清",
+        "精确运镜控制"
+      ],
+      cost_credits: 35
     }
   },
 
@@ -91,9 +151,9 @@ const VIDEO_CONFIG = {
   // 处理配置
   PROCESSING: {
     retry_count: 3,
-    timeout: 300, // 视频生成超时时间（秒）
+    timeout: 600, // 视频生成超时时间（秒）- 10分钟
     poll_interval: 3000, // 轮询间隔（毫秒）
-    max_poll_attempts: 100 // 最大轮询次数
+    max_poll_attempts: 200 // 最大轮询次数 - 10分钟
   },
 
   // 宽高比选项
