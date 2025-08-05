@@ -8,6 +8,10 @@ Page({
   behaviors: [basePage],
 
   data: {
+    // Tab 相关
+    currentTab: 'human', // 当前选中的tab: human, pet
+    
+    // 演示相关（主要用于人物造型tab）
     currentDemoImage: '/images/before.jpg',
     currentImageType: 'before',
     currentImageLabel: '变身前',
@@ -15,6 +19,7 @@ Page({
     userInteracted: false, // 用户是否已交互
     autoSlideTimer: null, // 自动滑动定时器
 
+    // 登录相关
     showLoginMask: false, // 是否显示登录遮罩
     pendingNavigation: '', // 待跳转的页面
   },
@@ -50,6 +55,36 @@ Page({
     this.onBaseUnload();
     // 停止自动滑动
     this.stopAutoSlideDemo();
+  },
+
+  // Tab 切换方法
+  switchTab(e) {
+    const tab = e.currentTarget.dataset.tab;
+    if (tab && tab !== this.data.currentTab) {
+      this.setData({ currentTab: tab });
+      
+      // 切换到人物造型tab时，启动演示
+      if (tab === 'human' && !this.data.userInteracted) {
+        this.startAutoSlideDemo();
+      } else if (tab !== 'human') {
+        // 切换到其他tab时，停止演示
+        this.stopAutoSlideDemo();
+      }
+    }
+  },
+
+  // 导航到我的页面
+  navigateToMe() {
+    wx.navigateTo({
+      url: '/pages/me/me',
+      fail: err => {
+        console.error('导航到我的页面失败：', err);
+        wx.showToast({
+          title: '页面跳转失败',
+          icon: 'none',
+        });
+      },
+    });
   },
 
   // 检查登录状态并导航

@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "我的",
+  "navigationBarBackgroundColor": "#8b5cf6",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f8fafc",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "login-modal": "/components/login-modal/index",
+    "user-info-bar": "/components/user-info-bar/index"
+  }
+} 

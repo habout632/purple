@@ -3,7 +3,8 @@
     "pages/index/index",
     "pages/hairstyle/hairstyle",
     "pages/styling/styling",
-    "pages/video_generation/video_generation"
+    "pages/video_generation/video_generation",
+    "pages/me/me"
   ],
   "window": {
     "backgroundTextStyle": "light",

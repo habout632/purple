@@ -2814,3 +2814,211 @@
   border: none;
 }
 
+/* ===== Tab 布局样式 ===== */
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+.tab-content {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 150rpx; /* 为底部tab栏留出空间 */
+}
+
+.tab-panel {
+  display: none;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* ===== 底部 Tab 导航栏样式 ===== */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 130rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 100%);
+  backdrop-filter: blur(30rpx);
+  border-top: 1rpx solid rgba(139, 92, 246, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 1000;
+  box-shadow: 
+    0 -8rpx 32rpx rgba(139, 92, 246, 0.08),
+    0 -2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 20rpx 8rpx 16rpx;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.tab-item:active {
+  transform: scale(0.95);
+}
+
+.tab-item.active {
+  /* 选中状态样式由子元素控制 */
+}
+
+.tab-icon-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tab-item.active .tab-icon-container {
+  background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+  box-shadow: 
+    0 4rpx 20rpx rgba(139, 92, 246, 0.4),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.2);
+  transform: translateY(-4rpx);
+}
+
+.tab-indicator {
+  position: absolute;
+  top: -8rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 6rpx;
+  background: linear-gradient(90deg, #8b5cf6 0%, #a855f7 100%);
+  border-radius: 3rpx;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2rpx 8rpx rgba(139, 92, 246, 0.3);
+}
+
+.tab-item.active .tab-indicator {
+  width: 32rpx;
+}
+
+.tab-icon {
+  font-size: 40rpx;
+  color: #9ca3af;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  filter: drop-shadow(0 2rpx 4rpx rgba(0, 0, 0, 0.1));
+}
+
+.tab-item.active .tab-icon {
+  color: #ffffff;
+  transform: scale(1.15);
+  filter: drop-shadow(0 4rpx 8rpx rgba(0, 0, 0, 0.3));
+}
+
+.tab-label {
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #6b7280;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  letter-spacing: 0.5rpx;
+}
+
+.tab-item.active .tab-label {
+  color: #ffffff;
+  font-weight: 600;
+  transform: translateY(-2rpx);
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+}
+
+/* ===== 宠物造型页面样式 ===== */
+.pet-styles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+  margin: 32rpx 0;
+}
+
+.pet-style-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  box-shadow: 0 4rpx 15rpx rgba(0, 0, 0, 0.08);
+  border: 2rpx solid #f1f5f9;
+  transition: all 0.3s ease;
+}
+
+.pet-style-item:active {
+  transform: translateY(-2rpx);
+  box-shadow: 0 6rpx 20rpx rgba(139, 92, 246, 0.15);
+  border-color: #8b5cf6;
+}
+
+.pet-demo-image {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 12rpx;
+  object-fit: cover;
+  margin-bottom: 12rpx;
+}
+
+.pet-style-name {
+  font-size: 24rpx;
+  color: #374151;
+  font-weight: 600;
+  text-align: center;
+}
+
+
+
+/* ===== 响应式优化 ===== */
+@media screen and (max-width: 750rpx) {
+  .tab-content {
+    padding-bottom: 110rpx;
+  }
+  
+  .tab-bar {
+    height: 110rpx;
+  }
+  
+  .tab-icon-container {
+    width: 56rpx;
+    height: 56rpx;
+  }
+  
+  .tab-icon {
+    font-size: 36rpx;
+  }
+  
+  .tab-label {
+    font-size: 20rpx;
+  }
+  
+  .pet-styles-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 16rpx;
+  }
+  
+  .pet-demo-image {
+    width: 100rpx;
+    height: 100rpx;
+  }
+}
+

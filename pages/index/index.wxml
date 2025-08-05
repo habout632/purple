@@ -1,93 +1,164 @@
 <view class="container">
-  <!-- 登录遮罩层 -->
-  <!-- <login-modal show="{{showLoginMask}}" bind:loginsuccess="onLoginSuccess" /> -->
+  <!-- Tab 内容区域 -->
+  <view class="tab-content">
+    <!-- 人物造型 Tab -->
+    <view class="tab-panel {{currentTab === 'human' ? 'active' : ''}}" wx:if="{{currentTab === 'human'}}">
+      <view class="hero-content">
+        <view class="hero-title-container">
+          <text class="app-icon">✨</text>
+          <text class="hero-title">AI人物造型师</text>
+        </view>
+        <text class="hero-subtitle">让AI帮你找到最适合的发型</text>
 
-  <!-- 用户信息横条 -->
-  <user-info-bar wx:if="{{userInfo}}" userInfo="{{userInfo}}" points="{{points}}" generateCount="{{generateCount}}" countLabel="生成" />
+        <!-- Before/After 效果展示 -->
+        <view class="demo-showcase">
+          <view class="demo-container">
+            <view class="demo-title">
+              <text class="demo-text">🎭 AI魔法变身效果预览</text>
+            </view>
 
-  <!-- 欢迎界面 -->
-  <view class="welcome-section" wx:if="{{step === 0}}">
-    <view class="hero-content">
-      <view class="hero-title-container">
-        <text class="app-icon">✨</text>
-        <text class="hero-title">紫色 AI造型师</text>
-      </view>
-      <text class="hero-subtitle">让AI帮你找到最适合的发型</text>
+            <!-- 单图滑动切换展示区域 -->
+            <view class="single-image-slider">
+              <view class="image-container">
+                <!-- 当前显示的图片 -->
+                <image src="{{currentDemoImage}}" mode="aspectFill" class="demo-image-single"></image>
 
-      <!-- Before/After 效果展示 -->
-      <view class="demo-showcase">
-        <view class="demo-container">
-          <view class="demo-title">
-            <text class="demo-text">🎭 AI魔法变身效果预览</text>
-          </view>
+                <!-- 图片标签 -->
+                <view class="current-image-label {{currentImageType}}">
+                  <text class="label-text">{{currentImageLabel}}</text>
+                </view>
 
-          <!-- 单图滑动切换展示区域 -->
-          <view class="single-image-slider">
-            <view class="image-container">
-              <!-- 当前显示的图片 -->
-              <image src="{{currentDemoImage}}" mode="aspectFill" class="demo-image-single"></image>
-
-              <!-- 图片标签 -->
-              <view class="current-image-label {{currentImageType}}">
-                <text class="label-text">{{currentImageLabel}}</text>
-              </view>
-
-              <!-- 滑动进度条 -->
-              <view class="slider-progress-container">
-                <view class="slider-track" bindtouchstart="onSliderTouchStart" bindtouchmove="onSliderTouchMove" bindtouchend="onSliderTouchEnd">
-                  <view class="slider-progress" style="width: {{sliderPosition}}%;"></view>
-                  <view class="slider-thumb" style="left: {{sliderPosition}}%;">
-                    <view class="thumb-inner"></view>
+                <!-- 滑动进度条 -->
+                <view class="slider-progress-container">
+                  <view class="slider-track" bindtouchstart="onSliderTouchStart" bindtouchmove="onSliderTouchMove" bindtouchend="onSliderTouchEnd">
+                    <view class="slider-progress" style="width: {{sliderPosition}}%;"></view>
+                    <view class="slider-thumb" style="left: {{sliderPosition}}%;">
+                      <view class="thumb-inner"></view>
+                    </view>
+                  </view>
+                  <view class="slider-labels">
+                    <text class="label-before">变身前</text>
+                    <text class="label-after">变身后</text>
                   </view>
                 </view>
-                <view class="slider-labels">
-                  <text class="label-before">变身前</text>
-                  <text class="label-after">变身后</text>
-                </view>
               </view>
             </view>
-          </view>
 
-          <view class="demo-features">
-            <view class="feature-item">
-              <text class="feature-icon">🤖</text>
-              <text class="feature-text">AI智能分析</text>
-            </view>
-            <view class="feature-item">
-              <text class="feature-icon">🎨</text>
-              <text class="feature-text">个性化定制</text>
-            </view>
-            <view class="feature-item">
-              <text class="feature-icon">⚡</text>
-              <text class="feature-text">秒速变身</text>
+            <view class="demo-features">
+              <view class="feature-item">
+                <text class="feature-icon">🤖</text>
+                <text class="feature-text">AI智能分析</text>
+              </view>
+              <view class="feature-item">
+                <text class="feature-icon">🎨</text>
+                <text class="feature-text">个性化定制</text>
+              </view>
+              <view class="feature-item">
+                <text class="feature-icon">⚡</text>
+                <text class="feature-text">秒速变身</text>
+              </view>
             </view>
           </view>
         </view>
-      </view>
 
-      <!-- 功能选择按钮组 -->
-      <view class="action-buttons-group">
-        <button class="action-btn primary-btn" bindtap="checkLoginAndNavigate" data-target="hairstyle">
-          <text class="btn-icon">👤</text>
-          人物造型
-        </button>
-        <button class="action-btn secondary-btn" bindtap="checkLoginAndNavigate" data-target="styling">
-          <text class="btn-icon">🐕</text>
-          宠物造型
-        </button>
+        <!-- 开始按钮 -->
+        <view class="action-buttons-group">
+          <button class="action-btn primary-btn" bindtap="checkLoginAndNavigate" data-target="hairstyle">
+            <text class="btn-icon">👤</text>
+            开始人物造型
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 萌宠造型 Tab -->
+    <view class="tab-panel {{currentTab === 'pet' ? 'active' : ''}}" wx:if="{{currentTab === 'pet'}}">
+      <view class="hero-content">
+        <view class="hero-title-container">
+          <text class="app-icon">🐾</text>
+          <text class="hero-title">AI萌宠造型师</text>
+        </view>
+        <text class="hero-subtitle">让你的宠物也能时尚变身</text>
+
+        <!-- 宠物造型特色展示 -->
+        <view class="demo-showcase">
+          <view class="demo-container">
+            <view class="demo-title">
+              <text class="demo-text">🎨 萌宠造型精选</text>
+            </view>
+            
+            <view class="pet-styles-grid">
+              <view class="pet-style-item">
+                <image src="/images/pet-chef.jpg" mode="aspectFill" class="pet-demo-image"></image>
+                <text class="pet-style-name">小厨师</text>
+              </view>
+              <view class="pet-style-item">
+                <image src="/images/pet-doctor.jpg" mode="aspectFill" class="pet-demo-image"></image>
+                <text class="pet-style-name">宠物医生</text>
+              </view>
+              <view class="pet-style-item">
+                <image src="/images/pet-halloween.jpg" mode="aspectFill" class="pet-demo-image"></image>
+                <text class="pet-style-name">万圣节</text>
+              </view>
+              <view class="pet-style-item">
+                <image src="/images/pet-trump.jpg" mode="aspectFill" class="pet-demo-image"></image>
+                <text class="pet-style-name">商务风</text>
+              </view>
+            </view>
+
+            <view class="demo-features">
+              <view class="feature-item">
+                <text class="feature-icon">🐕</text>
+                <text class="feature-text">多种宠物</text>
+              </view>
+              <view class="feature-item">
+                <text class="feature-icon">🎭</text>
+                <text class="feature-text">趣味造型</text>
+              </view>
+              <view class="feature-item">
+                <text class="feature-icon">📸</text>
+                <text class="feature-text">高清生成</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 开始按钮 -->
+        <view class="action-buttons-group">
+          <button class="action-btn secondary-btn" bindtap="checkLoginAndNavigate" data-target="styling">
+            <text class="btn-icon">🐕</text>
+            开始宠物造型
+          </button>
+        </view>
       </view>
     </view>
   </view>
 
-  <!-- 添加邀请信息部分 -->
-  <view class="invite-section" wx:if="{{userInfo}}">
-    <view class="invite-title">分享给好友</view>
-    <view class="invite-code">
-      您的邀请码：{{userInviteCode}}
+  <!-- 底部 Tab 导航 -->
+  <view class="tab-bar">
+    <view class="tab-item {{currentTab === 'human' ? 'active' : ''}}" bindtap="switchTab" data-tab="human">
+      <view class="tab-icon-container">
+        <text class="tab-icon">👤</text>
+        <view class="tab-indicator"></view>
+      </view>
+      <text class="tab-label">人物</text>
     </view>
-    <view class="qrcode-container" wx:if="{{inviteQRCodeUrl}}">
-      <image class="qrcode" src="{{inviteQRCodeUrl}}" mode="aspectFit"></image>
+    <view class="tab-item {{currentTab === 'pet' ? 'active' : ''}}" bindtap="switchTab" data-tab="pet">
+      <view class="tab-icon-container">
+        <text class="tab-icon">🐾</text>
+        <view class="tab-indicator"></view>
+      </view>
+      <text class="tab-label">萌宠</text>
     </view>
-    <button class="share-btn" open-type="share">分享给好友</button>
+    <view class="tab-item" bindtap="navigateToMe">
+      <view class="tab-icon-container">
+        <text class="tab-icon">👨‍💼</text>
+        <view class="tab-indicator"></view>
+      </view>
+      <text class="tab-label">我的</text>
+    </view>
   </view>
+
+  <!-- 登录遮罩层 -->
+  <login-modal show="{{showLoginMask}}" bind:loginsuccess="onLoginSuccess" />
 </view>

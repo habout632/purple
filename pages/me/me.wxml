@@ -1,0 +1,102 @@
+<view class="container">
+  <!-- 用户信息卡片 -->
+  <view class="user-card" wx:if="{{userInfo}}">
+    <view class="user-avatar">
+      <image src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill" class="avatar-image"></image>
+    </view>
+    <view class="user-info">
+      <text class="user-name">{{userInfo.nickName || '用户'}}</text>
+      <text class="user-id">ID: {{userInfo.id || 'N/A'}}</text>
+    </view>
+  </view>
+
+  <!-- 积分信息 -->
+  <view class="points-section" wx:if="{{userInfo}}">
+    <view class="points-card" bindtap="viewPointsDetail">
+      <view class="points-header">
+        <text class="points-icon">💎</text>
+        <text class="points-title">我的积分</text>
+      </view>
+      <view class="points-value">{{points || 0}}</view>
+      <text class="points-desc">用于生成AI造型</text>
+    </view>
+
+    <view class="stats-card">
+      <view class="stat-item">
+        <text class="stat-value">{{generateCount || 0}}</text>
+        <text class="stat-label">生成次数</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value">{{shareCount || 0}}</text>
+        <text class="stat-label">分享次数</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-section" wx:if="{{userInfo}}">
+    <view class="menu-title">功能菜单</view>
+    <view class="menu-list">
+      <view class="menu-item" bindtap="viewPointsDetail">
+        <view class="menu-icon">💰</view>
+        <view class="menu-content">
+          <text class="menu-label">积分明细</text>
+          <text class="menu-desc">查看积分获取和消费记录</text>
+        </view>
+        <text class="menu-arrow">〉</text>
+      </view>
+      <view class="menu-item" bindtap="viewHelp">
+        <view class="menu-icon">❓</view>
+        <view class="menu-content">
+          <text class="menu-label">使用帮助</text>
+          <text class="menu-desc">了解如何使用AI造型功能</text>
+        </view>
+        <text class="menu-arrow">〉</text>
+      </view>
+      <view class="menu-item" bindtap="contactService">
+        <view class="menu-icon">💬</view>
+        <view class="menu-content">
+          <text class="menu-label">联系客服</text>
+          <text class="menu-desc">遇到问题？联系我们</text>
+        </view>
+        <text class="menu-arrow">〉</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 邀请分享 -->
+  <view class="invite-section" wx:if="{{userInfo}}">
+    <view class="invite-card">
+      <view class="invite-header">
+        <text class="invite-icon">🎁</text>
+        <text class="invite-title">邀请好友</text>
+      </view>
+      <text class="invite-desc">邀请好友注册，双方都可获得积分奖励</text>
+      <view class="invite-code" bindtap="copyInviteCode">
+        <text class="code-label">邀请码：</text>
+        <text class="code-value">{{userInviteCode}}</text>
+        <text class="copy-hint">点击复制</text>
+      </view>
+      <view class="qrcode-container" wx:if="{{inviteQRCodeUrl}}">
+        <image class="qrcode" src="{{inviteQRCodeUrl}}" mode="aspectFit"></image>
+        <text class="qrcode-tip">扫码邀请好友</text>
+      </view>
+      <button class="share-btn" open-type="share">
+        <text class="share-icon">📤</text>
+        分享给好友
+      </button>
+    </view>
+  </view>
+
+  <!-- 未登录状态 -->
+  <view class="login-prompt" wx:if="{{!userInfo}}">
+    <text class="login-icon">👋</text>
+    <text class="login-title">欢迎使用紫色AI造型师</text>
+    <text class="login-desc">登录后可查看积分和生成记录</text>
+    <button class="login-btn" bindtap="showLoginModal">立即登录</button>
+  </view>
+
+  <!-- 登录遮罩层 -->
+  <login-modal show="{{showLoginMask}}" bind:loginsuccess="onLoginSuccess" />
+</view> 
