@@ -35,11 +35,21 @@
     "minifyWXML": true,
     "showES6CompileOption": false,
     "useCompilerPlugins": false,
-    "ignoreUploadUnusedFiles": false
+    "ignoreUploadUnusedFiles": false,
+    "compileWorklet": false,
+    "localPlugins": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
   },
   "compileType": "miniprogram",
-  "libVersion": "2.19.4",
-  "appid": "wxe123456789abcdef",
+  "libVersion": "3.8.7",
+  "appid": "wxca70035daf694de7",
   "projectname": "AI魔法造型师",
   "condition": {},
   "editorSetting": {
