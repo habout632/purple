@@ -1,0 +1,275 @@
+================================================================================
+          AI 魔法造型师项目 - Git 命令速查表
+================================================================================
+
+📋 基本配置
+--------------------------------------------------------------------------------
+# 查看当前 Git 配置
+git config --list
+
+# 配置用户名和邮箱（首次使用）
+git config --global user.name "你的名字"
+git config --global user.email "your.email@example.com"
+
+# 查看远程仓库
+git remote -v
+
+# 添加 GitHub 远程仓库
+git remote add github https://github.com/habout632/purple.git
+
+
+🔄 日常工作流程
+--------------------------------------------------------------------------------
+【每天开始】
+git checkout release/v1.0.3          # 切换到主分支
+git pull origin release/v1.0.3       # 拉取最新代码
+
+【查看状态】
+git status                            # 查看工作区状态
+git status --short                    # 简洁查看状态
+git diff                              # 查看未暂存的修改
+git diff --staged                     # 查看已暂存的修改
+
+【提交代码】
+git add .                             # 添加所有修改
+git add <文件名>                      # 添加指定文件
+git commit -m "提交信息"              # 提交代码
+
+【推送代码】
+.\push-all.ps1 "提交信息"            # 使用脚本（推荐）
+
+# 或手动推送
+git push origin release/v1.0.3        # 推送到工蜂
+git push github release/v1.0.3        # 推送到 GitHub
+
+
+📝 提交信息规范
+--------------------------------------------------------------------------------
+格式: 类型: 简短描述
+
+类型标识:
+  新增/feat      - 新功能
+  修复/fix       - Bug 修复
+  优化/perf      - 性能优化
+  重构/refactor  - 代码重构
+  文档/docs      - 文档更新
+  样式/style     - 代码格式
+  测试/test      - 测试相关
+  配置/chore     - 配置调整
+
+示例:
+  git commit -m "修复: 解决发型预览加载失败问题"
+  git commit -m "新增: 添加宠物造型功能"
+  git commit -m "优化: 提升图片上传性能"
+  git commit -m "文档: 更新开发指南"
+
+
+🔍 查看历史
+--------------------------------------------------------------------------------
+git log                               # 查看提交历史
+git log --oneline                     # 简洁查看历史
+git log --oneline -10                 # 查看最近10条
+git log --graph                       # 图形化显示
+git log --author="作者名"             # 查看某人的提交
+git log --since="2024-01-01"          # 查看某日期后的提交
+git log --follow -- <文件>            # 查看文件的修改历史
+git log -p -- <文件>                  # 查看文件每次修改的详细内容
+
+git show <commit-id>                  # 查看某次提交的详细信息
+git blame <文件>                      # 查看文件每行的最后修改者
+
+
+🌿 分支管理
+--------------------------------------------------------------------------------
+git branch                            # 查看本地分支
+git branch -a                         # 查看所有分支（包括远程）
+git branch -r                         # 查看远程分支
+git checkout <分支名>                 # 切换分支
+git checkout -b <新分支名>            # 创建并切换到新分支
+
+git fetch --all                       # 更新远程分支列表
+git fetch origin                      # 从工蜂更新
+git fetch github                      # 从 GitHub 更新
+
+
+↩️  撤销操作
+--------------------------------------------------------------------------------
+【撤销工作区修改（未 add）】
+git checkout -- <文件名>              # 撤销单个文件
+git checkout -- .                     # 撤销所有文件
+
+【撤销已 add 的文件】
+git reset HEAD <文件名>               # 取消暂存单个文件
+git reset HEAD .                      # 取消暂存所有文件
+
+【撤销提交】
+git reset --soft HEAD~1               # 撤销提交，保留修改（在暂存区）
+git reset --mixed HEAD~1              # 撤销提交，保留修改（在工作区）
+git reset --hard HEAD~1               # 撤销提交，删除修改（危险！）
+
+【修改最后一次提交】
+git commit --amend -m "新的提交信息"  # 修改提交信息
+git add <忘记的文件>
+git commit --amend --no-edit          # 补充文件到最后一次提交
+
+【恢复删除的文件】
+git checkout HEAD -- <文件名>         # 从最新提交恢复文件
+
+
+🔧 解决冲突
+--------------------------------------------------------------------------------
+【冲突产生时】
+git pull origin release/v1.0.3        # 拉取最新代码（会提示冲突）
+
+【查找冲突文件】
+git status                            # 查看哪些文件有冲突
+
+【解决冲突】
+1. 打开冲突文件
+2. 查找冲突标记：
+   <<<<<<< HEAD
+   当前分支的内容
+   =======
+   远程分支的内容
+   >>>>>>> remote-branch
+3. 手动选择保留哪部分代码
+4. 删除冲突标记
+5. 保存文件
+
+【标记为已解决】
+git add <已解决冲突的文件>
+git commit -m "合并: 解决代码冲突"
+
+【推送】
+git push origin release/v1.0.3
+git push github release/v1.0.3
+
+
+🔄 同步代码
+--------------------------------------------------------------------------------
+【拉取最新代码】
+git pull origin release/v1.0.3        # 从工蜂拉取
+git pull github release/v1.0.3        # 从 GitHub 拉取
+
+【强制覆盖本地（谨慎使用）】
+git fetch origin
+git reset --hard origin/release/v1.0.3
+
+【推送】
+git push origin release/v1.0.3        # 推送到工蜂
+git push github release/v1.0.3        # 推送到 GitHub
+git push -f origin release/v1.0.3     # 强制推送（危险！）
+
+
+📦 暂存修改
+--------------------------------------------------------------------------------
+【临时保存工作区】
+git stash                             # 暂存当前修改
+git stash save "描述信息"             # 带描述的暂存
+
+【查看暂存列表】
+git stash list                        # 查看所有暂存
+
+【恢复暂存】
+git stash pop                         # 恢复最新暂存并删除
+git stash apply                       # 恢复最新暂存但不删除
+git stash apply stash@{n}             # 恢复指定暂存
+
+【删除暂存】
+git stash drop stash@{n}              # 删除指定暂存
+git stash clear                       # 清空所有暂存
+
+
+🔎 搜索代码
+--------------------------------------------------------------------------------
+git grep "搜索内容"                   # 在工作区搜索
+git grep "搜索内容" <分支名>          # 在指定分支搜索
+git log --grep="关键词"               # 搜索提交信息
+git log -S"代码内容"                  # 搜索代码改动
+
+
+🛠️ 高级操作
+--------------------------------------------------------------------------------
+【清理未跟踪的文件】
+git clean -n                          # 预览要删除的文件
+git clean -f                          # 删除未跟踪的文件
+git clean -fd                         # 删除未跟踪的文件和目录
+
+【查看文件变更统计】
+git diff --stat                       # 查看文件修改统计
+git diff --shortstat                  # 简短统计
+
+【比较分支】
+git diff master..release/v1.0.3       # 比较两个分支的差异
+
+【重命名文件】
+git mv <旧文件名> <新文件名>         # Git 会自动跟踪重命名
+
+
+⚠️  紧急情况
+--------------------------------------------------------------------------------
+【误删了本地分支】
+git reflog                            # 查看操作历史
+git checkout -b <分支名> <commit-id>  # 恢复分支
+
+【推送了错误代码】
+1. 先联系团队成员停止拉取
+2. git reset --hard <正确的commit-id>
+3. git push -f origin release/v1.0.3  # 强制推送（谨慎！）
+4. 通知团队成员重新拉取
+
+【本地代码完全乱了】
+git fetch origin
+git reset --hard origin/release/v1.0.3  # 完全重置到远程状态
+
+
+💡 小技巧
+--------------------------------------------------------------------------------
+【设置命令别名】
+git config --global alias.st status
+git config --global alias.co checkout
+git config --global alias.br branch
+git config --global alias.cm commit
+git config --global alias.lg "log --oneline --graph"
+
+使用: git st, git co, git br, git cm, git lg
+
+【查看文件大小】
+git ls-files | xargs ls -lh           # 查看所有跟踪文件的大小
+
+【统计代码量】
+git log --author="你的名字" --pretty=tformat: --numstat | \
+  awk '{add+=$1;del+=$2} END {print "Added:",add,"Deleted:",del}'
+
+
+🔒 安全检查
+--------------------------------------------------------------------------------
+【检查是否会提交敏感文件】
+git status                            # 提交前必查
+git diff --cached                     # 查看暂存区内容
+
+【确认 env.js 被忽略】
+git check-ignore config/env.js        # 应该输出: config/env.js
+git ls-files | grep env.js            # 应该没有输出
+
+【查看 .gitignore 是否生效】
+git status --ignored                  # 查看被忽略的文件
+
+
+📞 需要帮助？
+--------------------------------------------------------------------------------
+• 查看 Git 帮助: git help <命令>
+• 查看简短帮助: git <命令> -h
+• 项目开发指南: CONTRIBUTING.md
+• 项目 README: README.md
+• 团队讨论: 项目群
+
+• Git 官方文档: https://git-scm.com/doc
+• Git 中文教程: https://git-scm.com/book/zh/v2
+
+
+================================================================================
+最后更新: 2024-10-31
+版本: 1.0.3
+================================================================================
+

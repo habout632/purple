@@ -4,6 +4,31 @@
 
 > ⚠️ **重要说明**：本项目仅供技术学习和交流使用。项目不包含 API Keys，使用者需自行注册并承担相关费用。
 
+## 📱 体验小程序 & 联系方式
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center">
+        <img src="images/applet.jpg" width="200" alt="小程序二维码" />
+        <br />
+        <b>扫码体验小程序</b>
+        <br />
+        <sub>微信扫一扫</sub>
+      </td>
+      <td align="center">
+        <img src="images/wechat_contact.jpg" width="200" alt="个人微信二维码" />
+        <br />
+        <b>添加作者微信</b>
+        <br />
+        <sub>交流合作</sub>
+      </td>
+    </tr>
+  </table>
+</div>
+
+---
+
 ## 🎯 主要功能
 
 - **📸 头像上传**: 支持拍照或从相册选择照片
@@ -22,13 +47,29 @@
 - **健壮错误处理**: 完善的异常处理和用户反馈
 - **云存储集成**: 使用微信云开发存储图片资源
 
+## 📖 开发文档
+
+- **🚀 [快速开始指南](QUICK_START.md)** - 5分钟快速上手
+- **📝 [开发贡献指南](CONTRIBUTING.md)** - 完整的开发流程和规范
+- **🔧 [Git 命令速查表](git-commands.txt)** - 常用命令参考
+
+---
+
 ## 🚀 快速开始
 
 ### 1. 克隆项目
 
 ```bash
-git clone https://github.com/your-username/purple.git
+# 从工蜂克隆（国内推荐）
+git clone https://git.code.tencent.com/your-username/purple.git
+
+# 或从 GitHub 克隆
+git clone https://github.com/habout632/purple.git
+
 cd purple
+
+# 切换到主分支
+git checkout release/v1.0.3
 ```
 
 ### 2. 配置 API Keys
