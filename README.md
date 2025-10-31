@@ -2,6 +2,8 @@
 
 一个集成了 **fal.ai Flux Kontext API** 的微信小程序，实现真正的AI发型更换功能。通过先进的AI技术，用户可以轻松预览不同发型效果。
 
+> ⚠️ **重要说明**：本项目仅供技术学习和交流使用。项目不包含 API Keys，使用者需自行注册并承担相关费用。
+
 ## 🎯 主要功能
 
 - **📸 头像上传**: 支持拍照或从相册选择照片
@@ -20,75 +22,156 @@
 - **健壮错误处理**: 完善的异常处理和用户反馈
 - **云存储集成**: 使用微信云开发存储图片资源
 
-## 📋 配置要求
+## 🚀 快速开始
 
-### 1. fal.ai API 配置
+### 1. 克隆项目
 
-1. 访问 [fal.ai](https://fal.ai/) 注册账号
-2. 获取 API Key
-3. 在 `config/api.js` 中配置：
-
-```javascript
-const API_CONFIG = {
-  FAL_AI: {
-    API_KEY: 'YOUR_FAL_API_KEY_HERE', // 替换为您的API Key
-    // ... 其他配置
-  }
-}
+```bash
+git clone https://github.com/your-username/purple.git
+cd purple
 ```
 
-### 2. 微信小程序配置
+### 2. 配置 API Keys
+
+本项目需要以下 API 服务（需自行注册）：
+
+#### 📦 复制配置文件
+
+```bash
+# Windows PowerShell
+Copy-Item config\env.example.js config\env.js
+
+# macOS/Linux
+cp config/env.example.js config/env.js
+```
+
+#### 🔑 获取 fal.ai API Key
+
+1. 访问 [fal.ai](https://fal.ai) 注册账号
+2. 登录后进入 **Dashboard** → **API Keys**
+3. 点击 **Create New Key** 创建 API Key
+4. 复制生成的 Key（格式：`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:xxxxxxxx...`）
+
+**费用说明：**
+- 按调用次数计费
+- 新用户有免费额度
+- 详细定价：https://fal.ai/pricing
+- **用途**：图像生成、发型变换、宠物造型、视频生成
+
+#### 🤖 获取 aihubmix API Key
+
+1. 访问 [aihubmix.com](https://aihubmix.com) 注册账号
+2. 登录后在账户设置中获取 API Key
+3. 复制 Key（格式：`sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...`）
+
+**费用说明：**
+- 按 token 使用量计费
+- 查看官网了解详细定价
+- **用途**：AI 发型分析和智能推荐
+
+#### ✏️ 编辑配置文件
+
+打开 `config/env.js`，填入你的 API Keys：
+
+```javascript
+const ENV_CONFIG = {
+  // fal.ai API Key
+  FAL_AI_API_KEY: '你的_fal_ai_api_key',
+  
+  // aihubmix API Key
+  AIHUBMIX_API_KEY: '你的_aihubmix_api_key',
+  
+  // 调试模式（开发时设为 true）
+  DEBUG_MODE: true
+}
+
+module.exports = ENV_CONFIG
+```
+
+### 3. 微信小程序配置
 
 在小程序管理后台添加 request 合法域名：
 - `https://fal.run`
+- `https://aihubmix.com`
 
-### 3. 云开发配置
+### 4. 云开发配置（可选）
 
 1. 开通微信云开发
 2. 创建云存储空间
 3. 上传发型图片到云存储
-4. 确保图片路径与 `config/api.js` 中的配置一致
+4. 确保图片路径与配置一致
 
-## 🛠️ 安装和使用
+## 🛠️ 运行项目
 
-1. **克隆项目**
-   ```bash
-   git clone <your-repo-url>
-   cd purple
-   ```
+### 使用微信开发者工具
 
-2. **配置API密钥**
-   - 编辑 `config/api.js`
-   - 填入您的 fal.ai API Key
+1. 打开微信开发者工具
+2. 选择「导入项目」
+3. 选择项目目录
+4. 确保 `config/env.js` 已配置
+5. 点击「编译」运行
 
-3. **配置云开发**
-   - 开通云开发
-   - 创建云存储空间
-   - 上传图片资源
+### 📤 发布到微信服务器
 
-4. **微信开发者工具**
-   - 打开微信开发者工具
-   - 导入项目
-   - 配置合法域名
-   - 编译运行
+**重要说明：**
+
+```
+📁 本地开发目录
+├── config/env.js        ✅ 包含你的 API Keys（本地）
+└── ...其他文件
+
+     ↓ git push（env.js 被 .gitignore 忽略）
+
+📦 GitHub 仓库
+├── config/env.example.js  ✅ 仅包含模板
+└── ...其他文件（无敏感信息）
+
+     ↓ 微信开发者工具上传
+
+☁️ 微信服务器
+├── config/env.js         ✅ 从本地上传（包含）
+└── ...完整代码
+```
+
+**关键点：**
+- ✅ Git 仓库：不包含 `env.js`（被 `.gitignore` 忽略）
+- ✅ 微信发布：从本地上传，**会包含** `env.js`
+- ✅ 生产环境：小程序可以正常运行
+
+**发布步骤：**
+
+1. 确保本地 `config/env.js` 存在且配置正确
+2. 使用微信开发者工具点击「上传」
+3. 填写版本号和备注
+4. 上传后代码包含完整的环境配置
+5. 提交审核即可正常使用
 
 ## 📁 项目结构
 
 ```
 purple/
 ├── config/
-│   └── api.js              # API配置文件
+│   ├── api.js              # API配置文件（主配置）
+│   ├── pet.js              # 宠物造型配置
+│   ├── video.js            # 视频生成配置
+│   ├── env.example.js      # 环境配置模板（提交到 Git）
+│   └── env.js              # 环境配置（包含 API Keys，不提交）
 ├── pages/
-│   └── index/
-│       ├── index.js        # 主页逻辑（集成AI API）
-│       ├── index.json      # 页面配置
-│       ├── index.wxml      # 页面结构
-│       └── index.wxss      # 页面样式
-├── app.js                 # 应用入口
-├── app.json               # 全局配置
-├── app.wxss               # 全局样式
-├── project.config.json    # 项目配置
-└── README.md              # 项目说明
+│   ├── index/              # 首页
+│   ├── hairstyle/          # 发型设计页面
+│   ├── human_styling/      # 人像造型页面
+│   ├── styling/            # 宠物造型页面
+│   ├── video_generation/   # 视频生成页面
+│   └── me/                 # 个人中心
+├── prompts/
+│   ├── design-prompt.js    # 经典设计师提示词
+│   └── trendy-designer-prompt.js  # 潮流设计师提示词
+├── app.js                  # 应用入口
+├── app.json                # 全局配置
+├── app.wxss                # 全局样式
+├── .gitignore              # Git 忽略文件（包含 env.js）
+├── project.config.json     # 项目配置
+└── README.md               # 项目说明
 ```
 
 ## 🔧 API 配置详解
@@ -205,4 +288,60 @@ DEFAULT_PARAMS: {
 
 ---
 
-**⚠️ 重要提醒**: 请确保妥善保管您的 API Key，不要将其提交到公共代码仓库中。建议使用环境变量或私有配置文件管理敏感信息。 
+## 🔐 安全注意事项
+
+### 开发者（项目维护者）
+
+如果你是项目维护者，需要注意：
+
+1. ✅ **本地开发**：`config/env.js` 包含你的真实 API Keys
+2. ✅ **Git 提交**：`.gitignore` 已配置忽略 `env.js`，不会被提交
+3. ✅ **微信发布**：从本地上传，会包含 `env.js`，小程序可正常运行
+4. ⚠️ **定期监控**：监控 API 使用情况，设置使用限额
+5. ⚠️ **定期轮换**：建议定期更换 API Keys
+6. ⚠️ **访问控制**：在 API 服务商处设置 IP 白名单或域名限制（如果支持）
+
+**重要提醒：** 微信小程序代码可能被反编译，因此：
+- 监控 API 使用量，及时发现异常
+- 设置每日/每月使用上限
+- 不要在小程序中存储过高额度的 API Key
+
+### 学习者（其他开发者）
+
+如果你克隆了这个项目进行学习：
+
+1. 📦 克隆后需要自己创建 `config/env.js`
+2. 🔑 需要自己注册 API 账号并获取 Keys
+3. 💰 需要自行承担 API 调用费用
+4. 📚 仅供个人学习和测试使用
+5. 🚫 请勿用于商业用途或大规模部署
+
+## ⚠️ 免责声明
+
+1. 本项目仅供技术学习和交流使用
+2. 使用者需自行注册 API 服务并承担相关费用
+3. 项目作者不提供任何 API Keys
+4. 项目作者不承担任何由使用本项目产生的费用
+5. 使用者需遵守相关 API 服务的使用条款和政策
+6. 项目作者不对因使用本项目造成的任何损失负责
+
+## 📄 开源许可
+
+MIT License - 详见 LICENSE 文件
+
+## 🤝 贡献指南
+
+欢迎提交 Issue 和 Pull Request！
+
+在提交 PR 时请注意：
+- ✅ 确保不包含任何 API Keys 或敏感信息
+- ✅ 更新相关文档
+- ✅ 遵循项目代码风格
+- ✅ 添加必要的注释
+
+---
+
+**⚠️ 安全提醒**：
+- 切勿将 `config/env.js` 提交到 Git
+- 切勿在公开场合分享你的 API Keys
+- 如果 API Key 不慎泄露，请立即在服务商处撤销并重新生成 

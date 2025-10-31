@@ -1,4 +1,13 @@
 // 宠物造型配置文件
+
+// 🔐 导入环境配置（敏感信息）
+let ENV_CONFIG = {}
+try {
+  ENV_CONFIG = require('./env.js')
+} catch (e) {
+  console.warn('⚠️ [PET_CONFIG] 未找到 env.js 配置文件，请参考 env.example.js')
+}
+
 const PET_CONFIG = {
   // AI模型配置
   MODELS: {
@@ -26,8 +35,8 @@ const PET_CONFIG = {
   // 默认模型
   DEFAULT_MODEL: "seededit",
   
-  // API密钥
-  API_KEY: "b4d4aa9a-ed29-4f11-9a80-914404042765:d203f41e336e8ae8d5556c0bf02d7d41",
+  // API密钥（从环境配置读取）
+  API_KEY: ENV_CONFIG.FAL_AI_API_KEY || "",
   
   // 处理配置
   PROCESSING: {

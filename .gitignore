@@ -12,3 +12,12 @@ $RECYCLE.BIN/
 
 # Node.js
 node_modules/
+
+# 🔐 敏感配置文件（不提交到 Git）
+config/env.js
+*.private.js
+.env
+.env.local
+
+# 微信小程序私有配置
+project.private.config.json

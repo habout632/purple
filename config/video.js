@@ -1,7 +1,16 @@
 // 视频生成API配置文件
+
+// 🔐 导入环境配置（敏感信息）
+let ENV_CONFIG = {}
+try {
+  ENV_CONFIG = require('./env.js')
+} catch (e) {
+  console.warn('⚠️ [VIDEO_CONFIG] 未找到 env.js 配置文件，请参考 env.example.js')
+}
+
 const VIDEO_CONFIG = {
   // API基础配置
-  API_KEY: "b4d4aa9a-ed29-4f11-9a80-914404042765:d203f41e336e8ae8d5556c0bf02d7d41",
+  API_KEY: ENV_CONFIG.FAL_AI_API_KEY || "",
   BASE_URL: "https://fal.run",
   
   // 模型配置

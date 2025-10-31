@@ -7,12 +7,24 @@
 // 3. 能够进行局部编辑和复杂的场景变换
 // 4. 参数相比其他 Flux 模型更加简化
 //
+
+// 🔐 导入环境配置（敏感信息）
+let ENV_CONFIG = {}
+try {
+  ENV_CONFIG = require('./env.js')
+  console.log('✅ 成功加载环境配置')
+} catch (e) {
+  console.warn('⚠️ 未找到 env.js 配置文件')
+  console.warn('📖 请复制 env.example.js 为 env.js 并配置你的 API Keys')
+  console.warn('💡 使用说明: 复制 config/env.example.js 为 config/env.js，然后填入你的 API Keys')
+}
+
 const API_CONFIG = {
   // ===== 全局调试控制开关 =====
   // 开发环境: DEBUG_MODE: true  - 显示所有调试信息
   // 生产环境: DEBUG_MODE: false - 关闭所有调试信息，提升性能
   // 上线前请务必设置为 false
-  DEBUG_MODE: true,
+  DEBUG_MODE: ENV_CONFIG.DEBUG_MODE !== undefined ? ENV_CONFIG.DEBUG_MODE : true,
   
   // ===== 提示词选择配置 =====
   PROMPT_CONFIG: {
@@ -42,7 +54,7 @@ const API_CONFIG = {
   FAL_AI: {
     // 根据最新文档，Flux Kontext API 端点
     BASE_URL: 'https://fal.run/fal-ai/flux-pro/kontext',
-    API_KEY: 'b4d4aa9a-ed29-4f11-9a80-914404042765:d203f41e336e8ae8d5556c0bf02d7d41', // fal.ai API Key
+    API_KEY: ENV_CONFIG.FAL_AI_API_KEY || '', // fal.ai API Key（从环境配置读取）
     TIMEOUT: 60000, // 60秒超时
     
     // LORA 模型通用配置
@@ -82,7 +94,7 @@ const API_CONFIG = {
   // aihubmix LLM API 配置 
   AIHUBMIX: {
     BASE_URL: 'https://aihubmix.com/v1/chat/completions',
-    API_KEY: 'sk-6VaE9aI0p1ghfU4PAa8d41B083Ad44B9A9C94a8f15D142Bf',
+    API_KEY: ENV_CONFIG.AIHUBMIX_API_KEY || '', // aihubmix API Key（从环境配置读取）
     MODEL: 'claude-sonnet-4-20250514',
     TIMEOUT: 60000, // 60秒超时
     MAX_TOKENS: 4000,
